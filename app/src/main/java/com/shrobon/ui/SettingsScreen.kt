@@ -65,6 +65,7 @@ import com.shrobon.audio.AudioSafetyPolicy
 import com.shrobon.audio.HearingVolumePreview
 import com.shrobon.data.AppSettings
 import com.shrobon.data.LanguagePreference
+import com.shrobon.data.NoiseReductionMode
 import com.shrobon.data.TextSizePreference
 import com.shrobon.data.ThemePreference
 import com.shrobon.data.WarningAcknowledgement
@@ -95,11 +96,26 @@ sealed interface SettingsEvent {
     data class LanguageChanged(val value: LanguagePreference) : SettingsEvent
     data class WarningAcknowledged(val value: Boolean) : SettingsEvent
     data class SpeechEnhancementChanged(val value: Boolean) : SettingsEvent
+    data class NoiseReductionModeChanged(val value: NoiseReductionMode) : SettingsEvent
+    data class NoiseSuppressionLevelChanged(val value: Int) : SettingsEvent
+    data class DistantVoiceBoostChanged(val value: Int) : SettingsEvent
+    data class NoiseGateThresholdChanged(val value: Int) : SettingsEvent
+    data class AutomaticSpeechEqChanged(val value: Boolean) : SettingsEvent
+    data class ManualEqBassChanged(val value: Int) : SettingsEvent
+    data class ManualEqVoiceClarityChanged(val value: Int) : SettingsEvent
+    data class ManualEqTrebleChanged(val value: Int) : SettingsEvent
     data class VolumeBoosterChanged(val value: Boolean) : SettingsEvent
     data class VolumeBoosterLevelChanged(val value: Int) : SettingsEvent
     data class ExtendedGainChanged(val value: Boolean) : SettingsEvent
     data class StartOnConnectChanged(val value: Boolean) : SettingsEvent
     data object ResetAll : SettingsEvent
+}
+
+enum class SettingsTransferStatus {
+    Exported,
+    Imported,
+    ExportFailed,
+    ImportFailed,
 }
 
 @Composable
@@ -111,6 +127,10 @@ fun SettingsScreen(
     onPrivacy: () -> Unit,
     onOpenDiagnosticConsole: () -> Unit,
     modifier: Modifier = Modifier,
+    onExportSettings: () -> Unit = {},
+    onImportSettings: () -> Unit = {},
+    settingsTransferStatus: SettingsTransferStatus? = null,
+    onDismissSettingsTransferStatus: () -> Unit = {},
     audioDevices: AudioDeviceSnapshot = AudioDeviceSnapshot(),
     onMicrophoneSelected: (AudioDeviceOption?) -> Unit = {},
     onOutputSelected: (AudioDeviceOption?) -> Unit = {},
@@ -382,6 +402,116 @@ fun SettingsScreen(
                     ) {
                         Column {
                             ShrobonDivider()
+                            ShrobonToggleRow(
+                                title = localizedStringResource(R.string.ai_noise_reduction),
+                                summary = localizedStringResource(
+                                    R.string.ai_noise_reduction_summary,
+                                ),
+                                checked = settings.automaticSpeechEnhancement,
+                                onCheckedChange = {
+                                    dispatch(SettingsEvent.SpeechEnhancementChanged(it))
+                                },
+                            )
+                            if (settings.automaticSpeechEnhancement) {
+                                ShrobonDivider()
+                                ShrobonPreferenceRow(
+                                    title = localizedStringResource(R.string.noise_reduction_mode),
+                                    summary = noiseReductionModeLabel(settings.noiseReductionMode),
+                                    onClick = {
+                                        selectionDialog = SelectionDialog.NoiseReductionMode
+                                    },
+                                )
+                                if (settings.noiseReductionMode == NoiseReductionMode.Manual) {
+                                    ShrobonDivider()
+                                    ShrobonSliderRow(
+                                        title = localizedStringResource(R.string.noise_reduction_strength),
+                                        value = settings.noiseSuppressionLevel,
+                                        valueRange = 0f..100f,
+                                        step = 5,
+                                        onValueChange = {
+                                            dispatch(SettingsEvent.NoiseSuppressionLevelChanged(it))
+                                        },
+                                    )
+                                    ShrobonDivider()
+                                    ShrobonSliderRow(
+                                        title = localizedStringResource(R.string.distant_voice_sensitivity),
+                                        value = settings.distantVoiceBoost,
+                                        valueRange = 100f..300f,
+                                        valueLabel = localizedStringResource(
+                                            R.string.gain_multiplier,
+                                            settings.distantVoiceBoost / 100f,
+                                        ),
+                                        step = 10,
+                                        onValueChange = {
+                                            dispatch(SettingsEvent.DistantVoiceBoostChanged(it))
+                                        },
+                                    )
+                                    ShrobonDivider()
+                                    ShrobonSliderRow(
+                                        title = localizedStringResource(R.string.noise_gate_threshold),
+                                        value = settings.noiseGateThreshold,
+                                        valueRange = 0f..50f,
+                                        valueLabel = localizedStringResource(
+                                            R.string.noise_gate_value,
+                                            settings.noiseGateThreshold / 1000f,
+                                        ),
+                                        step = 1,
+                                        onValueChange = {
+                                            dispatch(SettingsEvent.NoiseGateThresholdChanged(it))
+                                        },
+                                    )
+                                }
+                            }
+                            ShrobonDivider()
+                            ShrobonPreferenceRow(
+                                title = localizedStringResource(R.string.voice_focus),
+                                summary = localizedStringResource(R.string.voice_focus_wide_summary),
+                                enabled = false,
+                                onClick = {},
+                                trailingContent = {
+                                    Text(
+                                        text = localizedStringResource(R.string.voice_focus_wide),
+                                        color = MaterialTheme.colorScheme.onSurfaceVariant,
+                                        style = MaterialTheme.typography.bodyLarge,
+                                    )
+                                },
+                            )
+                            ShrobonDivider()
+                            ShrobonToggleRow(
+                                title = localizedStringResource(R.string.automatic_speech_eq),
+                                summary = localizedStringResource(R.string.automatic_speech_eq_summary),
+                                checked = settings.automaticSpeechEq,
+                                onCheckedChange = {
+                                    dispatch(SettingsEvent.AutomaticSpeechEqChanged(it))
+                                },
+                            )
+                            if (!settings.automaticSpeechEq) {
+                                ShrobonDivider()
+                                ManualEqSlider(
+                                    title = localizedStringResource(R.string.eq_bass),
+                                    value = settings.manualEqBass,
+                                    onValueChange = {
+                                        dispatch(SettingsEvent.ManualEqBassChanged(it))
+                                    },
+                                )
+                                ShrobonDivider()
+                                ManualEqSlider(
+                                    title = localizedStringResource(R.string.eq_voice_clarity),
+                                    value = settings.manualEqVoiceClarity,
+                                    onValueChange = {
+                                        dispatch(SettingsEvent.ManualEqVoiceClarityChanged(it))
+                                    },
+                                )
+                                ShrobonDivider()
+                                ManualEqSlider(
+                                    title = localizedStringResource(R.string.eq_treble),
+                                    value = settings.manualEqTreble,
+                                    onValueChange = {
+                                        dispatch(SettingsEvent.ManualEqTrebleChanged(it))
+                                    },
+                                )
+                            }
+                            ShrobonDivider()
                             ShrobonSliderRow(
                                 title = localizedStringResource(R.string.left_volume),
                                 value = settings.leftVolume,
@@ -442,6 +572,18 @@ fun SettingsScreen(
                                     if (enabled) showExtendedGainWarning = true
                                     else dispatch(SettingsEvent.ExtendedGainChanged(false))
                                 },
+                            )
+                            ShrobonDivider()
+                            ShrobonPreferenceRow(
+                                title = localizedStringResource(R.string.export_settings),
+                                summary = localizedStringResource(R.string.export_settings_summary),
+                                onClick = onExportSettings,
+                            )
+                            ShrobonDivider()
+                            ShrobonPreferenceRow(
+                                title = localizedStringResource(R.string.import_settings),
+                                summary = localizedStringResource(R.string.import_settings_summary),
+                                onClick = onImportSettings,
                             )
                         }
                     }
@@ -586,6 +728,39 @@ fun SettingsScreen(
                 showExtendedGainWarning = false
             },
             onDismiss = { showExtendedGainWarning = false },
+        )
+    }
+
+    settingsTransferStatus?.let { status ->
+        val successful = status == SettingsTransferStatus.Exported ||
+            status == SettingsTransferStatus.Imported
+        AlertDialog(
+            onDismissRequest = onDismissSettingsTransferStatus,
+            title = {
+                Text(
+                    localizedStringResource(
+                        if (successful) R.string.settings_transfer_complete
+                        else R.string.settings_transfer_failed,
+                    ),
+                )
+            },
+            text = {
+                Text(
+                    localizedStringResource(
+                        when (status) {
+                            SettingsTransferStatus.Exported -> R.string.settings_exported
+                            SettingsTransferStatus.Imported -> R.string.settings_imported
+                            SettingsTransferStatus.ExportFailed -> R.string.settings_export_failed
+                            SettingsTransferStatus.ImportFailed -> R.string.settings_import_failed
+                        },
+                    ),
+                )
+            },
+            confirmButton = {
+                TextButton(onClick = onDismissSettingsTransferStatus) {
+                    Text(localizedStringResource(R.string.got_it))
+                }
+            },
         )
     }
 }
@@ -800,10 +975,27 @@ private fun InformationScreen(
     }
 }
 
+@Composable
+private fun ManualEqSlider(
+    title: String,
+    value: Int,
+    onValueChange: (Int) -> Unit,
+) {
+    ShrobonSliderRow(
+        title = title,
+        value = value,
+        valueRange = -6f..6f,
+        valueLabel = localizedStringResource(R.string.eq_decibels, value),
+        step = 1,
+        onValueChange = onValueChange,
+    )
+}
+
 private enum class SelectionDialog {
     Theme,
     TextSize,
     Language,
+    NoiseReductionMode,
 }
 
 private data class SelectionOption(
@@ -824,6 +1016,7 @@ private fun SelectionDialog(
         SelectionDialog.Theme -> localizedStringResource(R.string.theme)
         SelectionDialog.TextSize -> localizedStringResource(R.string.text_size)
         SelectionDialog.Language -> localizedStringResource(R.string.language)
+        SelectionDialog.NoiseReductionMode -> localizedStringResource(R.string.noise_reduction_mode)
     }
     val options = when (dialog) {
         SelectionDialog.Theme -> ThemePreference.entries.map {
@@ -842,6 +1035,13 @@ private fun SelectionDialog(
                 languageLabel(it),
                 settings.language == it,
                 SettingsEvent.LanguageChanged(it),
+            )
+        }
+        SelectionDialog.NoiseReductionMode -> NoiseReductionMode.entries.map {
+            SelectionOption(
+                noiseReductionModeLabel(it),
+                settings.noiseReductionMode == it,
+                SettingsEvent.NoiseReductionModeChanged(it),
             )
         }
     }
@@ -1157,6 +1357,14 @@ private fun textSizeLabel(value: TextSizePreference): String = localizedStringRe
         TextSizePreference.Normal -> R.string.text_size_normal
         TextSizePreference.Large -> R.string.text_size_large
         TextSizePreference.ExtraLarge -> R.string.text_size_extra_large
+    },
+)
+
+@Composable
+private fun noiseReductionModeLabel(value: NoiseReductionMode): String = localizedStringResource(
+    when (value) {
+        NoiseReductionMode.Automatic -> R.string.noise_reduction_automatic
+        NoiseReductionMode.Manual -> R.string.noise_reduction_manual
     },
 )
 

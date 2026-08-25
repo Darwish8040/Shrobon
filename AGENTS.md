@@ -22,3 +22,6 @@ Shrobon is an offline Android hearing-assistance university project.
 - Build with `./gradlew assembleDebug` after significant changes.
 - Fix compilation errors before declaring a phase complete.
 - Implement one requested phase at a time.
+- Before committing product changes, increment both `versionCode` and `versionName`.
+  Use `0.0.1` for small fixes, `0.1.0` for substantial backward-compatible features,
+  and `1.0.0` for breaking releases or major product milestones.

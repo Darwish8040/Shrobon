@@ -20,7 +20,8 @@ class NativeAudioEngine(
         val code = nativeStart(
             nativeHandle,
             safe.hearingGain,
-            safe.speechEqualizerEnabled,
+            safe.noiseReductionEnabled,
+            safe.automaticSpeechEqEnabled,
             safe.boosterGain,
             safe.leftGain,
             safe.rightGain,
@@ -29,6 +30,9 @@ class NativeAudioEngine(
             safe.distantVoiceBoost,
             safe.noiseGateThreshold,
             safe.speechClarityBoost,
+            safe.manualEqBassDb,
+            safe.manualEqVoiceClarityDb,
+            safe.manualEqTrebleDb,
             defaultSampleRate,
             defaultFramesPerBurst,
             inputDeviceId,
@@ -55,7 +59,8 @@ class NativeAudioEngine(
         nativeSetDspConfiguration(
             nativeHandle,
             safe.hearingGain,
-            safe.speechEqualizerEnabled,
+            safe.noiseReductionEnabled,
+            safe.automaticSpeechEqEnabled,
             safe.boosterGain,
             safe.leftGain,
             safe.rightGain,
@@ -64,6 +69,9 @@ class NativeAudioEngine(
             safe.distantVoiceBoost,
             safe.noiseGateThreshold,
             safe.speechClarityBoost,
+            safe.manualEqBassDb,
+            safe.manualEqVoiceClarityDb,
+            safe.manualEqTrebleDb,
         )
     }
 
@@ -73,6 +81,11 @@ class NativeAudioEngine(
     @Synchronized
     fun inputDeviceId(): Int = if (nativeHandle == 0L) 0 else {
         nativeGetInputDeviceId(nativeHandle)
+    }
+
+    @Synchronized
+    fun inputSessionId(): Int = if (nativeHandle == 0L) 0 else {
+        nativeGetInputSessionId(nativeHandle)
     }
 
     @Synchronized
@@ -132,7 +145,8 @@ class NativeAudioEngine(
     private external fun nativeStart(
         handle: Long,
         hearingGain: Float,
-        speechEqualizerEnabled: Boolean,
+        noiseReductionEnabled: Boolean,
+        automaticSpeechEqEnabled: Boolean,
         boosterGain: Float,
         leftGain: Float,
         rightGain: Float,
@@ -141,6 +155,9 @@ class NativeAudioEngine(
         distantVoiceBoost: Float,
         noiseGateThreshold: Float,
         speechClarityBoost: Float,
+        manualEqBassDb: Float,
+        manualEqVoiceClarityDb: Float,
+        manualEqTrebleDb: Float,
         defaultSampleRate: Int,
         defaultFramesPerBurst: Int,
         inputDeviceId: Int,
@@ -150,7 +167,8 @@ class NativeAudioEngine(
     private external fun nativeSetDspConfiguration(
         handle: Long,
         hearingGain: Float,
-        speechEqualizerEnabled: Boolean,
+        noiseReductionEnabled: Boolean,
+        automaticSpeechEqEnabled: Boolean,
         boosterGain: Float,
         leftGain: Float,
         rightGain: Float,
@@ -159,9 +177,13 @@ class NativeAudioEngine(
         distantVoiceBoost: Float,
         noiseGateThreshold: Float,
         speechClarityBoost: Float,
+        manualEqBassDb: Float,
+        manualEqVoiceClarityDb: Float,
+        manualEqTrebleDb: Float,
     )
     private external fun nativeGetSampleRate(handle: Long): Int
     private external fun nativeGetInputDeviceId(handle: Long): Int
+    private external fun nativeGetInputSessionId(handle: Long): Int
     private external fun nativeGetOutputDeviceId(handle: Long): Int
     private external fun nativeGetInputLevel(handle: Long): Float
     private external fun nativeConsumeFeedbackDetected(handle: Long): Boolean

@@ -42,7 +42,8 @@ object HearingServiceController {
     private fun Intent.putDspConfiguration(configuration: DspConfiguration): Intent {
         val safe = configuration.sanitized()
         return putExtra(HearingService.ExtraHearingGain, safe.hearingGain)
-            .putExtra(HearingService.ExtraSpeechEqualizer, safe.speechEqualizerEnabled)
+            .putExtra(HearingService.ExtraNoiseReduction, safe.noiseReductionEnabled)
+            .putExtra(HearingService.ExtraAutomaticSpeechEq, safe.automaticSpeechEqEnabled)
             .putExtra(HearingService.ExtraVolumeBooster, safe.volumeBoosterEnabled)
             .putExtra(HearingService.ExtraBoosterGain, safe.boosterGain)
             .putExtra(HearingService.ExtraLeftGain, safe.leftGain)
@@ -52,5 +53,8 @@ object HearingServiceController {
             .putExtra(HearingService.ExtraDistantVoiceBoost, safe.distantVoiceBoost)
             .putExtra(HearingService.ExtraNoiseGateThreshold, safe.noiseGateThreshold)
             .putExtra(HearingService.ExtraSpeechClarityBoost, safe.speechClarityBoost)
+            .putExtra(HearingService.ExtraManualEqBass, safe.manualEqBassDb)
+            .putExtra(HearingService.ExtraManualEqVoiceClarity, safe.manualEqVoiceClarityDb)
+            .putExtra(HearingService.ExtraManualEqTreble, safe.manualEqTrebleDb)
     }
 }

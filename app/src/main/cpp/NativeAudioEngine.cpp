@@ -158,6 +158,7 @@ public:
             0.9F,
             kSpeechPresenceDb
         );
+        configureManualEqualizer();
         mPreGainAttack = timeCoefficient(0.015F);
         mPreGainRelease = timeCoefficient(0.35F);
         mNoiseGateAttack = timeCoefficient(0.005F);
@@ -171,12 +172,29 @@ public:
         float noiseSuppressionLevel,
         float distantVoiceBoost,
         float noiseGateThreshold,
-        float speechClarityBoost
+        float speechClarityBoost,
+        float manualEqBassDb,
+        float manualEqVoiceClarityDb,
+        float manualEqTrebleDb
     ) {
         mNoiseSuppressionLevel = std::clamp(noiseSuppressionLevel, 0.0F, 1.0F);
         mDistantVoiceBoost = std::clamp(distantVoiceBoost, 1.0F, 3.0F);
         mNoiseGateThreshold = std::clamp(noiseGateThreshold, 0.0F, 0.05F);
         mSpeechClarityBoost = std::clamp(speechClarityBoost, 1.0F, 8.0F);
+        const float safeBassDb = std::clamp(manualEqBassDb, -6.0F, 6.0F);
+        const float safeVoiceClarityDb = std::clamp(
+            manualEqVoiceClarityDb,
+            -6.0F,
+            6.0F
+        );
+        const float safeTrebleDb = std::clamp(manualEqTrebleDb, -6.0F, 6.0F);
+        const bool equalizerChanged = safeBassDb != mManualEqBassDb ||
+            safeVoiceClarityDb != mManualEqVoiceClarityDb ||
+            safeTrebleDb != mManualEqTrebleDb;
+        mManualEqBassDb = safeBassDb;
+        mManualEqVoiceClarityDb = safeVoiceClarityDb;
+        mManualEqTrebleDb = safeTrebleDb;
+        if (equalizerChanged) configureManualEqualizer();
     }
 
     float conditionInput(float input, bool speechEnhancementEnabled) {
@@ -206,9 +224,15 @@ public:
         return std::clamp(highPassed * preGain, -1.0F, 1.0F);
     }
 
+    float applyNoiseReduction(float conditioned, float enhanced, bool enabled) const {
+        if (!enabled) return conditioned;
+        return conditioned + (enhanced - conditioned) * mNoiseSuppressionLevel;
+    }
+
     float processAfterEnhancement(
         float input,
-        bool speechEqualizerEnabled,
+        bool noiseReductionEnabled,
+        bool automaticSpeechEqEnabled,
         float boosterGain
     ) {
         const float safeInput = std::isfinite(input) ? input : 0.0F;
@@ -221,7 +245,7 @@ public:
             mNoiseGateRelease
         );
         float gateGain = 1.0F;
-        if (speechEqualizerEnabled && mNoiseGateThreshold > 0.0001F) {
+        if (noiseReductionEnabled && mNoiseGateThreshold > 0.0001F) {
             if (mNoiseGateEnvelope < mNoiseGateThreshold) {
                 const float ratio = mNoiseGateEnvelope / mNoiseGateThreshold;
                 const float minGain = std::clamp(1.0F - mNoiseSuppressionLevel, 0.0F, 1.0F);
@@ -230,13 +254,18 @@ public:
         }
         const float gatedInput = safeInput * gateGain;
 
-        const float equalized = speechEqualizerEnabled
-            ? mPresence.process(gatedInput)
-            : gatedInput;
+        float equalized = gatedInput;
+        if (automaticSpeechEqEnabled) {
+            equalized = mPresence.process(equalized);
+        } else {
+            equalized = mManualBass.process(equalized);
+            equalized = mManualVoiceClarity.process(equalized);
+            equalized = mManualTreble.process(equalized);
+        }
 
         // 2. Vocal boost and gentle low-level dynamic makeup
         float speechGain = mSpeechClarityBoost;
-        if (speechEqualizerEnabled && mCompressorEnvelope < kCompressionThreshold) {
+        if (mCompressorEnvelope < kCompressionThreshold) {
             const float quietRatio = 1.0F - (mCompressorEnvelope / kCompressionThreshold);
             speechGain += (kLowLevelSpeechBoostMax * quietRatio);
         }
@@ -265,6 +294,9 @@ public:
     void reset() {
         mHighPass.reset();
         mPresence.reset();
+        mManualBass.reset();
+        mManualVoiceClarity.reset();
+        mManualTreble.reset();
         mInputRmsEnvelope = 0.0F;
         mNoiseGateEnvelope = 0.0F;
         mCompressorEnvelope = 0.0F;
@@ -272,6 +304,17 @@ public:
     }
 
 private:
+    void configureManualEqualizer() {
+        mManualBass.configurePeak(mSampleRate, 250.0F, 0.7F, mManualEqBassDb);
+        mManualVoiceClarity.configurePeak(
+            mSampleRate,
+            kSpeechPresenceHz,
+            0.9F,
+            mManualEqVoiceClarityDb
+        );
+        mManualTreble.configurePeak(mSampleRate, 6000.0F, 0.7F, mManualEqTrebleDb);
+    }
+
     float timeCoefficient(float seconds) const {
         return std::exp(-1.0F / (seconds * static_cast<float>(mSampleRate)));
     }
@@ -288,6 +331,9 @@ private:
 
     Biquad mHighPass;
     Biquad mPresence;
+    Biquad mManualBass;
+    Biquad mManualVoiceClarity;
+    Biquad mManualTreble;
     int32_t mSampleRate = 48000;
     float mPreGainAttack = 0.0F;
     float mPreGainRelease = 0.0F;
@@ -302,6 +348,9 @@ private:
     float mDistantVoiceBoost = 1.5F;
     float mNoiseGateThreshold = 0.008F;
     float mSpeechClarityBoost = 4.5F;
+    float mManualEqBassDb = 0.0F;
+    float mManualEqVoiceClarityDb = 4.0F;
+    float mManualEqTrebleDb = 0.0F;
     bool mSpeechEnhancementWasEnabled = false;
 };
 
@@ -450,7 +499,8 @@ public:
 
     jint startEngine(
         float hearingGain,
-        bool speechEqualizerEnabled,
+        bool noiseReductionEnabled,
+        bool automaticSpeechEqEnabled,
         float boosterGain,
         float leftGain,
         float rightGain,
@@ -459,6 +509,9 @@ public:
         float distantVoiceBoost,
         float noiseGateThreshold,
         float speechClarityBoost,
+        float manualEqBassDb,
+        float manualEqVoiceClarityDb,
+        float manualEqTrebleDb,
         int32_t defaultSampleRate,
         int32_t defaultFramesPerBurst,
         int32_t inputDeviceId,
@@ -476,7 +529,8 @@ public:
 
         setDspConfiguration(
             hearingGain,
-            speechEqualizerEnabled,
+            noiseReductionEnabled,
+            automaticSpeechEqEnabled,
             boosterGain,
             leftGain,
             rightGain,
@@ -484,7 +538,10 @@ public:
             noiseSuppressionLevel,
             distantVoiceBoost,
             noiseGateThreshold,
-            speechClarityBoost
+            speechClarityBoost,
+            manualEqBassDb,
+            manualEqVoiceClarityDb,
+            manualEqTrebleDb
         );
         mInputLevel.store(0.0F, std::memory_order_relaxed);
         mFeedbackDetected.store(false, std::memory_order_relaxed);
@@ -532,7 +589,10 @@ public:
             noiseSuppressionLevel,
             distantVoiceBoost,
             noiseGateThreshold,
-            speechClarityBoost
+            speechClarityBoost,
+            manualEqBassDb,
+            manualEqVoiceClarityDb,
+            manualEqTrebleDb
         );
         const bool enhancementAvailable = mSpeechEnhancer.configure(
             mAssetManager,
@@ -561,7 +621,8 @@ public:
 
     void setDspConfiguration(
         float hearingGain,
-        bool speechEqualizerEnabled,
+        bool noiseReductionEnabled,
+        bool automaticSpeechEqEnabled,
         float boosterGain,
         float leftGain,
         float rightGain,
@@ -569,10 +630,14 @@ public:
         float noiseSuppressionLevel,
         float distantVoiceBoost,
         float noiseGateThreshold,
-        float speechClarityBoost
+        float speechClarityBoost,
+        float manualEqBassDb,
+        float manualEqVoiceClarityDb,
+        float manualEqTrebleDb
     ) {
         mHearingGain.store(sanitizeUnitGain(hearingGain), std::memory_order_relaxed);
-        mSpeechEqualizerEnabled.store(speechEqualizerEnabled, std::memory_order_relaxed);
+        mNoiseReductionEnabled.store(noiseReductionEnabled, std::memory_order_relaxed);
+        mAutomaticSpeechEqEnabled.store(automaticSpeechEqEnabled, std::memory_order_relaxed);
         mBoosterGain.store(sanitizeBoosterGain(boosterGain), std::memory_order_relaxed);
         mLeftGain.store(sanitizeUnitGain(leftGain), std::memory_order_relaxed);
         mRightGain.store(sanitizeUnitGain(rightGain), std::memory_order_relaxed);
@@ -581,7 +646,10 @@ public:
             noiseSuppressionLevel,
             distantVoiceBoost,
             noiseGateThreshold,
-            speechClarityBoost
+            speechClarityBoost,
+            manualEqBassDb,
+            manualEqVoiceClarityDb,
+            manualEqTrebleDb
         );
     }
 
@@ -591,6 +659,10 @@ public:
 
     int32_t inputDeviceId() const {
         return mActualInputDeviceId;
+    }
+
+    int32_t inputSessionId() const {
+        return mInputSessionId;
     }
 
     int32_t outputDeviceId() const {
@@ -628,8 +700,10 @@ public:
         const float leftVolume = mLeftGain.load(std::memory_order_relaxed);
         const float rightVolume = mRightGain.load(std::memory_order_relaxed);
         const float balance = mBalance.load(std::memory_order_relaxed);
-        const bool speechEqualizerEnabled =
-            mSpeechEqualizerEnabled.load(std::memory_order_relaxed);
+        const bool noiseReductionEnabled =
+            mNoiseReductionEnabled.load(std::memory_order_relaxed);
+        const bool automaticSpeechEqEnabled =
+            mAutomaticSpeechEqEnabled.load(std::memory_order_relaxed);
         const float boosterGain = mBoosterGain.load(std::memory_order_relaxed);
         const float leftBalanceGain = balance > 0.0F ? 1.0F - balance : 1.0F;
         const float rightBalanceGain = balance < 0.0F ? 1.0F + balance : 1.0F;
@@ -644,18 +718,24 @@ public:
             inputPeak = std::max(inputPeak, std::abs(inputSample));
             const float conditioned = mDspProcessor.conditionInput(
                 inputSample,
-                speechEqualizerEnabled
+                true
             );
-            const float enhanced = speechEqualizerEnabled
+            const float enhanced = noiseReductionEnabled
                 ? mSpeechEnhancer.process(conditioned)
                 : conditioned;
-            if (speechEqualizerEnabled && mSpeechEnhancer.consumeFailureActivated()) {
+            if (noiseReductionEnabled && mSpeechEnhancer.consumeFailureActivated()) {
                 mEnhancementFailureDetected.store(true, std::memory_order_release);
                 mFadeFrame = 0;
             }
-            const float processed = mDspProcessor.processAfterEnhancement(
+            const float noiseReduced = mDspProcessor.applyNoiseReduction(
+                conditioned,
                 enhanced,
-                speechEqualizerEnabled,
+                noiseReductionEnabled
+            );
+            const float processed = mDspProcessor.processAfterEnhancement(
+                noiseReduced,
+                noiseReductionEnabled,
+                automaticSpeechEqEnabled,
                 boosterGain
             );
             const float fade = std::min(
@@ -800,6 +880,7 @@ private:
             ->setChannelCount(oboe::ChannelCount::Mono)
             ->setSampleRate(mSampleRate)
             ->setInputPreset(oboe::InputPreset::VoiceRecognition)
+            ->setSessionId(oboe::SessionId::Allocate)
             ->setBufferCapacityInFrames(mOutputStream->getBufferCapacityInFrames() * 2);
         if (useRequestedDevices && mRequestedInputDeviceId > 0) {
             inputBuilder.setDeviceId(mRequestedInputDeviceId);
@@ -811,6 +892,7 @@ private:
             return result;
         }
         mActualInputDeviceId = mInputStream->getDeviceId();
+        mInputSessionId = static_cast<int32_t>(mInputStream->getSessionId());
         mActualOutputDeviceId = mOutputStream->getDeviceId();
         return oboe::Result::OK;
     }
@@ -849,6 +931,7 @@ private:
         }
         mSampleRate = 0;
         mActualInputDeviceId = 0;
+        mInputSessionId = 0;
         mActualOutputDeviceId = 0;
         mOutputChannelCount = 1;
         mInputLevel.store(0.0F, std::memory_order_relaxed);
@@ -901,7 +984,8 @@ private:
     std::atomic<float> mLeftGain{1.0F};
     std::atomic<float> mRightGain{1.0F};
     std::atomic<float> mBalance{0.0F};
-    std::atomic<bool> mSpeechEqualizerEnabled{true};
+    std::atomic<bool> mNoiseReductionEnabled{true};
+    std::atomic<bool> mAutomaticSpeechEqEnabled{true};
     std::atomic<float> mBoosterGain{1.0F};
     std::atomic<float> mInputLevel{0.0F};
     std::atomic<bool> mFeedbackDetected{false};
@@ -916,6 +1000,7 @@ private:
     int32_t mRequestedInputDeviceId = 0;
     int32_t mRequestedOutputDeviceId = 0;
     int32_t mActualInputDeviceId = 0;
+    int32_t mInputSessionId = 0;
     int32_t mActualOutputDeviceId = 0;
     bool mRunning = false;
     bool mLastOpenFailureWasInput = false;
@@ -960,7 +1045,8 @@ Java_com_shrobon_audio_NativeAudioEngine_nativeStart(
     jobject,
     jlong handle,
     jfloat hearingGain,
-    jboolean speechEqualizerEnabled,
+    jboolean noiseReductionEnabled,
+    jboolean automaticSpeechEqEnabled,
     jfloat boosterGain,
     jfloat leftGain,
     jfloat rightGain,
@@ -969,6 +1055,9 @@ Java_com_shrobon_audio_NativeAudioEngine_nativeStart(
     jfloat distantVoiceBoost,
     jfloat noiseGateThreshold,
     jfloat speechClarityBoost,
+    jfloat manualEqBassDb,
+    jfloat manualEqVoiceClarityDb,
+    jfloat manualEqTrebleDb,
     jint defaultSampleRate,
     jint defaultFramesPerBurst,
     jint inputDeviceId,
@@ -979,7 +1068,8 @@ Java_com_shrobon_audio_NativeAudioEngine_nativeStart(
         ? kStartStreamError
         : engine->startEngine(
             hearingGain,
-            speechEqualizerEnabled == JNI_TRUE,
+            noiseReductionEnabled == JNI_TRUE,
+            automaticSpeechEqEnabled == JNI_TRUE,
             boosterGain,
             leftGain,
             rightGain,
@@ -988,6 +1078,9 @@ Java_com_shrobon_audio_NativeAudioEngine_nativeStart(
             distantVoiceBoost,
             noiseGateThreshold,
             speechClarityBoost,
+            manualEqBassDb,
+            manualEqVoiceClarityDb,
+            manualEqTrebleDb,
             defaultSampleRate,
             defaultFramesPerBurst,
             inputDeviceId,
@@ -1007,7 +1100,8 @@ Java_com_shrobon_audio_NativeAudioEngine_nativeSetDspConfiguration(
     jobject,
     jlong handle,
     jfloat hearingGain,
-    jboolean speechEqualizerEnabled,
+    jboolean noiseReductionEnabled,
+    jboolean automaticSpeechEqEnabled,
     jfloat boosterGain,
     jfloat leftGain,
     jfloat rightGain,
@@ -1015,13 +1109,17 @@ Java_com_shrobon_audio_NativeAudioEngine_nativeSetDspConfiguration(
     jfloat noiseSuppressionLevel,
     jfloat distantVoiceBoost,
     jfloat noiseGateThreshold,
-    jfloat speechClarityBoost
+    jfloat speechClarityBoost,
+    jfloat manualEqBassDb,
+    jfloat manualEqVoiceClarityDb,
+    jfloat manualEqTrebleDb
 ) {
     auto *engine = engineFromHandle(handle);
     if (engine != nullptr) {
         engine->setDspConfiguration(
             hearingGain,
-            speechEqualizerEnabled == JNI_TRUE,
+            noiseReductionEnabled == JNI_TRUE,
+            automaticSpeechEqEnabled == JNI_TRUE,
             boosterGain,
             leftGain,
             rightGain,
@@ -1029,7 +1127,10 @@ Java_com_shrobon_audio_NativeAudioEngine_nativeSetDspConfiguration(
             noiseSuppressionLevel,
             distantVoiceBoost,
             noiseGateThreshold,
-            speechClarityBoost
+            speechClarityBoost,
+            manualEqBassDb,
+            manualEqVoiceClarityDb,
+            manualEqTrebleDb
         );
     }
 }
@@ -1052,6 +1153,16 @@ Java_com_shrobon_audio_NativeAudioEngine_nativeGetInputDeviceId(
 ) {
     auto *engine = engineFromHandle(handle);
     return engine == nullptr ? 0 : engine->inputDeviceId();
+}
+
+extern "C" JNIEXPORT jint JNICALL
+Java_com_shrobon_audio_NativeAudioEngine_nativeGetInputSessionId(
+    JNIEnv *,
+    jobject,
+    jlong handle
+) {
+    auto *engine = engineFromHandle(handle);
+    return engine == nullptr ? 0 : engine->inputSessionId();
 }
 
 extern "C" JNIEXPORT jint JNICALL

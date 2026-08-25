@@ -45,8 +45,8 @@
     <string name="hearing_paused_user">Paused from the notification</string>
     <string name="hearing_paused_media">Paused while another app uses audio</string>
     <string name="hearing_paused_call">Paused during a call</string>
-    <string name="hearing_paused_mic_conflict">Microphone is in use by another app</string>
-    <string name="hearing_paused_thermal">Paused while the phone cools down</string>
+    <string name="hearing_paused_mic_conflict">Paused while microphone is in use</string>
+    <string name="hearing_paused_thermal">Your phone is too warm. Hearing assistance has been paused until it cools down.</string>
     <string name="hearing_device_disconnected">Hearing assistance stopped — audio device disconnected.</string>
     <string name="hearing_audio_error">Hearing assistance could not start</string>
     <string name="microphone_permission_required">Microphone access is required for hearing assistance</string>
@@ -184,6 +184,33 @@
     <string name="noise_gate_threshold_summary">Mutes background room hiss/fans between words</string>
     <string name="speech_clarity_boost">Speech clarity boost</string>
     <string name="speech_clarity_boost_summary">Post-enhancement vocal makeup gain</string>
+    <string name="ai_noise_reduction" translatable="false">AI noise reduction</string>
+    <string name="ai_noise_reduction_summary" translatable="false">Use the bundled offline speech-enhancement model.</string>
+    <string name="noise_reduction_mode" translatable="false">Noise reduction mode</string>
+    <string name="noise_reduction_automatic" translatable="false">Automatic</string>
+    <string name="noise_reduction_manual" translatable="false">Manual</string>
+    <string name="noise_reduction_strength" translatable="false">Noise reduction strength</string>
+    <string name="gain_multiplier" translatable="false">%1$.1fx</string>
+    <string name="noise_gate_value" translatable="false">%1$.3f</string>
+    <string name="voice_focus" translatable="false">Voice Focus</string>
+    <string name="voice_focus_wide" translatable="false">Wide</string>
+    <string name="voice_focus_wide_summary" translatable="false">Wide is used because the current mono microphone path cannot provide directional focus.</string>
+    <string name="automatic_speech_eq" translatable="false">Automatic speech EQ</string>
+    <string name="automatic_speech_eq_summary" translatable="false">Use Shrobon’s speech-intelligibility EQ, or turn it off to set three bands manually.</string>
+    <string name="eq_bass" translatable="false">Bass</string>
+    <string name="eq_voice_clarity" translatable="false">Voice clarity</string>
+    <string name="eq_treble" translatable="false">Treble</string>
+    <string name="eq_decibels" translatable="false">%1$+d dB</string>
+    <string name="export_settings" translatable="false">Export settings</string>
+    <string name="export_settings_summary" translatable="false">Save local configuration as JSON. Audio is never included.</string>
+    <string name="import_settings" translatable="false">Import settings</string>
+    <string name="import_settings_summary" translatable="false">Restore a Shrobon JSON settings file.</string>
+    <string name="settings_transfer_complete" translatable="false">Settings complete</string>
+    <string name="settings_transfer_failed" translatable="false">Settings file error</string>
+    <string name="settings_exported" translatable="false">Settings were exported.</string>
+    <string name="settings_imported" translatable="false">Settings were imported and applied. Higher boost levels must be enabled again.</string>
+    <string name="settings_export_failed" translatable="false">The settings file could not be saved.</string>
+    <string name="settings_import_failed" translatable="false">This file is not a supported Shrobon settings file.</string>
     <string name="reset_tuning_defaults">Reset to default settings</string>
     <string name="expand">Expand</string>
     <string name="collapse">Collapse</string>

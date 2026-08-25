@@ -14,4 +14,14 @@ class MainActivity : ComponentActivity() {
             ShrobonApp()
         }
     }
+
+    override fun onStart() {
+        super.onStart()
+        ShrobonAppVisibility.update(true)
+    }
+
+    override fun onStop() {
+        ShrobonAppVisibility.update(false)
+        super.onStop()
+    }
 }

@@ -42,8 +42,8 @@
     <string name="hearing_paused_user">Paused from the notification</string>
     <string name="hearing_paused_media">Paused while another app uses audio</string>
     <string name="hearing_paused_call">Paused during a call</string>
-    <string name="hearing_paused_mic_conflict">Microphone is in use by another app</string>
-    <string name="hearing_paused_thermal">Paused while the phone cools down</string>
+    <string name="hearing_paused_mic_conflict">Paused while microphone is in use</string>
+    <string name="hearing_paused_thermal">Your phone is too warm. Hearing assistance has been paused until it cools down.</string>
     <string name="hearing_device_disconnected">Hearing assistance stopped — audio device disconnected.</string>
     <string name="hearing_audio_error">Hearing assistance could not start</string>
     <string name="microphone_permission_required">Microphone access is required for hearing assistance</string>

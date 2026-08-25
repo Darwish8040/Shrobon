@@ -110,11 +110,6 @@ fun HomeScreen(
     audioDevices: AudioDeviceSnapshot = AudioDeviceSnapshot(),
     onHearingVolumeChange: (Int) -> Unit = {},
     onHearingEnabledChange: (Boolean) -> Unit = {},
-    onSpeechEnhancementChange: (Boolean) -> Unit = {},
-    onNoiseSuppressionLevelChange: (Int) -> Unit = {},
-    onDistantVoiceBoostChange: (Int) -> Unit = {},
-    onNoiseGateThresholdChange: (Int) -> Unit = {},
-    onSpeechClarityBoostChange: (Int) -> Unit = {},
     onMicrophoneSelected: (AudioDeviceOption?) -> Unit = {},
     onOutputSelected: (AudioDeviceOption?) -> Unit = {},
     onBluetoothBatteryPermissionRequest: () -> Unit = {},
@@ -161,14 +156,6 @@ fun HomeScreen(
                 (settings.hearingVolume + VolumeStep).coerceAtMost(maximumVolume),
             )
         },
-        onSpeechEnhancementChange = {
-            performHapticIfEnabled()
-            onSpeechEnhancementChange(it)
-        },
-        onNoiseSuppressionLevelChange = onNoiseSuppressionLevelChange,
-        onDistantVoiceBoostChange = onDistantVoiceBoostChange,
-        onNoiseGateThresholdChange = onNoiseGateThresholdChange,
-        onSpeechClarityBoostChange = onSpeechClarityBoostChange,
         onMicrophoneClick = {
             if (audioDevices.inputs.any(AudioDeviceOption::isBluetooth)) {
                 onBluetoothBatteryPermissionRequest()
@@ -217,11 +204,6 @@ private fun HomeScreenContent(
     onVolumeChange: (Int) -> Unit,
     onDecreaseVolume: () -> Unit,
     onIncreaseVolume: () -> Unit,
-    onSpeechEnhancementChange: (Boolean) -> Unit,
-    onNoiseSuppressionLevelChange: (Int) -> Unit,
-    onDistantVoiceBoostChange: (Int) -> Unit,
-    onNoiseGateThresholdChange: (Int) -> Unit,
-    onSpeechClarityBoostChange: (Int) -> Unit,
     onMicrophoneClick: () -> Unit,
     onOutputClick: () -> Unit,
     onToggleTheme: () -> Unit,
@@ -317,20 +299,6 @@ private fun HomeScreenContent(
                     audioDevices = audioDevices,
                     onMicrophoneClick = onMicrophoneClick,
                     onOutputClick = onOutputClick,
-                )
-                SpeechClaritySection(
-                    enabled = settings.automaticSpeechEnhancement,
-                    onCheckedChange = onSpeechEnhancementChange,
-                )
-                AdvancedNoiseCancellationSection(
-                    noiseSuppressionLevel = settings.noiseSuppressionLevel,
-                    distantVoiceBoost = settings.distantVoiceBoost,
-                    noiseGateThreshold = settings.noiseGateThreshold,
-                    speechClarityBoost = settings.speechClarityBoost,
-                    onNoiseSuppressionLevelChange = onNoiseSuppressionLevelChange,
-                    onDistantVoiceBoostChange = onDistantVoiceBoostChange,
-                    onNoiseGateThresholdChange = onNoiseGateThresholdChange,
-                    onSpeechClarityBoostChange = onSpeechClarityBoostChange,
                 )
             }
         }
@@ -1098,11 +1066,6 @@ private fun HomeScreenPreview() {
             onVolumeChange = {},
             onDecreaseVolume = {},
             onIncreaseVolume = {},
-            onSpeechEnhancementChange = {},
-            onNoiseSuppressionLevelChange = {},
-            onDistantVoiceBoostChange = {},
-            onNoiseGateThresholdChange = {},
-            onSpeechClarityBoostChange = {},
             onMicrophoneClick = {},
             onOutputClick = {},
             onToggleTheme = {},

@@ -16,15 +16,30 @@ data class AppSettings(
     val devicePreferences: Set<String> = emptySet(),
     val warningAcknowledgements: Set<String> = emptySet(),
     val automaticSpeechEnhancement: Boolean = true,
+    val noiseReductionMode: NoiseReductionMode = NoiseReductionMode.Automatic,
     val noiseSuppressionLevel: Int = 85,
     val distantVoiceBoost: Int = 150,
     val noiseGateThreshold: Int = 8,
     val speechClarityBoost: Int = 45,
+    val automaticSpeechEq: Boolean = true,
+    val manualEqBass: Int = 0,
+    val manualEqVoiceClarity: Int = 4,
+    val manualEqTreble: Int = 0,
+    val voiceFocus: VoiceFocusMode = VoiceFocusMode.Wide,
     val volumeBooster: Boolean = false,
     val volumeBoosterLevel: Int = 1,
     val extendedGain: Boolean = false,
     val startWhenDeviceConnects: Boolean = false,
 )
+
+enum class NoiseReductionMode {
+    Automatic,
+    Manual,
+}
+
+enum class VoiceFocusMode {
+    Wide,
+}
 
 enum class ThemePreference {
     System,

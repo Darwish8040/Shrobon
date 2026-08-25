@@ -2,7 +2,8 @@ package com.shrobon.audio
 
 data class DspConfiguration(
     val hearingGain: Float,
-    val speechEqualizerEnabled: Boolean,
+    val noiseReductionEnabled: Boolean,
+    val automaticSpeechEqEnabled: Boolean,
     val volumeBoosterEnabled: Boolean,
     val boosterGain: Float,
     val leftGain: Float,
@@ -12,6 +13,9 @@ data class DspConfiguration(
     val distantVoiceBoost: Float = 1.5f,
     val noiseGateThreshold: Float = 0.008f,
     val speechClarityBoost: Float = 4.5f,
+    val manualEqBassDb: Float = 0f,
+    val manualEqVoiceClarityDb: Float = 4f,
+    val manualEqTrebleDb: Float = 0f,
 ) {
     fun sanitized(): DspConfiguration {
         val safeBoosterGain = boosterGain
@@ -28,13 +32,20 @@ data class DspConfiguration(
             distantVoiceBoost = distantVoiceBoost.takeIf(Float::isFinite)?.coerceIn(1f, 3f) ?: 1.5f,
             noiseGateThreshold = noiseGateThreshold.takeIf(Float::isFinite)?.coerceIn(0f, 0.05f) ?: 0.008f,
             speechClarityBoost = speechClarityBoost.takeIf(Float::isFinite)?.coerceIn(1f, 8f) ?: 4.5f,
+            manualEqBassDb = manualEqBassDb.takeIf(Float::isFinite)?.coerceIn(-6f, 6f) ?: 0f,
+            manualEqVoiceClarityDb = manualEqVoiceClarityDb
+                .takeIf(Float::isFinite)
+                ?.coerceIn(-6f, 6f)
+                ?: 4f,
+            manualEqTrebleDb = manualEqTrebleDb.takeIf(Float::isFinite)?.coerceIn(-6f, 6f) ?: 0f,
         )
     }
 
     companion object {
         fun fromControls(
             hearingVolume: Int,
-            speechEqualizerEnabled: Boolean,
+            noiseReductionEnabled: Boolean,
+            automaticSpeechEqEnabled: Boolean = true,
             volumeBoosterEnabled: Boolean,
             volumeBoosterLevel: Int,
             extendedGainEnabled: Boolean,
@@ -45,9 +56,13 @@ data class DspConfiguration(
             distantVoiceBoost: Int = 150,
             noiseGateThreshold: Int = 8,
             speechClarityBoost: Int = 45,
+            manualEqBass: Int = 0,
+            manualEqVoiceClarity: Int = 4,
+            manualEqTreble: Int = 0,
         ) = DspConfiguration(
             hearingGain = AudioSafetyPolicy.volumeToGain(hearingVolume),
-            speechEqualizerEnabled = speechEqualizerEnabled,
+            noiseReductionEnabled = noiseReductionEnabled,
+            automaticSpeechEqEnabled = automaticSpeechEqEnabled,
             volumeBoosterEnabled = volumeBoosterEnabled,
             boosterGain = AudioSafetyPolicy.hearingVolumeBoosterGain(
                 volume = hearingVolume,
@@ -62,6 +77,9 @@ data class DspConfiguration(
             distantVoiceBoost = distantVoiceBoost.coerceIn(100, 300) / 100f,
             noiseGateThreshold = noiseGateThreshold.coerceIn(0, 50) / 1000f,
             speechClarityBoost = speechClarityBoost.coerceIn(10, 80) / 10f,
+            manualEqBassDb = manualEqBass.coerceIn(-6, 6).toFloat(),
+            manualEqVoiceClarityDb = manualEqVoiceClarity.coerceIn(-6, 6).toFloat(),
+            manualEqTrebleDb = manualEqTreble.coerceIn(-6, 6).toFloat(),
         ).sanitized()
     }
 }

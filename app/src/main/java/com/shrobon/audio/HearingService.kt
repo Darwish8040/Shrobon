@@ -6,14 +6,17 @@ import android.app.NotificationChannel
 import android.app.NotificationManager
 import android.app.PendingIntent
 import android.app.Service
+import android.content.BroadcastReceiver
 import android.content.Context
 import android.content.Intent
+import android.content.IntentFilter
 import android.content.pm.ServiceInfo
 import android.media.AudioAttributes
 import android.media.AudioDeviceCallback
 import android.media.AudioDeviceInfo
 import android.media.AudioFocusRequest
 import android.media.AudioManager
+import android.media.AudioRecordingConfiguration
 import android.os.Build
 import android.os.Handler
 import android.os.IBinder
@@ -22,13 +25,16 @@ import android.os.PowerManager
 import android.os.SystemClock
 import androidx.core.app.NotificationCompat
 import androidx.annotation.RequiresApi
+import androidx.core.content.ContextCompat
 import com.shrobon.MainActivity
 import com.shrobon.R
 import com.shrobon.diagnostics.DiagnosticLog
 import java.util.concurrent.Executors
+import java.util.concurrent.RejectedExecutionException
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 
+@SuppressLint("InlinedApi")
 class HearingService : Service(), NativeAudioEngine.Listener {
     private lateinit var audioManager: AudioManager
     private lateinit var notificationManager: NotificationManager
@@ -41,7 +47,8 @@ class HearingService : Service(), NativeAudioEngine.Listener {
     private var audioFocusRequest: AudioFocusRequest? = null
     private var dspConfiguration = DspConfiguration.fromControls(
         hearingVolume = 75,
-        speechEqualizerEnabled = true,
+        noiseReductionEnabled = true,
+        automaticSpeechEqEnabled = true,
         volumeBoosterEnabled = false,
         volumeBoosterLevel = AudioSafetyPolicy.InitialBoosterLevel,
         extendedGainEnabled = false,
@@ -54,6 +61,13 @@ class HearingService : Service(), NativeAudioEngine.Listener {
     private var feedbackMessageUntilMillis = 0L
     private var feedbackNoticeVisible = false
     private val commandGate = ServiceCommandGate()
+    private val interruptionPolicy = HearingInterruptionPolicy()
+    private var powerSaveMode = false
+    private var thermalStatus = PowerManager.THERMAL_STATUS_NONE
+    private var nextMicrophoneRetryMillis = 0L
+    private var nextAudioFocusRetryMillis = 0L
+    private var audioFocusHeld = false
+    private var audioFocusPending = false
     @Volatile
     private var foregroundStarted = false
     @Volatile
@@ -61,48 +75,65 @@ class HearingService : Service(), NativeAudioEngine.Listener {
 
     private val audioFocusListener = AudioManager.OnAudioFocusChangeListener { change ->
         when (change) {
-            AudioManager.AUDIOFOCUS_GAIN -> audioExecutor.execute {
-                val state = HearingSession.snapshot.value.state
-                if (state == HearingSessionState.PAUSED_MEDIA ||
-                    state == HearingSessionState.PAUSED_CALL
-                ) {
-                    startAudio(requestFocus = false)
-                }
+            AudioManager.AUDIOFOCUS_GAIN -> dispatchToAudio {
+                audioFocusHeld = true
+                audioFocusPending = false
+                setInterruption(HearingInterruption.MEDIA, present = false)
             }
             AudioManager.AUDIOFOCUS_LOSS,
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT,
             AudioManager.AUDIOFOCUS_LOSS_TRANSIENT_CAN_DUCK,
-            -> audioExecutor.execute {
-                val pausedState = if (
-                    audioManager.mode == AudioManager.MODE_IN_CALL ||
-                    audioManager.mode == AudioManager.MODE_IN_COMMUNICATION
-                ) {
-                    HearingSessionState.PAUSED_CALL
-                } else {
-                    HearingSessionState.PAUSED_MEDIA
+            -> dispatchToAudio {
+                audioFocusHeld = false
+                audioFocusPending = change != AudioManager.AUDIOFOCUS_LOSS
+                setInterruption(HearingInterruption.MEDIA, present = true)
+                if (isCommunicationActive()) {
+                    setInterruption(HearingInterruption.CALL, present = true)
                 }
-                pauseAudio(pausedState)
             }
         }
     }
 
     private val thermalStatusListener = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
         PowerManager.OnThermalStatusChangedListener { status ->
-            if (status >= PowerManager.THERMAL_STATUS_SEVERE) {
-                audioExecutor.execute { pauseAudio(HearingSessionState.PAUSED_THERMAL) }
-            } else if (HearingSession.snapshot.value.state == HearingSessionState.PAUSED_THERMAL) {
-                audioExecutor.execute { startAudio(requestFocus = true) }
+            dispatchToAudio {
+                updateThermalStatus(status)
             }
         }
     } else {
         null
     }
 
+    private val powerSaveReceiver = object : BroadcastReceiver() {
+        override fun onReceive(context: Context?, intent: Intent?) {
+            if (intent?.action != PowerManager.ACTION_POWER_SAVE_MODE_CHANGED) return
+            dispatchToAudio {
+                updatePowerSaveMode(powerManager.isPowerSaveMode)
+            }
+        }
+    }
+
+    private val recordingCallback = object : AudioManager.AudioRecordingCallback() {
+        override fun onRecordingConfigChanged(configs: List<AudioRecordingConfiguration>) {
+            if (destroyed || Build.VERSION.SDK_INT < Build.VERSION_CODES.Q) return
+            val inputSessionId = audioEngine.inputSessionId()
+            if (inputSessionId <= 0) return
+            val captureSilenced = configs
+                .firstOrNull { it.clientAudioSessionId == inputSessionId }
+                ?.isClientSilenced == true
+            if (captureSilenced) {
+                dispatchToAudio {
+                    setInterruption(HearingInterruption.MICROPHONE, present = true)
+                }
+            }
+        }
+    }
+
     private val audioDeviceCallback = object : AudioDeviceCallback() {
         override fun onAudioDevicesRemoved(removedDevices: Array<out AudioDeviceInfo>) {
             if (destroyed) return
             val removedIds = removedDevices.mapTo(hashSetOf(), AudioDeviceInfo::getId)
-            audioExecutor.execute {
+            dispatchToAudio {
                 val session = HearingSession.snapshot.value
                 val selectedDeviceWasRemoved = requestedInputDeviceId in removedIds ||
                     requestedOutputDeviceId in removedIds
@@ -124,11 +155,26 @@ class HearingService : Service(), NativeAudioEngine.Listener {
         audioManager = getSystemService(AudioManager::class.java)
         notificationManager = getSystemService(NotificationManager::class.java)
         powerManager = getSystemService(PowerManager::class.java)
+        powerSaveMode = powerManager.isPowerSaveMode
+        if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
+            thermalStatus = powerManager.currentThermalStatus
+            interruptionPolicy.setInterruption(
+                HearingInterruption.THERMAL,
+                thermalStatus >= PowerManager.THERMAL_STATUS_CRITICAL,
+            )
+        }
         audioExecutor = Executors.newSingleThreadScheduledExecutor { runnable ->
             Thread(runnable, "ShrobonAudioControl")
         }
         audioEngine = NativeAudioEngine(this, assets)
         audioManager.registerAudioDeviceCallback(audioDeviceCallback, null)
+        audioManager.registerAudioRecordingCallback(recordingCallback, mainHandler)
+        ContextCompat.registerReceiver(
+            this,
+            powerSaveReceiver,
+            IntentFilter(PowerManager.ACTION_POWER_SAVE_MODE_CHANGED),
+            ContextCompat.RECEIVER_NOT_EXPORTED,
+        )
         audioExecutor.scheduleWithFixedDelay(
             {
                 if (HearingSession.snapshot.value.state.isPassingAudio) {
@@ -168,6 +214,12 @@ class HearingService : Service(), NativeAudioEngine.Listener {
             MeterUpdateMillis,
             TimeUnit.MILLISECONDS,
         )
+        audioExecutor.scheduleWithFixedDelay(
+            ::pollInterruptions,
+            0,
+            InterruptionPollMillis,
+            TimeUnit.MILLISECONDS,
+        )
         wakeLock = powerManager.newWakeLock(
             PowerManager.PARTIAL_WAKE_LOCK,
             "$packageName:HearingLoop",
@@ -181,7 +233,12 @@ class HearingService : Service(), NativeAudioEngine.Listener {
     }
 
     override fun onStartCommand(intent: Intent?, flags: Int, startId: Int): Int {
-        when (intent?.action ?: ActionStart) {
+        if (intent == null) {
+            HearingSession.update(HearingSessionState.OFF)
+            stopSelfResult(startId)
+            return START_NOT_STICKY
+        }
+        when (intent.action ?: ActionStart) {
             ActionStart, ActionResume -> {
                 val command = commandGate.next()
                 DiagnosticLog.info("hearing-service", "start requested")
@@ -190,7 +247,9 @@ class HearingService : Service(), NativeAudioEngine.Listener {
                 if (!promoteToForeground(active = true)) return START_NOT_STICKY
                 HearingSession.update(HearingSessionState.STARTING)
                 audioExecutor.execute {
-                    if (commandGate.isCurrent(command)) startAudio(requestFocus = true)
+                    if (!commandGate.isCurrent(command)) return@execute
+                    interruptionPolicy.requestStart()
+                    reconcileInterruptionState(requestFocus = true)
                 }
             }
             ActionPause -> {
@@ -198,6 +257,7 @@ class HearingService : Service(), NativeAudioEngine.Listener {
                 DiagnosticLog.info("hearing-service", "pause requested")
                 audioExecutor.execute {
                     if (!commandGate.isCurrent(command)) return@execute
+                    interruptionPolicy.requestPause()
                     pauseAudio(HearingSessionState.PAUSED_USER)
                     abandonAudioFocus()
                 }
@@ -228,13 +288,14 @@ class HearingService : Service(), NativeAudioEngine.Listener {
                     audioEngine.stop()
                     releaseWakeLock()
                     HearingSession.update(HearingSessionState.STARTING)
-                    startAudio(requestFocus = false)
+                    startAudio(requestFocus = !audioFocusHeld && !audioFocusPending)
                 }
             }
             ActionStop -> {
                 val command = commandGate.next()
                 DiagnosticLog.info("hearing-service", "stop requested")
                 audioExecutor.execute {
+                    interruptionPolicy.requestPause()
                     stopAudio()
                     mainHandler.post stopFinalizer@{
                         if (destroyed || !commandGate.isCurrent(command)) return@stopFinalizer
@@ -254,7 +315,7 @@ class HearingService : Service(), NativeAudioEngine.Listener {
     override fun onNativeAudioError(error: NativeAudioEngine.NativeError) {
         if (destroyed) return
         DiagnosticLog.info("native-audio", "error=${error.name}")
-        audioExecutor.execute {
+        dispatchToAudio {
             audioEngine.stop()
             releaseWakeLock()
             when (error) {
@@ -281,6 +342,8 @@ class HearingService : Service(), NativeAudioEngine.Listener {
         if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q) {
             thermalStatusListener?.let { powerManager.removeThermalStatusListener(it) }
         }
+        runCatching { unregisterReceiver(powerSaveReceiver) }
+        audioManager.unregisterAudioRecordingCallback(recordingCallback)
         audioManager.unregisterAudioDeviceCallback(audioDeviceCallback)
         audioExecutor.shutdownNow()
         stopAudio()
@@ -291,8 +354,102 @@ class HearingService : Service(), NativeAudioEngine.Listener {
         super.onDestroy()
     }
 
+    private fun dispatchToAudio(block: () -> Unit) {
+        if (destroyed || !::audioExecutor.isInitialized) return
+        try {
+            audioExecutor.execute(block)
+        } catch (_: RejectedExecutionException) {
+            Unit
+        }
+    }
+
+    private fun pollInterruptions() {
+        if (destroyed) return
+        setInterruption(HearingInterruption.CALL, isCommunicationActive())
+
+        val now = SystemClock.elapsedRealtime()
+        if (interruptionPolicy.shouldRetryMicrophone && now >= nextMicrophoneRetryMillis) {
+            nextMicrophoneRetryMillis = now + MicrophoneRetryMillis
+            interruptionPolicy.setInterruption(HearingInterruption.MICROPHONE, present = false)
+            DiagnosticLog.info("microphone", "retrying capture")
+            reconcileInterruptionState(requestFocus = false)
+        }
+        if (
+            interruptionPolicy.pauseState == HearingSessionState.PAUSED_MEDIA &&
+            interruptionPolicy.userWantsHearing &&
+            !audioFocusPending &&
+            !audioManager.isMusicActive &&
+            now >= nextAudioFocusRetryMillis
+        ) {
+            nextAudioFocusRetryMillis = now + AudioFocusRetryMillis
+            interruptionPolicy.setInterruption(HearingInterruption.MEDIA, present = false)
+            reconcileInterruptionState(requestFocus = true)
+        }
+    }
+
+    private fun setInterruption(interruption: HearingInterruption, present: Boolean) {
+        if (!interruptionPolicy.setInterruption(interruption, present)) return
+        DiagnosticLog.info(
+            "interruption",
+            "${interruption.name.lowercase()}=${if (present) "paused" else "cleared"}",
+        )
+        if (interruption == HearingInterruption.MICROPHONE && present) {
+            nextMicrophoneRetryMillis = SystemClock.elapsedRealtime() + MicrophoneRetryMillis
+        }
+        reconcileInterruptionState(requestFocus = false)
+    }
+
+    private fun reconcileInterruptionState(requestFocus: Boolean) {
+        if (destroyed || !interruptionPolicy.userWantsHearing) return
+        val pauseState = interruptionPolicy.pauseState
+        if (pauseState != null) {
+            val currentState = HearingSession.snapshot.value.state
+            if (currentState.isStartingOrPassingAudio) {
+                pauseAudio(pauseState)
+            } else if (currentState != pauseState) {
+                HearingSession.update(pauseState)
+                updateNotification(active = false)
+            }
+            return
+        }
+        if (HearingSession.snapshot.value.state.isStartingOrPassingAudio) return
+
+        HearingSession.update(HearingSessionState.STARTING)
+        updateNotification(active = false)
+        startAudio(requestFocus = requestFocus || (!audioFocusHeld && !audioFocusPending))
+    }
+
+    private fun updatePowerSaveMode(enabled: Boolean) {
+        if (powerSaveMode == enabled) return
+        powerSaveMode = enabled
+        DiagnosticLog.info("power", "battery-saver=$enabled")
+        if (HearingSession.snapshot.value.state.isPassingAudio) applyDspConfiguration()
+    }
+
+    private fun updateThermalStatus(status: Int) {
+        if (thermalStatus == status) return
+        thermalStatus = status
+        DiagnosticLog.info("thermal", "status=$status")
+        setInterruption(
+            HearingInterruption.THERMAL,
+            status >= PowerManager.THERMAL_STATUS_CRITICAL,
+        )
+        if (HearingSession.snapshot.value.state.isPassingAudio) applyDspConfiguration()
+    }
+
+    private fun isCommunicationActive(): Boolean =
+        audioManager.mode == AudioManager.MODE_IN_CALL ||
+            audioManager.mode == AudioManager.MODE_IN_COMMUNICATION
+
     private fun startAudio(requestFocus: Boolean) {
         if (destroyed) return
+        if (!interruptionPolicy.shouldRunAudio) {
+            interruptionPolicy.pauseState?.let {
+                HearingSession.update(it)
+                updateNotification(active = false)
+            }
+            return
+        }
         if (!requestedHeadphoneIsAvailable()) {
             handleHeadphonesRequired()
             return
@@ -301,10 +458,16 @@ class HearingService : Service(), NativeAudioEngine.Listener {
             handleDeviceDisconnected()
             return
         }
-        if (requestFocus && !requestAudioFocus()) {
-            HearingSession.update(HearingSessionState.PAUSED_MEDIA)
-            updateNotification(active = false)
-            return
+        if (requestFocus) {
+            when (requestAudioFocus()) {
+                AudioFocusResult.GRANTED -> Unit
+                AudioFocusResult.DELAYED,
+                AudioFocusResult.FAILED,
+                -> {
+                    setInterruption(HearingInterruption.MEDIA, present = true)
+                    return
+                }
+            }
         }
 
         val defaultSampleRate = audioManager
@@ -373,8 +536,7 @@ class HearingService : Service(), NativeAudioEngine.Listener {
             NativeAudioEngine.StartResult.InputUnavailable -> {
                 DiagnosticLog.info("native-audio", "microphone unavailable")
                 releaseWakeLock()
-                HearingSession.update(HearingSessionState.PAUSED_MIC_CONFLICT)
-                updateNotification(active = false)
+                setInterruption(HearingInterruption.MICROPHONE, present = true)
             }
             NativeAudioEngine.StartResult.EnhancementUnavailable -> {
                 DiagnosticLog.info(
@@ -450,9 +612,13 @@ class HearingService : Service(), NativeAudioEngine.Listener {
                 ExtraHearingGain,
                 dspConfiguration.hearingGain,
             ),
-            speechEqualizerEnabled = intent.getBooleanExtra(
-                ExtraSpeechEqualizer,
-                dspConfiguration.speechEqualizerEnabled,
+            noiseReductionEnabled = intent.getBooleanExtra(
+                ExtraNoiseReduction,
+                dspConfiguration.noiseReductionEnabled,
+            ),
+            automaticSpeechEqEnabled = intent.getBooleanExtra(
+                ExtraAutomaticSpeechEq,
+                dspConfiguration.automaticSpeechEqEnabled,
             ),
             volumeBoosterEnabled = intent.getBooleanExtra(
                 ExtraVolumeBooster,
@@ -481,6 +647,18 @@ class HearingService : Service(), NativeAudioEngine.Listener {
                 ExtraSpeechClarityBoost,
                 dspConfiguration.speechClarityBoost,
             ),
+            manualEqBassDb = intent.getFloatExtra(
+                ExtraManualEqBass,
+                dspConfiguration.manualEqBassDb,
+            ),
+            manualEqVoiceClarityDb = intent.getFloatExtra(
+                ExtraManualEqVoiceClarity,
+                dspConfiguration.manualEqVoiceClarityDb,
+            ),
+            manualEqTrebleDb = intent.getFloatExtra(
+                ExtraManualEqTreble,
+                dspConfiguration.manualEqTrebleDb,
+            ),
         ).sanitized()
     }
 
@@ -503,7 +681,8 @@ class HearingService : Service(), NativeAudioEngine.Listener {
         DiagnosticLog.verbose(
             "dsp",
             "gain=${String.format(java.util.Locale.US, "%.2f", config.hearingGain)} " +
-                "clarity=${config.speechEqualizerEnabled} " +
+                "noiseReduction=${config.noiseReductionEnabled} " +
+                "automaticEq=${config.automaticSpeechEqEnabled} " +
                 "suppression=${(config.noiseSuppressionLevel * 100).toInt()}% " +
                 "distantBoost=${String.format(java.util.Locale.US, "%.1fx", config.distantVoiceBoost)} " +
                 "gate=${String.format(java.util.Locale.US, "%.3f", config.noiseGateThreshold)} " +
@@ -519,7 +698,7 @@ class HearingService : Service(), NativeAudioEngine.Listener {
         val actualOutput = audioManager
             .getDevices(AudioManager.GET_DEVICES_OUTPUTS)
             .firstOrNull { it.id == actualOutputDeviceId }
-        return if (!AudioOutputSafety.isHeadphoneOutput(actualOutput)) {
+        val outputSafeConfiguration = if (!AudioOutputSafety.isHeadphoneOutput(actualOutput)) {
             dspConfiguration.copy(
                 hearingGain = 0f,
                 volumeBoosterEnabled = false,
@@ -527,6 +706,13 @@ class HearingService : Service(), NativeAudioEngine.Listener {
             )
         } else {
             dspConfiguration
+        }
+        val reduceOptionalProcessing = powerSaveMode ||
+            thermalStatus >= PowerManager.THERMAL_STATUS_MODERATE
+        return if (reduceOptionalProcessing) {
+            outputSafeConfiguration.copy(noiseReductionEnabled = false)
+        } else {
+            outputSafeConfiguration
         }
     }
 
@@ -538,7 +724,7 @@ class HearingService : Service(), NativeAudioEngine.Listener {
         return AudioOutputSafety.isHeadphoneOutput(actualOutput)
     }
 
-    private fun requestAudioFocus(): Boolean {
+    private fun requestAudioFocus(): AudioFocusResult {
         val result = if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.O) {
             val request = audioFocusRequest ?: AudioFocusRequest.Builder(AudioManager.AUDIOFOCUS_GAIN)
                 .setAudioAttributes(
@@ -547,7 +733,7 @@ class HearingService : Service(), NativeAudioEngine.Listener {
                         .setContentType(AudioAttributes.CONTENT_TYPE_SPEECH)
                         .build(),
                 )
-                .setAcceptsDelayedFocusGain(false)
+                .setAcceptsDelayedFocusGain(true)
                 .setWillPauseWhenDucked(true)
                 .setOnAudioFocusChangeListener(audioFocusListener)
                 .build()
@@ -561,7 +747,23 @@ class HearingService : Service(), NativeAudioEngine.Listener {
                 AudioManager.AUDIOFOCUS_GAIN,
             )
         }
-        return result == AudioManager.AUDIOFOCUS_REQUEST_GRANTED
+        return when (result) {
+            AudioManager.AUDIOFOCUS_REQUEST_GRANTED -> {
+                audioFocusHeld = true
+                audioFocusPending = false
+                AudioFocusResult.GRANTED
+            }
+            AudioManager.AUDIOFOCUS_REQUEST_DELAYED -> {
+                audioFocusHeld = false
+                audioFocusPending = true
+                AudioFocusResult.DELAYED
+            }
+            else -> {
+                audioFocusHeld = false
+                audioFocusPending = false
+                AudioFocusResult.FAILED
+            }
+        }
     }
 
     private fun abandonAudioFocus() {
@@ -571,6 +773,8 @@ class HearingService : Service(), NativeAudioEngine.Listener {
             @Suppress("DEPRECATION")
             audioManager.abandonAudioFocus(audioFocusListener)
         }
+        audioFocusHeld = false
+        audioFocusPending = false
     }
 
     @SuppressLint("WakelockTimeout")
@@ -673,6 +877,12 @@ class HearingService : Service(), NativeAudioEngine.Listener {
         notificationManager.createNotificationChannel(channel)
     }
 
+    private enum class AudioFocusResult {
+        GRANTED,
+        DELAYED,
+        FAILED,
+    }
+
     companion object {
         const val ActionStart = "com.shrobon.action.START_HEARING"
         const val ActionPause = "com.shrobon.action.PAUSE_HEARING"
@@ -681,7 +891,8 @@ class HearingService : Service(), NativeAudioEngine.Listener {
         const val ActionSetDsp = "com.shrobon.action.SET_DSP_CONFIGURATION"
         const val ActionSetRoute = "com.shrobon.action.SET_AUDIO_ROUTE"
         const val ExtraHearingGain = "hearing_gain"
-        const val ExtraSpeechEqualizer = "speech_equalizer"
+        const val ExtraNoiseReduction = "noise_reduction"
+        const val ExtraAutomaticSpeechEq = "automatic_speech_eq"
         const val ExtraVolumeBooster = "volume_booster"
         const val ExtraBoosterGain = "booster_gain"
         const val ExtraLeftGain = "left_gain"
@@ -691,6 +902,9 @@ class HearingService : Service(), NativeAudioEngine.Listener {
         const val ExtraDistantVoiceBoost = "distant_voice_boost"
         const val ExtraNoiseGateThreshold = "noise_gate_threshold"
         const val ExtraSpeechClarityBoost = "speech_clarity_boost"
+        const val ExtraManualEqBass = "manual_eq_bass"
+        const val ExtraManualEqVoiceClarity = "manual_eq_voice_clarity"
+        const val ExtraManualEqTreble = "manual_eq_treble"
         const val ExtraInputDeviceId = "input_device_id"
         const val ExtraOutputDeviceId = "output_device_id"
 
@@ -700,6 +914,9 @@ class HearingService : Service(), NativeAudioEngine.Listener {
         private const val RequestNotificationAction = 42
         private const val MeterUpdateMillis = 32L
         private const val FeedbackMessageMillis = 5000L
+        private const val InterruptionPollMillis = 500L
+        private const val MicrophoneRetryMillis = 1000L
+        private const val AudioFocusRetryMillis = 1000L
 
         fun intent(context: Context, action: String): Intent =
             Intent(context, HearingService::class.java).setAction(action)
