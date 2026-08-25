@@ -1,0 +1,61 @@
+# Built application & build artifacts
+build/
+**/build/
+.gradle/
+*.apk
+*.ap_
+*.aab
+*.dex
+*.class
+
+# Android Studio & IntelliJ IDEA
+.idea/
+*.iml
+*.iws
+*.ipr
+out/
+
+# Android SDK & Local configuration
+local.properties
+captures/
+output.json
+.navigation/
+
+# Native NDK / CMake / C++
+.cxx/
+**/.cxx/
+.externalNativeBuild/
+**/.externalNativeBuild/
+*.o
+*.so
+*.a
+*.d
+
+# Rust / Cargo
+target/
+**/target/
+
+# Signing keys & certificates
+*.jks
+*.keystore
+*.p12
+*.key
+*.pem
+
+# Java / JVM crash & heap dumps
+*.hprof
+hs_err_pid*
+replay_pid*
+
+# VS Code & other editors
+.vscode/
+*.swp
+*.swo
+*~
+
+# Operating System files
+.DS_Store
+Thumbs.db
+ehthumbs.db
+Desktop.ini
+$RECYCLE.BIN/
