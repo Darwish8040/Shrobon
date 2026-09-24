@@ -32,7 +32,7 @@
     <string name="bluetooth_earbuds">ব্লুটুথ ইয়ারবাড</string>
     <string name="phone_speaker">ফোনের স্পিকার</string>
     <string name="automatic_speech_enhancement">কথার স্পষ্টতা</string>
-    <string name="automatic_speech_enhancement_summary">কথা স্পষ্ট করে এবং পেছনের শব্দ কমায়।</string>
+    <string name="automatic_speech_enhancement_summary">পটভূমির শব্দ কমায় এবং কণ্ঠস্বর স্পষ্ট করে। শব্দ হ্রাস ছাড়া অডিও শুনতে এটি বন্ধ করুন।</string>
     <string name="pause">বিরতি</string>
     <string name="resume">আবার চালু করুন</string>
     <string name="hearing_starting">শুরু হচ্ছে…</string>
@@ -41,7 +41,7 @@
     <string name="hearing_paused_user">নোটিফিকেশন থেকে বিরত করা হয়েছে</string>
     <string name="hearing_paused_media">অন্য অ্যাপ অডিও ব্যবহার করায় বিরত আছে</string>
     <string name="hearing_paused_call">কল চলাকালে বিরত আছে</string>
-    <string name="hearing_paused_mic_conflict">অন্য একটি অ্যাপ মাইক্রোফোন ব্যবহার করছে</string>
+    <string name="hearing_paused_mic_conflict">মাইক্রোফোন পাওয়া যাচ্ছে না। নির্বাচিত ডিভাইস ও অন্য অ্যাপগুলো দেখুন।</string>
     <string name="hearing_paused_thermal">ফোন ঠান্ডা হওয়া পর্যন্ত বিরত আছে</string>
     <string name="hearing_device_disconnected">শ্রবণ সহায়তা বন্ধ হয়েছে — অডিও ডিভাইস সংযোগ বিচ্ছিন্ন।</string>
     <string name="hearing_audio_error">শ্রবণ সহায়তা চালু করা যায়নি</string>
@@ -122,7 +122,7 @@
     <string name="developer_country">বাংলাদেশ</string>
     <string name="made_in_bangladesh">বাংলাদেশে তৈরি</string>
     <string name="licenses_intro">Shrobon ওপেন-সোর্স সফটওয়্যার ব্যবহার করে।</string>
-    <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · DeepFilterNet3 · Tract</string>
+    <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · GTCRN · ONNX Runtime</string>
     <string name="apache_license_notice">এই উপাদানগুলো তাদের নিজ নিজ ওপেন-সোর্স লাইসেন্সের অধীনে দেওয়া হয়েছে। পূর্ণ নোটিশ প্রকল্পের লাইসেন্স ফাইলে রয়েছে।</string>
     <string name="privacy_details">Shrobon মাইক্রোফোনের অডিও রেকর্ড বা আপলোড করে না। এতে অ্যানালিটিক্স বা টেলিমেট্রি নেই এবং শ্রবণ প্রক্রিয়াকরণ অফলাইনে কাজ করার জন্য তৈরি।</string>
     <string name="automatic">স্বয়ংক্রিয় নির্বাচন</string>
@@ -162,16 +162,14 @@
     <string name="headphones_required">শ্রবণ সহায়তা ব্যবহার করতে তারযুক্ত, USB বা ব্লুটুথ হেডফোন অথবা শ্রবণ যন্ত্র সংযুক্ত করুন।</string>
     <string name="feedback_detected">ফিডব্যাক শনাক্ত হয়েছে। ফোনটি আরও দূরে রাখুন অথবা ভলিউম কমান।</string>
 
-    <string name="advanced_noise_cancellation">উন্নত নয়েজ ক্যান্সেলেশন</string>
-    <string name="advanced_noise_cancellation_summary">শব্দ দমন, দূরবর্তী কণ্ঠ ও গেট সমন্বয় করুন</string>
-    <string name="noise_suppression_floor">নয়েজ কমানোর মাত্রা</string>
-    <string name="noise_suppression_floor_summary">বেশি = পেছনের পরিবেশের শব্দ আরও স্তব্ধ থাকবে</string>
-    <string name="distant_voice_sensitivity">দূরবর্তী কণ্ঠের সংবেদনশীলতা</string>
-    <string name="distant_voice_sensitivity_summary">প্রায় ৫ মিটার দূরবর্তী দুর্বল কণ্ঠের জন্য প্রি-গেইন</string>
-    <string name="noise_gate_threshold">নয়েজ গেট থ্রেশহোল্ড</string>
-    <string name="noise_gate_threshold_summary">কথার ফাঁকে পেছনের ফ্যান বা বাতাসের ফিসফিসানি বন্ধ রাখে</string>
-    <string name="speech_clarity_boost">কথার স্পষ্টতা বৃদ্ধি</string>
-    <string name="speech_clarity_boost_summary">ফিল্টারিং পরবর্তী কণ্ঠের পরিবর্ধন</string>
+    <string name="advanced_noise_cancellation">স্বয়ংক্রিয় কণ্ঠের পছন্দ</string>
+    <string name="advanced_noise_cancellation_summary">ঐচ্ছিক পছন্দ; শব্দ স্বয়ংক্রিয়ভাবে মানিয়ে নেয়।</string>
+    <string name="noise_suppression_floor">শব্দ হ্রাসের পছন্দ</string>
+    <string name="noise_suppression_floor_summary">পটভূমির শব্দ কমানো ও মৃদু কথার বিস্তারিত বজায় রাখার ভারসাম্য।</string>
+    <string name="distant_voice_sensitivity">কণ্ঠের সর্বোচ্চ বৃদ্ধি</string>
+    <string name="distant_voice_sensitivity_summary">মৃদু কণ্ঠের স্বয়ংক্রিয় বৃদ্ধি সীমিত করে; মাইক্রোফোনের গেইন বাড়ায় না।</string>
+    <string name="speech_clarity_boost">কণ্ঠের মাত্রার পছন্দ</string>
+    <string name="speech_clarity_boost_summary">স্বয়ংক্রিয় উন্নতি চালু থাকলে কণ্ঠের মাত্রার সীমিত লক্ষ্য নির্ধারণ করে।</string>
     <string name="reset_tuning_defaults">ডিফল্ট সেটিংসে ফিরুন</string>
     <string name="expand">প্রসারিত করুন</string>
     <string name="collapse">সংকুচিত করুন</string>
@@ -196,11 +194,29 @@
     <string name="licenses_title">ওপেন-সোর্স আর্কিটেকচার ও স্বীকৃতি</string>
     <string name="licenses_intro_long">শ্রোবন বিশ্বমানের ওপেন-সোর্স লাইব্রেরি এবং বৈজ্ঞানিক অ্যালগরিদমের সমন্বয়ে তৈরি। প্রতিটি উপাদান অফলাইনে রিয়েল-টাইম কাজের জন্য পরীক্ষিত।</string>
     <string name="license_oboe_desc">Google Oboe অ্যান্ড্রয়েডে অত্যন্ত কম বিলম্বের অডিও স্ট্রিম ব্যবস্থাপনা প্রদান করে এবং লাইভ সাউন্ড লুপ নিশ্চিত করে।</string>
-    <string name="license_df_desc">DeepFilterNet3 একটি অত্যাধুনিক ডিপ লার্নিং নয়েজ সাপ্রেশন মডেল। Tract ইঞ্জিনের মাধ্যমে এটি ক্লাউড ছাড়াই সরাসরি আপনার ডিভাইসে চলে।</string>
+    <string name="license_df_desc">GTCRN, ONNX Runtime রানটাইম দিয়ে ফোনেই কথার মান উন্নত করে। সব প্রক্রিয়া অফলাইনে চলে; গতি ডিভাইসের ওপর নির্ভর করে।</string>
     <string name="license_compose_desc">অ্যান্ড্রয়েডের আধুনিক ডিক্লোরেটিভ ইউআই টুলকিট ও মেটেরিয়াল ৩ ডিজাইন সিস্টেম।</string>
     <string name="license_datastore_desc">নিরাপদ এবং আধুনিক কী-ভ্যালু ডেটা সংরক্ষণ ব্যবস্থা।</string>
     <string name="license_kotlin_desc">জেটব্রেনস ও ওপেন সোর্স কমিউনিটির শক্তিশালী প্রোগ্রামিং ভাষা।</string>
     <string name="license_apache_notice_title">স্ট্যান্ডার্ড অ্যাপাচি লাইসেন্স ২.০ বিজ্ঞপ্তি</string>
     <string name="license_apache_notice_body">Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at:\n\nhttp://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.</string>
     <string name="license_prefix">লাইসেন্স: %1$s</string>
+    <string name="clear_logs">লগ মুছুন</string>
+    <string name="copy_logs">লগ কপি করুন</string>
+    <string name="advanced_speech_tuning">উন্নত বাক্‌ টিউনিং</string>
+    <string name="speech_tuning_summary">পরিবর্তন স্বয়ংক্রিয়ভাবে সংরক্ষিত হয়। Speech clarity চালু থাকলে নয়েজ দমন ও EQ কাজ করে। আউটপুট গেইন সব সময় কাজ করে।</string>
+    <string name="tuning_suppression">নয়েজ দমনের মাত্রা</string>
+    <string name="tuning_suppression_summary" formatted="false">কম দমনে মৃদু কথা বজায় থাকে, তবে নয়েজ বেশি শোনা যায়। ০% হলেও GTCRN চলে; বাইপাস করতে Speech clarity বন্ধ করুন।</string>
+    <string name="tuning_presence">প্রেজেন্স বুস্ট</string>
+    <string name="tuning_presence_summary">ব্যঞ্জনধ্বনি স্পষ্ট করে। বেশি বাড়ালে শব্দ তীক্ষ্ণ হতে পারে বা হিসহিস শোনা যেতে পারে।</string>
+    <string name="tuning_presence_frequency">প্রেজেন্স ফ্রিকোয়েন্সি</string>
+    <string name="tuning_presence_frequency_summary">২ থেকে ৪ kHz-এর মধ্যে স্পষ্টতা বাড়ানোর স্থান বেছে নিন।</string>
+    <string name="tuning_low_mid">লো-মিড কাট</string>
+    <string name="tuning_low_mid_summary">ঘোলা বা বাক্সের মতো শব্দ কমায়। বেশি কমালে কণ্ঠ পাতলা শোনাতে পারে।</string>
+    <string name="tuning_low_mid_frequency">লো-মিড ফ্রিকোয়েন্সি</string>
+    <string name="tuning_low_mid_frequency_summary">২০০ থেকে ৫০০ Hz-এর মধ্যে ভারী ভাব কমানোর স্থান বেছে নিন।</string>
+    <string name="tuning_output">আউটপুট গেইন</string>
+    <string name="tuning_output_summary">বর্তমান ডিফল্টের তুলনায় প্রক্রিয়াকরণের পর শব্দের জোর বদলায়। বেশি গেইনে নয়েজও বাড়ে এবং লিমিটার শব্দের চূড়া সমতল করতে পারে।</string>
+    <string name="tuning_db">%1$+.1f dB</string>
+    <string name="tuning_hz">%1$d Hz</string>
 </resources>

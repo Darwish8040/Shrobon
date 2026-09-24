@@ -35,6 +35,7 @@ class HearingService : Service(), NativeAudioEngine.Listener {
     private lateinit var powerManager: PowerManager
     private lateinit var audioExecutor: ScheduledExecutorService
     private lateinit var audioEngine: NativeAudioEngine
+    private lateinit var bluetoothRoute: BluetoothInputRoute
     private lateinit var wakeLock: PowerManager.WakeLock
     private val mainHandler = Handler(Looper.getMainLooper())
 
@@ -108,14 +109,16 @@ class HearingService : Service(), NativeAudioEngine.Listener {
                     requestedOutputDeviceId in removedIds
                 val activeDeviceWasRemoved = session.actualInputDeviceId in removedIds ||
                     session.actualOutputDeviceId in removedIds
-                if (session.state.isStartingOrPassingAudio &&
-                    (selectedDeviceWasRemoved || activeDeviceWasRemoved)
+                if (session.state.isStartingOrPassingAudio && !bluetoothRoute.isPreparing &&
+                    ((!bluetoothRoute.ownsRoute && selectedDeviceWasRemoved) || activeDeviceWasRemoved)
                 ) {
                     handleDeviceDisconnected()
                 }
             }
         }
     }
+
+    private var lastAudioDiagnosticsMillis = 0L
 
     override fun onCreate() {
         super.onCreate()
@@ -128,16 +131,27 @@ class HearingService : Service(), NativeAudioEngine.Listener {
             Thread(runnable, "ShrobonAudioControl")
         }
         audioEngine = NativeAudioEngine(this, assets)
+        bluetoothRoute = BluetoothInputRoute(this, audioManager, audioExecutor)
         audioManager.registerAudioDeviceCallback(audioDeviceCallback, null)
         audioExecutor.scheduleWithFixedDelay(
             {
                 if (HearingSession.snapshot.value.state.isPassingAudio) {
-                    if (audioEngine.consumeEnhancementFailureDetected()) {
+                    val now = SystemClock.elapsedRealtime()
+                    if (now - lastAudioDiagnosticsMillis >= 10_000L) {
+                        lastAudioDiagnosticsMillis = now
+                        DiagnosticLog.info("audio-counters",
+                            "missingInput,inputXruns,outputXruns,modelFailures,feedbackMutes," +
+                            "inferenceOverruns,callbackOverruns,lastInferenceUs,lastCallbackUs=" +
+                            audioEngine.diagnostics().joinToString(","))
+                    }
+                    if (!bluetoothRoute.isReady()) {
+                        handleDeviceDisconnected()
+                    } else if (audioEngine.consumeEnhancementFailureDetected()) {
                         DiagnosticLog.info(
                             "speech-enhancement",
-                            "DeepFilterNet3 runtime failure; unenhanced audio was not used",
+                            "GTCRN runtime failure; unenhanced audio was not used",
                         )
-                        audioEngine.stop()
+                        stopAudioStream()
                         releaseWakeLock()
                         HearingSession.update(
                             HearingSessionState.ERROR,
@@ -225,10 +239,10 @@ class HearingService : Service(), NativeAudioEngine.Listener {
                         "audio-route",
                         "restart input=$requestedInputDeviceId output=$requestedOutputDeviceId",
                     )
-                    audioEngine.stop()
+                    stopAudioStream()
                     releaseWakeLock()
                     HearingSession.update(HearingSessionState.STARTING)
-                    startAudio(requestFocus = false)
+                    startAudio(requestFocus = !state.isStartingOrPassingAudio)
                 }
             }
             ActionStop -> {
@@ -255,7 +269,7 @@ class HearingService : Service(), NativeAudioEngine.Listener {
         if (destroyed) return
         DiagnosticLog.info("native-audio", "error=${error.name}")
         audioExecutor.execute {
-            audioEngine.stop()
+            stopAudioStream()
             releaseWakeLock()
             when (error) {
                 NativeAudioEngine.NativeError.Disconnected -> {
@@ -282,9 +296,11 @@ class HearingService : Service(), NativeAudioEngine.Listener {
             thermalStatusListener?.let { powerManager.removeThermalStatusListener(it) }
         }
         audioManager.unregisterAudioDeviceCallback(audioDeviceCallback)
-        audioExecutor.shutdownNow()
-        stopAudio()
-        audioEngine.close()
+        audioExecutor.execute {
+            stopAudio()
+            audioEngine.close()
+        }
+        audioExecutor.shutdown()
         if (HearingSession.snapshot.value.state != HearingSessionState.ERROR) {
             HearingSession.update(HearingSessionState.OFF)
         }
@@ -293,20 +309,44 @@ class HearingService : Service(), NativeAudioEngine.Listener {
 
     private fun startAudio(requestFocus: Boolean) {
         if (destroyed) return
-        if (!requestedHeadphoneIsAvailable()) {
-            handleHeadphonesRequired()
-            return
-        }
-        if (!requestedDevicesAreAvailable()) {
-            handleDeviceDisconnected()
-            return
-        }
+        stopAudioStream()
+        releaseWakeLock()
         if (requestFocus && !requestAudioFocus()) {
             HearingSession.update(HearingSessionState.PAUSED_MEDIA)
             updateNotification(active = false)
             return
         }
 
+        HearingSession.update(HearingSessionState.STARTING)
+        acquireWakeLock()
+        bluetoothRoute.prepare(requestedInputDeviceId, requestedOutputDeviceId) { route ->
+            if (destroyed) return@prepare
+            if (route == null) {
+                if (audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS).none(AudioOutputSafety::isHeadphoneOutput)) {
+                    handleHeadphonesRequired()
+                    return@prepare
+                }
+                releaseWakeLock()
+                abandonAudioFocus()
+                HearingSession.update(HearingSessionState.PAUSED_MIC_CONFLICT)
+                updateNotification(active = false)
+            } else {
+                if (!route.communication) {
+                    requestedInputDeviceId = route.inputId
+                    requestedOutputDeviceId = route.outputId
+                }
+                val output = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
+                    .firstOrNull { it.id == route.outputId }
+                if (!AudioOutputSafety.isHeadphoneOutput(output)) {
+                    handleHeadphonesRequired()
+                    return@prepare
+                }
+                startPreparedAudio(route)
+            }
+        }
+    }
+
+    private fun startPreparedAudio(route: BluetoothInputRoute.Route) {
         val defaultSampleRate = audioManager
             .getProperty(AudioManager.PROPERTY_OUTPUT_SAMPLE_RATE)
             ?.toIntOrNull()
@@ -326,8 +366,9 @@ class HearingService : Service(), NativeAudioEngine.Listener {
                 ),
                 defaultSampleRate = defaultSampleRate,
                 defaultFramesPerBurst = defaultFramesPerBurst,
-                inputDeviceId = requestedInputDeviceId,
-                outputDeviceId = requestedOutputDeviceId,
+                inputDeviceId = route.inputId,
+                outputDeviceId = route.outputId,
+                communicationRoute = route.communication,
             )
         ) {
             NativeAudioEngine.StartResult.Active -> {
@@ -347,10 +388,18 @@ class HearingService : Service(), NativeAudioEngine.Listener {
                 DiagnosticLog.info(
                     "native-audio",
                     "active sampleRate=${audioEngine.sampleRate()} " +
-                        "enhancement=DeepFilterNet3 required=true",
+                        "clarity=${dspConfiguration.speechEqualizerEnabled}",
                 )
             }
             NativeAudioEngine.StartResult.RouteFallback -> {
+                if (route.communication && (audioEngine.inputDeviceId() != route.inputId ||
+                        audioEngine.outputDeviceId() != route.outputId)) {
+                    DiagnosticLog.info("bluetooth-route", "native mismatch input=${audioEngine.inputDeviceId()}/${route.inputId} " +
+                        "output=${audioEngine.outputDeviceId()}/${route.outputId}")
+                    pauseAudio(HearingSessionState.PAUSED_MIC_CONFLICT)
+                    abandonAudioFocus()
+                    return
+                }
                 if (!actualOutputIsHeadphone()) {
                     handleHeadphonesRequired()
                     return
@@ -367,19 +416,22 @@ class HearingService : Service(), NativeAudioEngine.Listener {
                 updateNotification(active = true)
                 DiagnosticLog.info(
                     "native-audio",
-                    "active route=fallback enhancement=DeepFilterNet3 required=true",
+                    "active route=fallback clarity=${dspConfiguration.speechEqualizerEnabled}",
                 )
             }
             NativeAudioEngine.StartResult.InputUnavailable -> {
+                bluetoothRoute.release()
+                abandonAudioFocus()
                 DiagnosticLog.info("native-audio", "microphone unavailable")
                 releaseWakeLock()
                 HearingSession.update(HearingSessionState.PAUSED_MIC_CONFLICT)
                 updateNotification(active = false)
             }
             NativeAudioEngine.StartResult.EnhancementUnavailable -> {
+                bluetoothRoute.release()
                 DiagnosticLog.info(
                     "speech-enhancement",
-                    "DeepFilterNet3 initialization failed; unenhanced audio was not started",
+                    "GTCRN initialization failed; unenhanced audio was not started",
                 )
                 releaseWakeLock()
                 HearingSession.update(
@@ -391,6 +443,7 @@ class HearingService : Service(), NativeAudioEngine.Listener {
                 stopSelf()
             }
             NativeAudioEngine.StartResult.Error -> {
+                bluetoothRoute.release()
                 DiagnosticLog.info("native-audio", "start failed")
                 releaseWakeLock()
                 HearingSession.update(
@@ -406,20 +459,25 @@ class HearingService : Service(), NativeAudioEngine.Listener {
 
     private fun pauseAudio(pausedState: HearingSessionState) {
         if (!HearingSession.snapshot.value.state.isStartingOrPassingAudio) return
-        audioEngine.stop()
+        stopAudioStream()
         releaseWakeLock()
         HearingSession.update(pausedState)
         updateNotification(active = false)
     }
 
-    private fun stopAudio() {
+    private fun stopAudioStream() {
         audioEngine.stop()
+        bluetoothRoute.release()
+    }
+
+    private fun stopAudio() {
+        stopAudioStream()
         releaseWakeLock()
         abandonAudioFocus()
     }
 
     private fun handleDeviceDisconnected() {
-        audioEngine.stop()
+        stopAudioStream()
         releaseWakeLock()
         abandonAudioFocus()
         HearingSession.update(HearingSessionState.DEVICE_DISCONNECTED)
@@ -427,7 +485,7 @@ class HearingService : Service(), NativeAudioEngine.Listener {
     }
 
     private fun handleHeadphonesRequired() {
-        audioEngine.stop()
+        stopAudioStream()
         releaseWakeLock()
         abandonAudioFocus()
         HearingSession.reportHeadphonesDisconnected()
@@ -473,29 +531,16 @@ class HearingService : Service(), NativeAudioEngine.Listener {
                 ExtraDistantVoiceBoost,
                 dspConfiguration.distantVoiceBoost,
             ),
-            noiseGateThreshold = intent.getFloatExtra(
-                ExtraNoiseGateThreshold,
-                dspConfiguration.noiseGateThreshold,
-            ),
             speechClarityBoost = intent.getFloatExtra(
                 ExtraSpeechClarityBoost,
                 dspConfiguration.speechClarityBoost,
             ),
+            presenceGainDb = intent.getFloatExtra(ExtraPresenceGainDb, dspConfiguration.presenceGainDb),
+            presenceFrequencyHz = intent.getFloatExtra(ExtraPresenceFrequencyHz, dspConfiguration.presenceFrequencyHz),
+            lowMidCutDb = intent.getFloatExtra(ExtraLowMidCutDb, dspConfiguration.lowMidCutDb),
+            lowMidFrequencyHz = intent.getFloatExtra(ExtraLowMidFrequencyHz, dspConfiguration.lowMidFrequencyHz),
+            outputGainDb = intent.getFloatExtra(ExtraOutputGainDb, dspConfiguration.outputGainDb),
         ).sanitized()
-    }
-
-    private fun requestedDevicesAreAvailable(): Boolean {
-        val inputAvailable = requestedInputDeviceId == 0 || audioManager
-            .getDevices(AudioManager.GET_DEVICES_INPUTS)
-            .any { it.id == requestedInputDeviceId }
-        return inputAvailable && requestedHeadphoneIsAvailable()
-    }
-
-    private fun requestedHeadphoneIsAvailable(): Boolean {
-        val requestedOutput = audioManager
-            .getDevices(AudioManager.GET_DEVICES_OUTPUTS)
-            .firstOrNull { it.id == requestedOutputDeviceId }
-        return requestedOutputDeviceId > 0 && AudioOutputSafety.isHeadphoneOutput(requestedOutput)
     }
 
     private fun applyDspConfiguration() {
@@ -506,7 +551,6 @@ class HearingService : Service(), NativeAudioEngine.Listener {
                 "clarity=${config.speechEqualizerEnabled} " +
                 "suppression=${(config.noiseSuppressionLevel * 100).toInt()}% " +
                 "distantBoost=${String.format(java.util.Locale.US, "%.1fx", config.distantVoiceBoost)} " +
-                "gate=${String.format(java.util.Locale.US, "%.3f", config.noiseGateThreshold)} " +
                 "clarityBoost=${String.format(java.util.Locale.US, "%.1fx", config.speechClarityBoost)} " +
                 "booster=${config.volumeBoosterEnabled}(${String.format(java.util.Locale.US, "%.1fx", config.boosterGain)}) " +
                 "L=${(config.leftGain * 100).toInt()}% R=${(config.rightGain * 100).toInt()}% bal=${config.balance}",
@@ -689,8 +733,12 @@ class HearingService : Service(), NativeAudioEngine.Listener {
         const val ExtraBalance = "balance"
         const val ExtraNoiseSuppressionLevel = "noise_suppression_level"
         const val ExtraDistantVoiceBoost = "distant_voice_boost"
-        const val ExtraNoiseGateThreshold = "noise_gate_threshold"
         const val ExtraSpeechClarityBoost = "speech_clarity_boost"
+        const val ExtraPresenceGainDb = "presenceGainDb"
+        const val ExtraPresenceFrequencyHz = "presenceFrequencyHz"
+        const val ExtraLowMidCutDb = "lowMidCutDb"
+        const val ExtraLowMidFrequencyHz = "lowMidFrequencyHz"
+        const val ExtraOutputGainDb = "outputGainDb"
         const val ExtraInputDeviceId = "input_device_id"
         const val ExtraOutputDeviceId = "output_device_id"
 

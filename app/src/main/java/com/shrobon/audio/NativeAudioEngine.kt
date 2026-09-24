@@ -1,6 +1,7 @@
 package com.shrobon.audio
 
 import android.content.res.AssetManager
+import com.shrobon.diagnostics.DiagnosticLog
 
 class NativeAudioEngine(
     private val listener: Listener,
@@ -15,6 +16,7 @@ class NativeAudioEngine(
         defaultFramesPerBurst: Int,
         inputDeviceId: Int,
         outputDeviceId: Int,
+        communicationRoute: Boolean = false,
     ): StartResult {
         val safe = configuration.sanitized()
         val code = nativeStart(
@@ -27,13 +29,21 @@ class NativeAudioEngine(
             safe.balance,
             safe.noiseSuppressionLevel,
             safe.distantVoiceBoost,
-            safe.noiseGateThreshold,
             safe.speechClarityBoost,
+            safe.presenceGainDb,
+            safe.presenceFrequencyHz,
+            safe.lowMidCutDb,
+            safe.lowMidFrequencyHz,
+            safe.outputGainDb,
             defaultSampleRate,
             defaultFramesPerBurst,
             inputDeviceId,
             outputDeviceId,
+            communicationRoute,
         )
+        DiagnosticLog.info("native-audio", "start result=$code communication=$communicationRoute " +
+            "requestedInput=$inputDeviceId requestedOutput=$outputDeviceId " +
+            "actualInput=${inputDeviceId()} actualOutput=${outputDeviceId()}")
         return when (code) {
             StartActive -> StartResult.Active
             StartRouteFallback -> StartResult.RouteFallback
@@ -62,8 +72,12 @@ class NativeAudioEngine(
             safe.balance,
             safe.noiseSuppressionLevel,
             safe.distantVoiceBoost,
-            safe.noiseGateThreshold,
             safe.speechClarityBoost,
+            safe.presenceGainDb,
+            safe.presenceFrequencyHz,
+            safe.lowMidCutDb,
+            safe.lowMidFrequencyHz,
+            safe.outputGainDb,
         )
     }
 
@@ -92,6 +106,9 @@ class NativeAudioEngine(
     @Synchronized
     fun consumeEnhancementFailureDetected(): Boolean = nativeHandle != 0L &&
         nativeConsumeEnhancementFailureDetected(nativeHandle)
+
+    @Synchronized
+    fun diagnostics(): LongArray = if (nativeHandle == 0L) longArrayOf() else nativeGetDiagnostics(nativeHandle)
 
     @Synchronized
     override fun close() {
@@ -139,12 +156,17 @@ class NativeAudioEngine(
         balance: Float,
         noiseSuppressionLevel: Float,
         distantVoiceBoost: Float,
-        noiseGateThreshold: Float,
         speechClarityBoost: Float,
+        presenceGainDb: Float,
+        presenceFrequencyHz: Float,
+        lowMidCutDb: Float,
+        lowMidFrequencyHz: Float,
+        outputGainDb: Float,
         defaultSampleRate: Int,
         defaultFramesPerBurst: Int,
         inputDeviceId: Int,
         outputDeviceId: Int,
+        communicationRoute: Boolean,
     ): Int
     private external fun nativeStop(handle: Long)
     private external fun nativeSetDspConfiguration(
@@ -157,12 +179,17 @@ class NativeAudioEngine(
         balance: Float,
         noiseSuppressionLevel: Float,
         distantVoiceBoost: Float,
-        noiseGateThreshold: Float,
         speechClarityBoost: Float,
+        presenceGainDb: Float,
+        presenceFrequencyHz: Float,
+        lowMidCutDb: Float,
+        lowMidFrequencyHz: Float,
+        outputGainDb: Float,
     )
     private external fun nativeGetSampleRate(handle: Long): Int
     private external fun nativeGetInputDeviceId(handle: Long): Int
     private external fun nativeGetOutputDeviceId(handle: Long): Int
+    private external fun nativeGetDiagnostics(handle: Long): LongArray
     private external fun nativeGetInputLevel(handle: Long): Float
     private external fun nativeConsumeFeedbackDetected(handle: Long): Boolean
     private external fun nativeConsumeEnhancementFailureDetected(handle: Long): Boolean

@@ -15,8 +15,8 @@ android {
         applicationId = "com.shrobon"
         minSdk = 24
         targetSdk = 36
-        versionCode = 12
-        versionName = "0.9.2"
+        versionCode = 18
+        versionName = "0.9.8"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
@@ -44,8 +44,11 @@ android {
         compose = true
         prefab = true
     }
+    androidResources {
+        ignoreAssetsPattern += ":deepfilternet3_onnx_d375b2d8.dfmodel"
+    }
     packaging {
-        jniLibs.excludes += "**/libdf-*.so"
+        jniLibs.excludes += listOf("**/libdf-*.so", "**/libshrobon_deepfilter.so", "**/libonnxruntime4j_jni.so")
     }
     externalNativeBuild {
         cmake {
@@ -69,6 +72,7 @@ dependencies {
     implementation(libs.androidx.lifecycle.runtime.ktx)
     implementation(libs.androidx.navigation.compose)
     implementation(libs.oboe)
+    implementation(libs.onnxruntime)
     testImplementation(libs.junit)
     androidTestImplementation(platform(libs.androidx.compose.bom))
     androidTestImplementation(libs.androidx.compose.ui.test.junit4)

@@ -1,6 +1,8 @@
 package com.shrobon.ui.components
 
 import androidx.compose.foundation.clickable
+import androidx.compose.foundation.background
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -15,7 +17,7 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowForward
+import androidx.compose.material.icons.filled.Check
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.HorizontalDivider
@@ -23,10 +25,9 @@ import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.OutlinedButton
-import androidx.compose.material3.Slider
-import androidx.compose.material3.SliderDefaults
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Switch
+import androidx.compose.material3.SwitchDefaults
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -41,6 +42,7 @@ import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
+import androidx.compose.ui.res.painterResource
 import com.shrobon.R
 import com.shrobon.ui.localizedStringResource
 import com.shrobon.ui.theme.ShrobonSpacing
@@ -85,6 +87,7 @@ fun ShrobonPreferenceRow(
             Text(
                 text = title,
                 color = titleColor,
+                fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.bodyLarge,
             )
             summary?.let {
@@ -102,8 +105,8 @@ fun ShrobonPreferenceRow(
         } else {
             Spacer(modifier = Modifier.width(ShrobonSpacing.small))
             Icon(
-                imageVector = Icons.AutoMirrored.Filled.ArrowForward,
-                contentDescription = localizedStringResource(R.string.open_setting),
+                painter = painterResource(R.drawable.ic_chevron),
+                contentDescription = null,
                 tint = MaterialTheme.colorScheme.onSurfaceVariant,
             )
         }
@@ -120,6 +123,7 @@ fun ShrobonToggleRow(
     summary: String? = null,
     icon: ImageVector? = null,
     enabled: Boolean = true,
+    leadingContent: (@Composable () -> Unit)? = null,
 ) {
     val state = localizedStringResource(if (checked) R.string.enabled else R.string.disabled)
     Row(
@@ -139,7 +143,12 @@ fun ShrobonToggleRow(
             ),
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        if (icon != null) {
+        when {
+            leadingContent != null -> {
+                leadingContent()
+                Spacer(modifier = Modifier.width(ShrobonSpacing.medium))
+            }
+            icon != null -> {
             Icon(
                 imageVector = icon,
                 contentDescription = null,
@@ -147,11 +156,13 @@ fun ShrobonToggleRow(
                 tint = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline,
             )
             Spacer(modifier = Modifier.width(ShrobonSpacing.medium))
+            }
         }
         Column(modifier = Modifier.weight(1f)) {
             Text(
                 text = title,
                 color = MaterialTheme.colorScheme.onSurface,
+                fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.bodyLarge,
             )
             summary?.let {
@@ -168,6 +179,18 @@ fun ShrobonToggleRow(
             checked = checked,
             onCheckedChange = null,
             enabled = enabled,
+            modifier = Modifier.size(width = 58.dp, height = 34.dp),
+            thumbContent = if (checked) {
+                { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+            } else null,
+            colors = SwitchDefaults.colors(
+                checkedTrackColor = MaterialTheme.colorScheme.primary,
+                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+                checkedIconColor = MaterialTheme.colorScheme.primary,
+                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+                uncheckedThumbColor = MaterialTheme.colorScheme.outline,
+                uncheckedBorderColor = MaterialTheme.colorScheme.outline,
+            ),
         )
     }
 }
@@ -208,6 +231,8 @@ fun ShrobonSliderRow(
                 text = title,
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f),
+                fontWeight = FontWeight.Bold,
             )
             Text(
                 text = valueLabel,
@@ -225,7 +250,8 @@ fun ShrobonSliderRow(
                 IconButton(
                     onClick = onDecrease,
                     enabled = value > valueRange.start.toInt(),
-                    modifier = Modifier.size(ShrobonSpacing.minTouchTarget),
+                    modifier = Modifier.size(ShrobonSpacing.minTouchTarget)
+                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
                 ) {
                     Text(
                         text = localizedStringResource(R.string.decrease_symbol),
@@ -233,11 +259,12 @@ fun ShrobonSliderRow(
                             contentDescription = decreaseDescription
                         },
                         style = MaterialTheme.typography.titleLarge,
+                        color = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
                 Spacer(modifier = Modifier.width(ShrobonSpacing.small))
             }
-            Slider(
+            ShrobonSlider(
                 value = value.toFloat(),
                 onValueChange = { raw ->
                     val stepped = ((raw - valueRange.start) / step).roundToInt() * step + valueRange.start.toInt()
@@ -251,23 +278,20 @@ fun ShrobonSliderRow(
                         contentDescription = title
                         stateDescription = valueLabel
                     },
-                colors = SliderDefaults.colors(
-                    thumbColor = MaterialTheme.colorScheme.primary,
-                    activeTrackColor = MaterialTheme.colorScheme.primary,
-                    inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-                ),
             )
             if (onIncrease != null) {
                 Spacer(modifier = Modifier.width(ShrobonSpacing.small))
                 IconButton(
                     onClick = onIncrease,
                     enabled = value < valueRange.endInclusive.toInt(),
-                    modifier = Modifier.size(ShrobonSpacing.minTouchTarget),
+                    modifier = Modifier.size(ShrobonSpacing.minTouchTarget)
+                        .background(MaterialTheme.colorScheme.primaryContainer, CircleShape),
                 ) {
                     Icon(
                         imageVector = Icons.Default.Add,
                         contentDescription = increaseDescription,
                         modifier = Modifier.size(24.dp),
+                        tint = MaterialTheme.colorScheme.onPrimaryContainer,
                     )
                 }
             }
@@ -303,6 +327,8 @@ fun ShrobonBalanceSliderRow(
                 text = title,
                 color = MaterialTheme.colorScheme.onSurface,
                 style = MaterialTheme.typography.bodyLarge,
+                modifier = Modifier.weight(1f),
+                fontWeight = FontWeight.Bold,
             )
             Text(
                 text = balanceText,
@@ -325,7 +351,7 @@ fun ShrobonBalanceSliderRow(
                 textAlign = TextAlign.Center,
             )
             Spacer(modifier = Modifier.width(ShrobonSpacing.small))
-            Slider(
+            ShrobonSlider(
                 value = balance.toFloat(),
                 onValueChange = { raw ->
                     val rounded = (raw / 5f).roundToInt() * 5
@@ -333,6 +359,7 @@ fun ShrobonBalanceSliderRow(
                     onBalanceChange(snapped.coerceIn(-100, 100))
                 },
                 valueRange = -100f..100f,
+                centered = true,
                 steps = 39,
                 modifier = Modifier
                     .weight(1f)
@@ -340,11 +367,6 @@ fun ShrobonBalanceSliderRow(
                         contentDescription = title
                         stateDescription = balanceText
                     },
-                colors = SliderDefaults.colors(
-                    thumbColor = MaterialTheme.colorScheme.primary,
-                    activeTrackColor = MaterialTheme.colorScheme.primary,
-                    inactiveTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-                ),
             )
             Spacer(modifier = Modifier.width(ShrobonSpacing.small))
             Text(
@@ -508,7 +530,7 @@ fun ShrobonStepperRow(
 @Composable
 fun ShrobonDivider(
     modifier: Modifier = Modifier,
-    color: Color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.5f),
+    color: Color = MaterialTheme.colorScheme.outlineVariant,
 ) {
     HorizontalDivider(modifier = modifier, color = color)
 }

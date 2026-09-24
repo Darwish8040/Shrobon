@@ -1,6 +1,7 @@
 package com.shrobon.data
 
 import android.content.Context
+import androidx.datastore.core.DataMigration
 import androidx.datastore.core.DataStore
 import androidx.datastore.preferences.core.Preferences
 import androidx.datastore.preferences.core.MutablePreferences
@@ -19,10 +20,11 @@ import com.shrobon.audio.AudioSafetyPolicy
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "shrobon_settings",
+    produceMigrations = { listOf(AutomaticEnhancementMigration) },
 )
 
-class SettingsRepository(context: Context) {
-    private val dataStore = context.applicationContext.settingsDataStore
+class SettingsRepository internal constructor(private val dataStore: DataStore<Preferences>) {
+    constructor(context: Context) : this(context.applicationContext.settingsDataStore)
 
     val settings: Flow<AppSettings> = dataStore.data
         .catch { exception ->
@@ -141,14 +143,20 @@ class SettingsRepository(context: Context) {
     suspend fun setNoiseSuppressionLevel(value: Int) =
         set(Keys.NoiseSuppressionLevel, value.coerceIn(0, 100))
 
-    suspend fun setDistantVoiceBoost(value: Int) =
-        set(Keys.DistantVoiceBoost, value.coerceIn(100, 300))
+    suspend fun setSpeechTuning(control: SpeechTuningControl, value: Int) =
+        set(control.key, control.sanitize(value))
 
-    suspend fun setNoiseGateThreshold(value: Int) =
-        set(Keys.NoiseGateThreshold, value.coerceIn(0, 50))
+    suspend fun resetSpeechTuning() {
+        dataStore.edit { preferences ->
+            SpeechTuningControl.entries.forEach { preferences.remove(it.key) }
+        }
+    }
+
+    suspend fun setDistantVoiceBoost(value: Int) =
+        set(Keys.DistantVoiceBoost, value.coerceIn(100, 400))
 
     suspend fun setSpeechClarityBoost(value: Int) =
-        set(Keys.SpeechClarityBoost, value.coerceIn(10, 80))
+        set(Keys.SpeechClarityBoost, value.coerceIn(10, 20))
 
     suspend fun setVolumeBooster(value: Boolean) {
         dataStore.edit { preferences ->
@@ -234,10 +242,14 @@ class SettingsRepository(context: Context) {
             devicePreferences = preferences[Keys.DevicePreferences].orEmpty(),
             warningAcknowledgements = preferences[Keys.WarningAcknowledgements].orEmpty(),
             automaticSpeechEnhancement = preferences[Keys.AutomaticSpeechEnhancement] ?: true,
-            noiseSuppressionLevel = preferences[Keys.NoiseSuppressionLevel] ?: 85,
-            distantVoiceBoost = preferences[Keys.DistantVoiceBoost] ?: 150,
-            noiseGateThreshold = preferences[Keys.NoiseGateThreshold] ?: 8,
-            speechClarityBoost = preferences[Keys.SpeechClarityBoost] ?: 45,
+            noiseSuppressionLevel = (preferences[Keys.NoiseSuppressionLevel] ?: 85).coerceIn(0, 100),
+            distantVoiceBoost = (preferences[Keys.DistantVoiceBoost] ?: 300).coerceIn(100, 400),
+            speechClarityBoost = (preferences[Keys.SpeechClarityBoost] ?: 15).coerceIn(10, 20),
+            presenceGainDb = SpeechTuningControl.PresenceGain.read(preferences),
+            presenceFrequencyHz = SpeechTuningControl.PresenceFrequency.read(preferences),
+            lowMidCutDb = SpeechTuningControl.LowMidCut.read(preferences),
+            lowMidFrequencyHz = SpeechTuningControl.LowMidFrequency.read(preferences),
+            outputGainDb = SpeechTuningControl.OutputGain.read(preferences),
             volumeBooster = volumeBooster,
             volumeBoosterLevel = boosterLevel,
             extendedGain = extendedGain,
@@ -364,7 +376,6 @@ class SettingsRepository(context: Context) {
         val AutomaticSpeechEnhancement = booleanPreferencesKey("automatic_speech_enhancement")
         val NoiseSuppressionLevel = intPreferencesKey("noise_suppression_level")
         val DistantVoiceBoost = intPreferencesKey("distant_voice_boost")
-        val NoiseGateThreshold = intPreferencesKey("noise_gate_threshold")
         val SpeechClarityBoost = intPreferencesKey("speech_clarity_boost")
         val VolumeBooster = booleanPreferencesKey("volume_booster")
         val VolumeBoosterLevel = intPreferencesKey("volume_booster_level")

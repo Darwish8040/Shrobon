@@ -57,8 +57,8 @@ fun ShrobonScreenHeader(
                 Text(
                     text = title,
                     color = MaterialTheme.colorScheme.onBackground,
-                    fontWeight = FontWeight.SemiBold,
-                    style = MaterialTheme.typography.headlineSmall,
+                    fontWeight = FontWeight.ExtraBold,
+                    style = MaterialTheme.typography.headlineMedium,
                 )
                 if (subtitle != null) {
                     Text(

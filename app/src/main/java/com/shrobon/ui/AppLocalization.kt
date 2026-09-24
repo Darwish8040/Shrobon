@@ -9,6 +9,7 @@ import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.remember
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.platform.LocalConfiguration
 import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.platform.LocalLayoutDirection
 import androidx.compose.ui.unit.Density
@@ -24,8 +25,9 @@ fun LocalizedAppContent(
     content: @Composable () -> Unit,
 ) {
     val baseContext = LocalContext.current
+    val baseConfiguration = LocalConfiguration.current
     val baseDensity = LocalDensity.current
-    val localizedContext = remember(baseContext, language) {
+    val localizedContext = remember(baseContext, language, baseConfiguration) {
         baseContext.localizedContext(language)
     }
     val locale = localizedContext.resources.configuration.locales[0]
@@ -43,6 +45,7 @@ fun LocalizedAppContent(
 
     CompositionLocalProvider(
         LocalContext provides localizedContext,
+        LocalConfiguration provides localizedContext.resources.configuration,
         LocalLayoutDirection provides layoutDirection,
         LocalDensity provides scaledDensity,
         content = content,

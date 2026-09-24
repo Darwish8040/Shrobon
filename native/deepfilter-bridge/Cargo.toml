@@ -11,6 +11,7 @@ crate-type = ["cdylib"]
 [dependencies]
 df = { package = "deep_filter", git = "https://github.com/Rikorose/DeepFilterNet.git", rev = "d375b2d8309e0935d165700c91da9de862a99c31", default-features = false, features = ["tract"] }
 ndarray = "0.15"
+realfft = "3.5"
 tract-core = "=0.21.4"
 tract-hir = "=0.21.4"
 tract-onnx = "=0.21.4"
@@ -22,3 +23,28 @@ lto = "thin"
 opt-level = 3
 panic = "unwind"
 strip = true
+[dependencies.anyhow]
+version = "1"
+[dependencies.flate2]
+version = "1"
+[dependencies.rust-ini]
+version = "0.21"
+[dependencies.tar]
+version = "0.4"
+[dependencies.log]
+version = "0.4"
+
+[features]
+timings = []
+capi = []
+default-model = []
+default-model-ll = []
+
+# Tract 0.21.4 debug graph validation rejects its padded packed kernels.
+# Match the runtime build for dependency code while retaining bridge assertions.
+[profile.dev.package."*"]
+opt-level = 3
+debug-assertions = false
+[profile.test.package."*"]
+opt-level = 3
+debug-assertions = false

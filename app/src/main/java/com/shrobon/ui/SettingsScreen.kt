@@ -24,6 +24,11 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Build
+import androidx.compose.material.icons.filled.Info
+import androidx.compose.material.icons.filled.Settings
+import androidx.compose.material.icons.filled.Person
 import androidx.compose.material3.AlertDialog
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -99,6 +104,8 @@ sealed interface SettingsEvent {
     data class VolumeBoosterLevelChanged(val value: Int) : SettingsEvent
     data class ExtendedGainChanged(val value: Boolean) : SettingsEvent
     data class StartOnConnectChanged(val value: Boolean) : SettingsEvent
+    data class SpeechTuningChanged(val control: com.shrobon.data.SpeechTuningControl, val value: Int) : SettingsEvent
+    data object ResetSpeechTuning : SettingsEvent
     data object ResetAll : SettingsEvent
 }
 
@@ -177,7 +184,7 @@ fun SettingsScreen(
                 end = ShrobonSpacing.screenHorizontal,
                 bottom = ShrobonSpacing.extraLarge,
             ),
-            verticalArrangement = Arrangement.spacedBy(ShrobonSpacing.large),
+            verticalArrangement = Arrangement.spacedBy(ShrobonSpacing.sectionGap),
         ) {
             item {
                 ShrobonScreenHeader(
@@ -186,20 +193,9 @@ fun SettingsScreen(
                 )
             }
 
-            // 0. Language Section (At the very top)
-            item {
-                ShrobonSection(title = localizedStringResource(R.string.language)) {
-                    ShrobonPreferenceRow(
-                        title = localizedStringResource(R.string.language),
-                        summary = languageLabel(settings.language),
-                        onClick = { selectionDialog = SelectionDialog.Language },
-                    )
-                }
-            }
-
             // 1. Hearing Section (Section 9)
             item {
-                ShrobonSection(title = localizedStringResource(R.string.settings_hearing)) {
+                ShrobonSection(title = localizedStringResource(R.string.settings_hearing), iconResource = R.drawable.ic_ear_on) {
                     ShrobonSliderRow(
                         title = localizedStringResource(R.string.hearing_volume),
                         value = settings.hearingVolume,
@@ -233,9 +229,6 @@ fun SettingsScreen(
                     ShrobonDivider()
                     ShrobonToggleRow(
                         title = localizedStringResource(R.string.automatic_speech_enhancement),
-                        summary = localizedStringResource(
-                            R.string.automatic_speech_enhancement_summary,
-                        ),
                         checked = settings.automaticSpeechEnhancement,
                         onCheckedChange = {
                             dispatch(SettingsEvent.SpeechEnhancementChanged(it))
@@ -244,40 +237,9 @@ fun SettingsScreen(
                 }
             }
 
-            // 2. Accessibility Section (Section 10)
-            item {
-                ShrobonSection(title = localizedStringResource(R.string.settings_accessibility)) {
-                    ShrobonPreferenceRow(
-                        title = localizedStringResource(R.string.text_size),
-                        summary = textSizeLabel(settings.textSize),
-                        onClick = { selectionDialog = SelectionDialog.TextSize },
-                    )
-                    ShrobonDivider()
-                    ShrobonPreferenceRow(
-                        title = localizedStringResource(R.string.theme),
-                        summary = themeLabel(settings.theme),
-                        onClick = { selectionDialog = SelectionDialog.Theme },
-                    )
-                    ShrobonDivider()
-                    ShrobonToggleRow(
-                        title = localizedStringResource(R.string.high_contrast),
-                        summary = localizedStringResource(R.string.high_contrast_summary),
-                        checked = settings.highContrast,
-                        onCheckedChange = { dispatch(SettingsEvent.HighContrastChanged(it)) },
-                    )
-                    ShrobonDivider()
-                    ShrobonToggleRow(
-                        title = localizedStringResource(R.string.haptic_feedback),
-                        summary = localizedStringResource(R.string.haptic_feedback_summary),
-                        checked = settings.hapticFeedback,
-                        onCheckedChange = { dispatch(SettingsEvent.HapticFeedbackChanged(it)) },
-                    )
-                }
-            }
-
             // 3. Audio Devices Section (Section 11)
             item {
-                ShrobonSection(title = localizedStringResource(R.string.settings_audio)) {
+                ShrobonSection(title = localizedStringResource(R.string.settings_audio), iconResource = R.drawable.ic_headphones) {
                     ShrobonPreferenceRow(
                         title = localizedStringResource(R.string.microphone),
                         summary = selectedDeviceLabel(
@@ -322,7 +284,6 @@ fun SettingsScreen(
                     ShrobonDivider()
                     ShrobonToggleRow(
                         title = localizedStringResource(R.string.volume_booster),
-                        summary = localizedStringResource(R.string.volume_booster_summary),
                         checked = settings.volumeBooster,
                         onCheckedChange = { enabled ->
                             if (enabled) {
@@ -348,19 +309,56 @@ fun SettingsScreen(
                 }
             }
 
+            item {
+                AdvancedSpeechTuningSection(settings, ::dispatch)
+            }
+
+            // Accessibility
+            item {
+                ShrobonSection(title = localizedStringResource(R.string.settings_accessibility), icon = Icons.Default.Person) {
+                    ShrobonPreferenceRow(
+                        title = localizedStringResource(R.string.language),
+                        summary = languageLabel(settings.language),
+                        onClick = { selectionDialog = SelectionDialog.Language },
+                    )
+                    ShrobonDivider()
+                    ShrobonPreferenceRow(
+                        title = localizedStringResource(R.string.text_size),
+                        summary = textSizeLabel(settings.textSize),
+                        onClick = { selectionDialog = SelectionDialog.TextSize },
+                    )
+                    ShrobonDivider()
+                    ShrobonPreferenceRow(
+                        title = localizedStringResource(R.string.theme),
+                        summary = themeLabel(settings.theme),
+                        onClick = { selectionDialog = SelectionDialog.Theme },
+                    )
+                    ShrobonDivider()
+                    ShrobonToggleRow(
+                        title = localizedStringResource(R.string.high_contrast),
+                        checked = settings.highContrast,
+                        onCheckedChange = { dispatch(SettingsEvent.HighContrastChanged(it)) },
+                    )
+                    ShrobonDivider()
+                    ShrobonToggleRow(
+                        title = localizedStringResource(R.string.haptic_feedback),
+                        checked = settings.hapticFeedback,
+                        onCheckedChange = { dispatch(SettingsEvent.HapticFeedbackChanged(it)) },
+                    )
+                }
+            }
+
             // 4. App Behavior Section (Section 12)
             item {
-                ShrobonSection(title = localizedStringResource(R.string.settings_behavior)) {
+                ShrobonSection(title = localizedStringResource(R.string.settings_behavior), icon = Icons.Default.Settings) {
                     ShrobonToggleRow(
                         title = localizedStringResource(R.string.start_when_device_connects),
-                        summary = localizedStringResource(R.string.start_when_device_connects_summary),
                         checked = settings.startWhenDeviceConnects,
                         onCheckedChange = { dispatch(SettingsEvent.StartOnConnectChanged(it)) },
                     )
                     ShrobonDivider()
                     ShrobonPreferenceRow(
                         title = localizedStringResource(R.string.background_battery_guidance),
-                        summary = localizedStringResource(R.string.background_battery_guidance_summary),
                         onClick = { showGuidance = true },
                     )
                 }
@@ -368,10 +366,9 @@ fun SettingsScreen(
 
             // 5. Advanced Section (Section 13)
             item {
-                ShrobonSection(title = localizedStringResource(R.string.settings_advanced)) {
+                ShrobonSection(title = localizedStringResource(R.string.settings_advanced), icon = Icons.Default.Build) {
                     ShrobonToggleRow(
                         title = localizedStringResource(R.string.enable_advanced_settings),
-                        summary = localizedStringResource(R.string.enable_advanced_settings_summary),
                         checked = settings.advancedMode,
                         onCheckedChange = { dispatch(SettingsEvent.AdvancedModeChanged(it)) },
                     )
@@ -436,7 +433,6 @@ fun SettingsScreen(
                             ShrobonDivider()
                             ShrobonToggleRow(
                                 title = localizedStringResource(R.string.extended_gain),
-                                summary = localizedStringResource(R.string.extended_gain_summary),
                                 checked = settings.extendedGain,
                                 onCheckedChange = { enabled ->
                                     if (enabled) showExtendedGainWarning = true
@@ -450,7 +446,7 @@ fun SettingsScreen(
 
             // 6. About Section (Section 14 - Clean labels without redundant summaries)
             item {
-                ShrobonSection(title = localizedStringResource(R.string.settings_about)) {
+                ShrobonSection(title = localizedStringResource(R.string.settings_about), icon = Icons.Default.Info) {
                     ShrobonPreferenceRow(
                         title = localizedStringResource(R.string.licenses),
                         onClick = onLicenses,
@@ -620,8 +616,8 @@ fun LicensesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         )
 
         LicenseComponentItem(
-            name = "DeepFilterNet3 & Tract Engine",
-            license = "Apache License 2.0 / MIT",
+            name = "GTCRN & ONNX Runtime",
+            license = "MIT",
             description = localizedStringResource(R.string.license_df_desc),
         )
 
@@ -642,6 +638,12 @@ fun LicensesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
             license = "Apache License 2.0",
             description = localizedStringResource(R.string.license_kotlin_desc),
         )
+
+        val context = LocalContext.current
+        val nunitoLicense = remember(context) {
+            context.assets.open("NUNITO/OFL-nunito.txt").bufferedReader().use { it.readText() }
+        }
+        LicenseComponentItem(name = "Nunito", license = "SIL Open Font License 1.1", description = nunitoLicense)
 
         ShrobonDivider()
 

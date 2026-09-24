@@ -32,7 +32,7 @@
     <string name="bluetooth_earbuds">Auriculares Bluetooth</string>
     <string name="phone_speaker">Altavoz del teléfono</string>
     <string name="automatic_speech_enhancement">Claridad de voz</string>
-    <string name="automatic_speech_enhancement_summary">Mejora la claridad de la voz y reduce el ruido de fondo.</string>
+    <string name="automatic_speech_enhancement_summary">Reduce el ruido y ajusta la claridad de la voz. Desactívalo para escuchar sin reducción de ruido.</string>
     <string name="pause">Pausar</string>
     <string name="resume">Reanudar</string>
     <string name="hearing_starting">Iniciando…</string>
@@ -41,7 +41,7 @@
     <string name="hearing_paused_user">Pausado desde la notificación</string>
     <string name="hearing_paused_media">Pausado mientras otra aplicación usa el audio</string>
     <string name="hearing_paused_call">Pausado durante una llamada</string>
-    <string name="hearing_paused_mic_conflict">Otra aplicación está usando el micrófono</string>
+    <string name="hearing_paused_mic_conflict">Micrófono no disponible. Revisa el dispositivo seleccionado y las otras apps.</string>
     <string name="hearing_paused_thermal">Pausado mientras el teléfono se enfría</string>
     <string name="hearing_device_disconnected">Asistencia auditiva detenida — dispositivo desconectado.</string>
     <string name="hearing_audio_error">No se pudo iniciar la asistencia auditiva</string>
@@ -122,7 +122,7 @@
     <string name="developer_country">Bangladesh</string>
     <string name="made_in_bangladesh">Hecho en Bangladesh</string>
     <string name="licenses_intro">Shrobon utiliza software de código abierto.</string>
-    <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · DeepFilterNet3 · Tract</string>
+    <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · GTCRN · ONNX Runtime</string>
     <string name="apache_license_notice">Estos componentes se proporcionan bajo sus respectivas licencias de código abierto. Los avisos completos se incluyen en los archivos de licencia del proyecto.</string>
     <string name="privacy_details">Shrobon no graba ni sube audio del micrófono. No incluye analítica ni telemetría y funciona completamente sin conexión.</string>
     <string name="automatic">Selección automática</string>
@@ -162,16 +162,14 @@
     <string name="headphones_required">Conecta auriculares con cable, USB o Bluetooth o un dispositivo auditivo para usar la asistencia auditiva.</string>
     <string name="feedback_detected">Acople detectado. Aleja el teléfono o baja el volumen auditivo.</string>
 
-    <string name="advanced_noise_cancellation">Cancelación de ruido avanzada</string>
-    <string name="advanced_noise_cancellation_summary">Ajusta el fondo de supresión, voz distante y puerta</string>
-    <string name="noise_suppression_floor">Límite de supresión de ruido</string>
-    <string name="noise_suppression_floor_summary">Más alto = mayor silencio durante el ruido ambiental</string>
-    <string name="distant_voice_sensitivity">Sensibilidad para voz lejana</string>
-    <string name="distant_voice_sensitivity_summary">Preamplificación para voces débiles a ~5 m antes del filtro neural</string>
-    <string name="noise_gate_threshold">Umbral de puerta de ruido</string>
-    <string name="noise_gate_threshold_summary">Silencia siseos y ventiladores de fondo entre palabras</string>
-    <string name="speech_clarity_boost">Realce de claridad de voz</string>
-    <string name="speech_clarity_boost_summary">Ganancia de compensación vocal posterior a la filtración</string>
+    <string name="advanced_noise_cancellation">Preferencias de voz automática</string>
+    <string name="advanced_noise_cancellation_summary">Preferencias opcionales; el sonido se adapta automáticamente.</string>
+    <string name="noise_suppression_floor">Preferencia de reducción de ruido</string>
+    <string name="noise_suppression_floor_summary">Equilibra la reducción de ruido con los detalles del habla suave.</string>
+    <string name="distant_voice_sensitivity">Ganancia máxima de voz</string>
+    <string name="distant_voice_sensitivity_summary">Limita la ganancia automática del habla suave sin aumentar la del micrófono.</string>
+    <string name="speech_clarity_boost">Preferencia de nivel de voz</string>
+    <string name="speech_clarity_boost_summary">Fija un objetivo limitado de nivel de voz con la mejora automática activa.</string>
     <string name="reset_tuning_defaults">Restablecer valores predeterminados</string>
     <string name="expand">Expandir</string>
     <string name="collapse">Contraer</string>
@@ -194,13 +192,31 @@
     <string name="privacy_p5_desc">Tienes el control total. Tocar \'Restablecer ajustes\' devuelve instantáneamente todos los parámetros a sus valores predeterminados. Desinstalar la app elimina permanentemente todos los datos.</string>
 
     <string name="licenses_title">Arquitectura de código abierto y agradecimientos</string>
-    <string name="licenses_intro_long">Shrobon está construido sobre bibliotecas de código abierto líderes y algoritmos científicos DSP, verificados para funcionar 100% sin conexión.</string>
+    <string name="licenses_intro_long" formatted="false">Shrobon está construido sobre bibliotecas de código abierto líderes y algoritmos científicos DSP, verificados para funcionar 100% sin conexión.</string>
     <string name="license_oboe_desc">Google Oboe ofrece gestión de flujo de audio de alto rendimiento y ultrabaja latencia para Android.</string>
-    <string name="license_df_desc">DeepFilterNet3 es un modelo avanzado de aprendizaje profundo para supresión de ruido, ejecutado localmente mediante el motor Tract.</string>
+    <string name="license_df_desc">GTCRN mejora la voz localmente con ONNX Runtime. Todo se procesa sin conexión; la velocidad depende del dispositivo.</string>
     <string name="license_compose_desc">El kit de herramientas de interfaz de usuario declarativo moderno de Android con Material 3.</string>
     <string name="license_datastore_desc">Almacenamiento transaccional de clave-valor seguro y moderno.</string>
     <string name="license_kotlin_desc">Lenguaje desarrollado por JetBrains y la comunidad de código abierto.</string>
     <string name="license_apache_notice_title">Aviso estándar de Licencia Apache 2.0</string>
     <string name="license_apache_notice_body">Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at:\n\nhttp://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.</string>
     <string name="license_prefix">Licencia: %1$s</string>
+    <string name="clear_logs">Borrar registros</string>
+    <string name="copy_logs">Copiar registros</string>
+    <string name="advanced_speech_tuning">Ajuste avanzado de voz</string>
+    <string name="speech_tuning_summary">Los cambios se guardan automáticamente. La supresión y el EQ se aplican con Claridad de voz activada. La ganancia de salida siempre se aplica.</string>
+    <string name="tuning_suppression">Intensidad de supresión</string>
+    <string name="tuning_suppression_summary" formatted="false">Menos supresión conserva las voces suaves, pero deja más ruido. Al 0% GTCRN sigue activo; desactiva Claridad de voz para omitirlo.</string>
+    <string name="tuning_presence">Realce de presencia</string>
+    <string name="tuning_presence_summary">Resalta las consonantes. Demasiado realce puede sonar estridente o destacar el siseo.</string>
+    <string name="tuning_presence_frequency">Frecuencia de presencia</string>
+    <string name="tuning_presence_frequency_summary">Elige dónde aumentar la claridad, de 2 a 4 kHz.</string>
+    <string name="tuning_low_mid">Recorte de medios bajos</string>
+    <string name="tuning_low_mid_summary">Reduce el sonido turbio o encajonado. Demasiado recorte puede adelgazar las voces.</string>
+    <string name="tuning_low_mid_frequency">Frecuencia de medios bajos</string>
+    <string name="tuning_low_mid_frequency_summary">Elige dónde reducir el cuerpo, de 200 a 500 Hz.</string>
+    <string name="tuning_output">Ganancia de salida</string>
+    <string name="tuning_output_summary">Ajusta el volumen tras el procesamiento respecto al valor predeterminado actual. Más ganancia también aumenta el ruido y puede aplanar los picos en el limitador.</string>
+    <string name="tuning_db">%1$+.1f dB</string>
+    <string name="tuning_hz">%1$d Hz</string>
 </resources>

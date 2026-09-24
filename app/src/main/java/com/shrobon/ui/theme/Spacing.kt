@@ -16,11 +16,14 @@ object ShrobonSpacing {
     val compactTouchTarget = 48.dp
     val largeTouchTarget = 64.dp
     val screenHorizontal = 20.dp
-    val cardPadding = 16.dp
+    val sectionGap = 20.dp
+    val cardPadding = 18.dp
     val listSpacing = 16.dp
+    val iconTile = 44.dp
+    val headerChip = 52.dp
 
     // Row heights for accessibility
-    val singleLineRowHeight = 76.dp
-    val twoLineRowHeight = 88.dp
+    val singleLineRowHeight = 72.dp
+    val twoLineRowHeight = 72.dp
     val multiLineRowHeight = 104.dp
 }

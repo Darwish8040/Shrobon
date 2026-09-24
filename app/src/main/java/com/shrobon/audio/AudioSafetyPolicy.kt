@@ -4,14 +4,15 @@ object AudioSafetyPolicy {
     const val LimiterCeiling = 0.85f
     const val FadeDurationMillis = 120
     const val InitialBoosterLevel = 1
-    const val NormalBoosterMaxLevel = 3
-    const val ExtendedBoosterMaxLevel = 5
+    const val NormalBoosterMaxLevel = 5
+    const val ExtendedBoosterMaxLevel = 7
     const val StandardMaximumVolume = 100
-    const val ExtendedMaximumVolume = 200
+    const val ExtendedMaximumVolume = 300
     const val FeedbackDetectionMillis = 200
     const val FeedbackMuteMillis = 1500
 
-    private val BoosterGains = floatArrayOf(1.15f, 1.3f, 1.5f, 1.75f, 2f)
+    private val NormalBoosterGains = floatArrayOf(1.15f, 1.3f, 1.5f, 2f, 3f)
+    private val ExtendedBoosterGains = floatArrayOf(1.15f, 1.3f, 1.5f, 1.75f, 2f, 2.5f, 3f)
 
     fun volumeToGain(volume: Int): Float =
         volume.coerceIn(0, StandardMaximumVolume) / StandardMaximumVolume.toFloat()
@@ -29,7 +30,8 @@ object AudioSafetyPolicy {
         level: Int,
         extendedGainEnabled: Boolean,
     ): Float = if (enabled) {
-        BoosterGains[sanitizeBoosterLevel(level, extendedGainEnabled) - 1]
+        val gains = if (extendedGainEnabled) ExtendedBoosterGains else NormalBoosterGains
+        gains[sanitizeBoosterLevel(level, extendedGainEnabled) - 1]
     } else {
         1f
     }

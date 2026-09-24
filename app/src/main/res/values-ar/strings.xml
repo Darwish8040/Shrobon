@@ -32,7 +32,7 @@
     <string name="bluetooth_earbuds">سماعات أذن Bluetooth</string>
     <string name="phone_speaker">مكبر صوت الهاتف</string>
     <string name="automatic_speech_enhancement">وضوح الكلام</string>
-    <string name="automatic_speech_enhancement_summary">يجعل الكلام أكثر وضوحًا ويقلل الضوضاء المحيطة.</string>
+    <string name="automatic_speech_enhancement_summary">يقلل الضوضاء ويحسن وضوح الصوت. أوقفه لسماع الصوت دون تقليل الضوضاء.</string>
     <string name="pause">إيقاف مؤقت</string>
     <string name="resume">استئناف</string>
     <string name="hearing_starting">جارٍ البدء…</string>
@@ -41,7 +41,7 @@
     <string name="hearing_paused_user">تم الإيقاف مؤقتًا من الإشعار</string>
     <string name="hearing_paused_media">متوقف مؤقتًا أثناء استخدام تطبيق آخر للصوت</string>
     <string name="hearing_paused_call">متوقف مؤقتًا أثناء المكالمة</string>
-    <string name="hearing_paused_mic_conflict">يستخدم تطبيق آخر الميكروفون</string>
+    <string name="hearing_paused_mic_conflict">الميكروفون غير متاح. تحقق من الجهاز المحدد والتطبيقات الأخرى.</string>
     <string name="hearing_paused_thermal">متوقف مؤقتًا حتى يبرد الهاتف</string>
     <string name="hearing_device_disconnected">توقفت المساعدة السمعية — تم فصل جهاز الصوت.</string>
     <string name="hearing_audio_error">تعذر بدء المساعدة السمعية</string>
@@ -122,7 +122,7 @@
     <string name="developer_country">بنغلاديش</string>
     <string name="made_in_bangladesh">صُنع في بنغلاديش</string>
     <string name="licenses_intro">يستخدم Shrobon برمجيات مفتوحة المصدر.</string>
-    <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · DeepFilterNet3 · Tract</string>
+    <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · GTCRN · ONNX Runtime</string>
     <string name="apache_license_notice">يتم توفير هذه المكونات بموجب تراخيصها المفتوحة المصدر الخاصة بها. الإشعارات الكاملة متوفرة في ملفات الترخيص للمشروع.</string>
     <string name="privacy_details">لا يسجل Shrobon أو يرفع صوت الميكروفون. ولا يتضمن تحليلات أو تتبع، ويعمل دون اتصال بالإنترنت.</string>
     <string name="automatic">اختيار تلقائي</string>
@@ -162,16 +162,14 @@
     <string name="headphones_required">قم بتوصيل سماعات سلكية أو USB أو بلوتوث أو جهاز سمع لاستخدام المساعدة السمعية.</string>
     <string name="feedback_detected">تم اكتشاف رنين صوتي. أبعد الهاتف أو اخفض مستوى صوت السمع.</string>
 
-    <string name="advanced_noise_cancellation">إلغاء الضوضاء المتقدم</string>
-    <string name="advanced_noise_cancellation_summary">ضبط كبت الضوضاء، حساسية الصوت البعيد والبوابة</string>
-    <string name="noise_suppression_floor">حد كبت الضوضاء</string>
-    <string name="noise_suppression_floor_summary">أعلى = هدوء أعمق أثناء الضوضاء المحيطة</string>
-    <string name="distant_voice_sensitivity">حساسية الصوت البعيد</string>
-    <string name="distant_voice_sensitivity_summary">كسب مسبق للأصوات الخافتة على بعد ~5 أمتار قبل الفلترة</string>
-    <string name="noise_gate_threshold">عتبة بوابة الضوضاء</string>
-    <string name="noise_gate_threshold_summary">كتم أصوات المراوح والهمس بين الكلمات</string>
-    <string name="speech_clarity_boost">تعزيز وضوح الكلام</string>
-    <string name="speech_clarity_boost_summary">كسب تعويضي للصوت بعد المعالجة</string>
+    <string name="advanced_noise_cancellation">تفضيلات الصوت التلقائي</string>
+    <string name="advanced_noise_cancellation_summary">تفضيلات اختيارية؛ يتكيف الصوت تلقائيًا.</string>
+    <string name="noise_suppression_floor">تفضيل تقليل الضوضاء</string>
+    <string name="noise_suppression_floor_summary">يوازن بين تقليل الضوضاء والحفاظ على تفاصيل الكلام الهادئ.</string>
+    <string name="distant_voice_sensitivity">أقصى تضخيم للصوت</string>
+    <string name="distant_voice_sensitivity_summary">يحد التضخيم التلقائي للكلام الهادئ دون زيادة تضخيم الميكروفون.</string>
+    <string name="speech_clarity_boost">تفضيل مستوى الصوت</string>
+    <string name="speech_clarity_boost_summary">يحدد مستوى مستهدفًا محدودًا عند تشغيل التحسين التلقائي.</string>
     <string name="reset_tuning_defaults">إعادة التعيين إلى الإعدادات الافتراضية</string>
     <string name="expand">توسيع</string>
     <string name="collapse">طي</string>
@@ -196,11 +194,29 @@
     <string name="licenses_title">البنية مفتوحة المصدر والشكر والتقدير</string>
     <string name="licenses_intro_long">تم تصميم Shrobon باستخدام مكتبات برمجية مفتوحة المصدر وخوارزميات معالجة الإشارات العلمية، المؤكدة للعمل 100% دون إنترنت.</string>
     <string name="license_oboe_desc">توفر Google Oboe إدارة تدفق صوتي فائقة الأداء بزمن انتقال فائق الانخفاض لنظام Android.</string>
-    <string name="license_df_desc">DeepFilterNet3 نموذج متطور للتعلم العميق لإلغاء الضوضاء، يعمل محلياً بالكامل عبر محرك Tract.</string>
+    <string name="license_df_desc">يحسن GTCRN الكلام محليًا باستخدام ONNX Runtime. تتم المعالجة دون اتصال؛ وتعتمد السرعة على الجهاز.</string>
     <string name="license_compose_desc">مجموعة أدوات واجهة المستخدم الحديثة من Android ونظام تصميم Material 3.</string>
     <string name="license_datastore_desc">تخزين بيانات آمن وحديث قائم على Kotlin Coroutines.</string>
     <string name="license_kotlin_desc">لغة برمجة متطورة من تطوير JetBrains ومجتمع المصدر المفتوح.</string>
     <string name="license_apache_notice_title">إشعار ترخيص Apache 2.0 القياسي</string>
     <string name="license_apache_notice_body">Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at:\n\nhttp://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.</string>
     <string name="license_prefix">الترخيص: %1$s</string>
+    <string name="clear_logs">مسح السجلات</string>
+    <string name="copy_logs">نسخ السجلات</string>
+    <string name="advanced_speech_tuning">ضبط متقدم للكلام</string>
+    <string name="speech_tuning_summary">تُحفظ التغييرات تلقائياً. يُطبّق خفض الضوضاء والمعادل عند تشغيل وضوح الكلام. يُطبّق كسب الخرج دائماً.</string>
+    <string name="tuning_suppression">قوة خفض الضوضاء</string>
+    <string name="tuning_suppression_summary" formatted="false">الخفض الأقل يحافظ على الكلام الخافت لكنه يُبقي ضوضاء أكثر. يظل GTCRN فعالاً عند 0%؛ أوقف وضوح الكلام لتجاوزه.</string>
+    <string name="tuning_presence">تعزيز الحضور</string>
+    <string name="tuning_presence_summary">يُبرز تفاصيل الحروف. قد تجعل الزيادة المفرطة الصوت حاداً أو تُبرز الهسيس.</string>
+    <string name="tuning_presence_frequency">تردد الحضور</string>
+    <string name="tuning_presence_frequency_summary">اختر موضع تعزيز الوضوح بين 2 و4 kHz.</string>
+    <string name="tuning_low_mid">خفض الترددات المتوسطة المنخفضة</string>
+    <string name="tuning_low_mid_summary">يقلل الصوت المكتوم أو الصندوقي. قد يجعل الخفض المفرط الأصوات نحيلة.</string>
+    <string name="tuning_low_mid_frequency">تردد الخفض المتوسط المنخفض</string>
+    <string name="tuning_low_mid_frequency_summary">اختر موضع تقليل الامتلاء بين 200 و500 Hz.</string>
+    <string name="tuning_output">كسب الخرج</string>
+    <string name="tuning_output_summary">يضبط الجهارة بعد معالجة الكلام مقارنة بالإعداد الافتراضي الحالي. يرفع الكسب الأكبر الضوضاء أيضاً وقد يسطّح القمم عند المحدد.</string>
+    <string name="tuning_db">%1$+.1f dB</string>
+    <string name="tuning_hz">%1$d Hz</string>
 </resources>

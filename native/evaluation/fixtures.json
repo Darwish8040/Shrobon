@@ -1,0 +1,63 @@
+[
+  {
+    "id": "5703-47212-0000",
+    "file": "5703-47212-0000.ogg",
+    "language": "English",
+    "split": "tuning",
+    "sha256": "a284612b46af0535f7e1873758c4387bb8369f6dbbe192ffdec1f171108f98dd",
+    "license": "CC-BY-4.0",
+    "url": "https://librosa.org/data/audio/5703-47212-0000.ogg"
+  },
+  {
+    "id": "198-209-0000",
+    "file": "198-209-0000.ogg",
+    "language": "English",
+    "split": "tuning",
+    "sha256": "0473ba9613befa1026db5e254546f105aeffba8366b5468fc5e8d474d844ca1d",
+    "license": "CC-BY-4.0",
+    "url": "https://librosa.org/data/audio/198-209-0000.ogg"
+  },
+  {
+    "id": "00825047e7",
+    "file": "00825047e7.flac",
+    "language": "Bengali",
+    "speaker": "47e8d",
+    "split": "tuning",
+    "sha256": "1dea81dcfddee103db52d21cb10ed34aa640d1dfa70738cfdf367c3192197065",
+    "license": "CC-BY-SA-4.0",
+    "url": "https://openslr.trmal.net/resources/53/asr_bengali_0.zip",
+    "member": "asr_bengali/data/00/00825047e7.flac"
+  },
+  {
+    "id": "00f2f06892",
+    "file": "00f2f06892.flac",
+    "language": "Bengali",
+    "speaker": "93080",
+    "split": "tuning",
+    "sha256": "bf70c93f0c53eaa4e2f136eed38d28ea2e48e8ea7b978df8a87e12ae958aaba1",
+    "license": "CC-BY-SA-4.0",
+    "url": "https://openslr.trmal.net/resources/53/asr_bengali_0.zip",
+    "member": "asr_bengali/data/00/00f2f06892.flac"
+  },
+  {
+    "id": "6930-75918-0000",
+    "file": "6930-75918-0000.flac",
+    "language": "English",
+    "split": "held-out",
+    "sha256": "9ce35224156f071ab58eb7feb8a5ceae600f6f9f353da2a6cbf797b6b1ac8a23",
+    "license": "CC-BY-4.0",
+    "url": "https://openslr.trmal.net/resources/12/test-clean.tar.gz",
+    "member": "LibriSpeech/test-clean/6930/75918/6930-75918-0000.flac"
+  },
+  {
+    "id": "008c6fc3cf",
+    "file": "008c6fc3cf.flac",
+    "language": "Bengali",
+    "speaker": "69449",
+    "split": "held-out",
+    "sha256": "3c5d0d7276373bdb46889cd815efb7abc8288a77225523c494c17b86eebdb2cf",
+    "license": "CC-BY-SA-4.0",
+    "url": "https://openslr.trmal.net/resources/53/asr_bengali_0.zip",
+    "member": "asr_bengali/data/00/008c6fc3cf.flac"
+  }
+]

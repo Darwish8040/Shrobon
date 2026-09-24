@@ -1,9 +1,15 @@
 #include <jni.h>
+#include <android/log.h>
 
 #include <android/asset_manager.h>
 #include <android/asset_manager_jni.h>
 #include <oboe/Oboe.h>
 #include <deepfilter_bridge.h>
+#include "HearingDsp.h"
+#include "SpeechClaritySwitch.h"
+#include "DspMailbox.h"
+#include "GtcrnProcessor.h"
+#include <chrono>
 
 #include <algorithm>
 #include <array>
@@ -16,7 +22,7 @@
 
 namespace {
 
-constexpr float kLimiterCeiling = 0.85F;
+using namespace shrobon;
 constexpr int32_t kFadeDurationMillis = 120;
 constexpr jint kStartActive = 0;
 constexpr jint kStartRouteFallback = 2;
@@ -26,284 +32,18 @@ constexpr jint kStartStreamError = -3;
 constexpr jint kStartEnhancementError = -4;
 constexpr jint kNativeDisconnected = 1;
 constexpr jint kNativeFatalError = 2;
-constexpr float kPi = 3.14159265358979323846F;
-constexpr float kSpeechHighPassHz = 100.0F;
-constexpr float kSpeechPresenceHz = 2400.0F;
-constexpr float kSpeechPresenceDb = 3.5F;
-constexpr float kLowLevelSpeechBoostMax = 2.0F;
-constexpr float kCompressionThreshold = 0.10F;
-constexpr float kCompressionRatio = 3.2F;
-constexpr float kCompressionMakeupGain = 1.15F;
-constexpr float kMaximumBoosterGain = 2.0F;
 constexpr int32_t kFeedbackDetectionMillis = 200;
 constexpr int32_t kFeedbackMuteMillis = 1500;
 constexpr float kFeedbackInputRmsThreshold = 0.18F;
 constexpr float kFeedbackOutputThreshold = 1.05F;
 constexpr float kFeedbackMaximumCrestFactor = 2.2F;
 constexpr char kSpeechEnhancementAsset[] =
-    "deepfilternet3_onnx_d375b2d8.dfmodel";
+    "gtcrn_502ebfab.onnx";
 constexpr int32_t kSpeechEnhancementSampleRate = 48000;
-constexpr int32_t kSpeechEnhancementFrameSize = 480;
+constexpr int32_t kSpeechEnhancementFrameSize = 768;
 constexpr int64_t kMaximumModelBytes = 16LL * 1024LL * 1024LL;
 
 JavaVM *gJavaVm = nullptr;
-
-float sanitizeUnitGain(float gain) {
-    if (!std::isfinite(gain)) return 0.0F;
-    return std::clamp(gain, 0.0F, 1.0F);
-}
-
-float sanitizeBalance(float balance) {
-    if (!std::isfinite(balance)) return 0.0F;
-    return std::clamp(balance, -1.0F, 1.0F);
-}
-
-float sanitizeBoosterGain(float gain) {
-    if (!std::isfinite(gain)) return 1.0F;
-    return std::clamp(gain, 1.0F, kMaximumBoosterGain);
-}
-
-float limitSample(float sample) {
-    if (!std::isfinite(sample)) return 0.0F;
-    return std::clamp(sample, -kLimiterCeiling, kLimiterCeiling);
-}
-
-class Biquad {
-public:
-    void configureHighPass(float sampleRate, float frequency, float q) {
-        const float omega = 2.0F * kPi * frequency / sampleRate;
-        const float cosine = std::cos(omega);
-        const float alpha = std::sin(omega) / (2.0F * q);
-        setCoefficients(
-            (1.0F + cosine) * 0.5F,
-            -(1.0F + cosine),
-            (1.0F + cosine) * 0.5F,
-            1.0F + alpha,
-            -2.0F * cosine,
-            1.0F - alpha
-        );
-    }
-
-    void configurePeak(
-        float sampleRate,
-        float frequency,
-        float q,
-        float gainDb
-    ) {
-        const float amplitude = std::pow(10.0F, gainDb / 40.0F);
-        const float omega = 2.0F * kPi * frequency / sampleRate;
-        const float cosine = std::cos(omega);
-        const float alpha = std::sin(omega) / (2.0F * q);
-        setCoefficients(
-            1.0F + alpha * amplitude,
-            -2.0F * cosine,
-            1.0F - alpha * amplitude,
-            1.0F + alpha / amplitude,
-            -2.0F * cosine,
-            1.0F - alpha / amplitude
-        );
-    }
-
-    float process(float input) {
-        const float output = mB0 * input + mState1;
-        mState1 = mB1 * input - mA1 * output + mState2;
-        mState2 = mB2 * input - mA2 * output;
-        if (std::isfinite(output) && std::isfinite(mState1) && std::isfinite(mState2)) {
-            return output;
-        }
-        reset();
-        return 0.0F;
-    }
-
-    void reset() {
-        mState1 = 0.0F;
-        mState2 = 0.0F;
-    }
-
-private:
-    void setCoefficients(
-        float b0,
-        float b1,
-        float b2,
-        float a0,
-        float a1,
-        float a2
-    ) {
-        if (!std::isfinite(a0) || std::abs(a0) < 0.000001F) return;
-        mB0 = b0 / a0;
-        mB1 = b1 / a0;
-        mB2 = b2 / a0;
-        mA1 = a1 / a0;
-        mA2 = a2 / a0;
-        reset();
-    }
-
-    float mB0 = 1.0F;
-    float mB1 = 0.0F;
-    float mB2 = 0.0F;
-    float mA1 = 0.0F;
-    float mA2 = 0.0F;
-    float mState1 = 0.0F;
-    float mState2 = 0.0F;
-};
-
-class HearingDspProcessor {
-public:
-    void configure(int32_t sampleRate) {
-        mSampleRate = std::max(sampleRate, 8000);
-        mHighPass.configureHighPass(mSampleRate, kSpeechHighPassHz, 0.707F);
-        mPresence.configurePeak(
-            mSampleRate,
-            kSpeechPresenceHz,
-            0.9F,
-            kSpeechPresenceDb
-        );
-        mPreGainAttack = timeCoefficient(0.015F);
-        mPreGainRelease = timeCoefficient(0.35F);
-        mNoiseGateAttack = timeCoefficient(0.005F);
-        mNoiseGateRelease = timeCoefficient(0.080F);
-        mCompressorAttack = timeCoefficient(0.008F);
-        mCompressorRelease = timeCoefficient(0.22F);
-        reset();
-    }
-
-    void setTuning(
-        float noiseSuppressionLevel,
-        float distantVoiceBoost,
-        float noiseGateThreshold,
-        float speechClarityBoost
-    ) {
-        mNoiseSuppressionLevel = std::clamp(noiseSuppressionLevel, 0.0F, 1.0F);
-        mDistantVoiceBoost = std::clamp(distantVoiceBoost, 1.0F, 3.0F);
-        mNoiseGateThreshold = std::clamp(noiseGateThreshold, 0.0F, 0.05F);
-        mSpeechClarityBoost = std::clamp(speechClarityBoost, 1.0F, 8.0F);
-    }
-
-    float conditionInput(float input, bool speechEnhancementEnabled) {
-        const float safeInput = std::isfinite(input) ? input : 0.0F;
-        if (speechEnhancementEnabled != mSpeechEnhancementWasEnabled) {
-            mHighPass.reset();
-            mPresence.reset();
-            mInputRmsEnvelope = 0.0F;
-            mSpeechEnhancementWasEnabled = speechEnhancementEnabled;
-        }
-        if (!speechEnhancementEnabled) return safeInput;
-
-        const float highPassed = mHighPass.process(safeInput);
-        mInputRmsEnvelope = followEnvelope(
-            mInputRmsEnvelope,
-            std::abs(highPassed),
-            mPreGainAttack,
-            mPreGainRelease
-        );
-
-        // Adaptive pre-gain for distant / quiet speech
-        float preGain = 1.0F;
-        if (mInputRmsEnvelope < 0.15F && mDistantVoiceBoost > 1.0F) {
-            const float quietRatio = 1.0F - (mInputRmsEnvelope / 0.15F);
-            preGain = 1.0F + (mDistantVoiceBoost - 1.0F) * quietRatio;
-        }
-        return std::clamp(highPassed * preGain, -1.0F, 1.0F);
-    }
-
-    float processAfterEnhancement(
-        float input,
-        bool speechEqualizerEnabled,
-        float boosterGain
-    ) {
-        const float safeInput = std::isfinite(input) ? input : 0.0F;
-
-        // 1. Noise gate & background noise floor suppression
-        mNoiseGateEnvelope = followEnvelope(
-            mNoiseGateEnvelope,
-            std::abs(safeInput),
-            mNoiseGateAttack,
-            mNoiseGateRelease
-        );
-        float gateGain = 1.0F;
-        if (speechEqualizerEnabled && mNoiseGateThreshold > 0.0001F) {
-            if (mNoiseGateEnvelope < mNoiseGateThreshold) {
-                const float ratio = mNoiseGateEnvelope / mNoiseGateThreshold;
-                const float minGain = std::clamp(1.0F - mNoiseSuppressionLevel, 0.0F, 1.0F);
-                gateGain = minGain + (1.0F - minGain) * (ratio * ratio);
-            }
-        }
-        const float gatedInput = safeInput * gateGain;
-
-        const float equalized = speechEqualizerEnabled
-            ? mPresence.process(gatedInput)
-            : gatedInput;
-
-        // 2. Vocal boost and gentle low-level dynamic makeup
-        float speechGain = mSpeechClarityBoost;
-        if (speechEqualizerEnabled && mCompressorEnvelope < kCompressionThreshold) {
-            const float quietRatio = 1.0F - (mCompressorEnvelope / kCompressionThreshold);
-            speechGain += (kLowLevelSpeechBoostMax * quietRatio);
-        }
-
-        const float gainControlled = equalized * speechGain;
-
-        mCompressorEnvelope = followEnvelope(
-            mCompressorEnvelope,
-            std::abs(gainControlled),
-            mCompressorAttack,
-            mCompressorRelease
-        );
-        float compressorGain = 1.0F;
-        if (mCompressorEnvelope > kCompressionThreshold) {
-            const float exponent = (1.0F / kCompressionRatio) - 1.0F;
-            compressorGain = std::pow(
-                mCompressorEnvelope / kCompressionThreshold,
-                exponent
-            );
-        }
-        const float output = gainControlled * compressorGain *
-            kCompressionMakeupGain * sanitizeBoosterGain(boosterGain);
-        return std::isfinite(output) ? output : 0.0F;
-    }
-
-    void reset() {
-        mHighPass.reset();
-        mPresence.reset();
-        mInputRmsEnvelope = 0.0F;
-        mNoiseGateEnvelope = 0.0F;
-        mCompressorEnvelope = 0.0F;
-        mSpeechEnhancementWasEnabled = false;
-    }
-
-private:
-    float timeCoefficient(float seconds) const {
-        return std::exp(-1.0F / (seconds * static_cast<float>(mSampleRate)));
-    }
-
-    static float followEnvelope(
-        float current,
-        float target,
-        float attack,
-        float release
-    ) {
-        const float coefficient = target > current ? attack : release;
-        return coefficient * current + (1.0F - coefficient) * target;
-    }
-
-    Biquad mHighPass;
-    Biquad mPresence;
-    int32_t mSampleRate = 48000;
-    float mPreGainAttack = 0.0F;
-    float mPreGainRelease = 0.0F;
-    float mNoiseGateAttack = 0.0F;
-    float mNoiseGateRelease = 0.0F;
-    float mInputRmsEnvelope = 0.0F;
-    float mNoiseGateEnvelope = 0.0F;
-    float mCompressorAttack = 0.0F;
-    float mCompressorRelease = 0.0F;
-    float mCompressorEnvelope = 0.0F;
-    float mNoiseSuppressionLevel = 0.85F;
-    float mDistantVoiceBoost = 1.5F;
-    float mNoiseGateThreshold = 0.008F;
-    float mSpeechClarityBoost = 4.5F;
-    bool mSpeechEnhancementWasEnabled = false;
-};
 
 class SpeechEnhancer {
 public:
@@ -343,12 +83,7 @@ public:
             release();
             return false;
         }
-        mState = shrobon_df_create(
-            mModelBytes.data(),
-            mModelBytes.size()
-        );
-        if (mState == nullptr ||
-            shrobon_df_frame_length(mState) != kSpeechEnhancementFrameSize) {
+        if (!mModel.configure(mModelBytes.data(), mModelBytes.size())) {
             release();
             return false;
         }
@@ -358,10 +93,7 @@ public:
     }
 
     void release() {
-        if (mState != nullptr) {
-            shrobon_df_free(mState);
-            mState = nullptr;
-        }
+        mModel.release();
         mModelBytes.clear();
         mModelBytes.shrink_to_fit();
         mAvailable = false;
@@ -371,21 +103,22 @@ public:
 
     float process(float input) {
         const float safeInput = std::isfinite(input) ? input : 0.0F;
-        if (!mAvailable || mState == nullptr) {
+        if (!mAvailable) {
             return 0.0F;
         }
 
         mInputFrame[static_cast<size_t>(mInputCount++)] =
             std::clamp(safeInput, -1.0F, 1.0F);
         if (mInputCount == kSpeechEnhancementFrameSize) {
-            const bool processed = shrobon_df_process_frame(
-                mState,
-                mInputFrame.data(),
-                mOutputFrame.data()
-            );
+            const auto started = std::chrono::steady_clock::now();
+            const bool processed = mModel.process(mInputFrame.data(), mOutputFrame.data(), mMetadata);
+            const auto micros = std::chrono::duration_cast<std::chrono::microseconds>(
+                std::chrono::steady_clock::now() - started).count();
+            mFrameMicros = static_cast<uint32_t>(std::min<int64_t>(micros, UINT32_MAX));
+            if (micros > 16000) ++mDeadlineOverruns;
             mInputCount = 0;
             mOutputIndex = 0;
-            if (!processed) {
+            if (!processed || mMetadata.abi_version != 1) {
                 mAvailable = false;
                 mFailureActivated = true;
                 resetStreamingState();
@@ -396,6 +129,17 @@ public:
         const float enhanced = mOutputFrame[static_cast<size_t>(mOutputIndex++)];
         return std::isfinite(enhanced) ? enhanced : 0.0F;
     }
+
+    bool available() const { return mAvailable; }
+    void resetForSwitch() {
+        mModel.resetStreamingState();
+        resetStreamingState();
+    }
+
+    float activity() const { return mMetadata.activity; }
+    void setSuppression(float preference) { mModel.setSuppression(preference); }
+    uint32_t takeDeadlineOverruns() { const auto v = mDeadlineOverruns; mDeadlineOverruns = 0; return v; }
+    uint32_t frameMicros() const { return mFrameMicros; }
 
     bool consumeFailureActivated() {
         const bool activated = mFailureActivated;
@@ -409,10 +153,14 @@ private:
         mOutputFrame.fill(0.0F);
         mInputCount = 0;
         mOutputIndex = kSpeechEnhancementFrameSize;
+        mMetadata = {};
+        mFrameMicros = mDeadlineOverruns = 0;
     }
 
+    ShrobonDfMetadata mMetadata{};
+    uint32_t mFrameMicros = 0, mDeadlineOverruns = 0;
     std::vector<unsigned char> mModelBytes;
-    ShrobonDeepFilter *mState = nullptr;
+    GtcrnProcessor mModel;
     std::array<float, kSpeechEnhancementFrameSize> mInputFrame{};
     std::array<float, kSpeechEnhancementFrameSize> mOutputFrame{};
     int32_t mInputCount = 0;
@@ -457,12 +205,17 @@ public:
         float balance,
         float noiseSuppressionLevel,
         float distantVoiceBoost,
-        float noiseGateThreshold,
         float speechClarityBoost,
+        float presenceGainDb,
+        float presenceFrequencyHz,
+        float lowMidCutDb,
+        float lowMidFrequencyHz,
+        float outputGainDb,
         int32_t defaultSampleRate,
         int32_t defaultFramesPerBurst,
         int32_t inputDeviceId,
-        int32_t outputDeviceId
+        int32_t outputDeviceId,
+        bool communicationRoute
     ) {
         std::lock_guard<std::mutex> lock(mStreamMutex);
         closeStreamsLocked();
@@ -483,24 +236,33 @@ public:
             balance,
             noiseSuppressionLevel,
             distantVoiceBoost,
-            noiseGateThreshold,
-            speechClarityBoost
+            speechClarityBoost,
+            presenceGainDb,
+            presenceFrequencyHz,
+            lowMidCutDb,
+            lowMidFrequencyHz,
+            outputGainDb
         );
         mInputLevel.store(0.0F, std::memory_order_relaxed);
         mFeedbackDetected.store(false, std::memory_order_relaxed);
         mEnhancementFailureDetected.store(false, std::memory_order_relaxed);
         mExpectedClose.store(false, std::memory_order_release);
+        mMissingInputFrames = mModelFailures = mFeedbackMutes = 0;
+        mInferenceOverruns = mCallbackOverruns = mLastInferenceMicros = mLastCallbackMicros = 0;
         mRequestedInputDeviceId = inputDeviceId;
         mRequestedOutputDeviceId = outputDeviceId;
+        mCommunicationRoute = communicationRoute;
 
         const bool hasRequestedRoute = inputDeviceId > 0 || outputDeviceId > 0;
-        oboe::Result result = openStreamsLocked(false, true);
+        oboe::Result result = openStreamsLocked(mCommunicationRoute, true);
         bool routeFallback = false;
         if (result != oboe::Result::OK) {
             closeStreamsLocked();
-            result = openStreamsLocked(true, true);
+            // A prepared communication route can reject explicit device IDs.
+            // The service verifies the actual headset IDs before enabling gain.
+            result = openStreamsLocked(true, !mCommunicationRoute);
         }
-        if (result != oboe::Result::OK && hasRequestedRoute) {
+        if (result != oboe::Result::OK && hasRequestedRoute && !mCommunicationRoute) {
             closeStreamsLocked();
             result = openStreamsLocked(false, false);
             routeFallback = true;
@@ -528,17 +290,14 @@ public:
             static_cast<int64_t>(mSampleRate) * kFadeDurationMillis / 1000
         );
         mDspProcessor.configure(mSampleRate);
-        mDspProcessor.setTuning(
-            noiseSuppressionLevel,
-            distantVoiceBoost,
-            noiseGateThreshold,
-            speechClarityBoost
-        );
+        mDspProcessor.setTuning(distantVoiceBoost, speechClarityBoost);
+        mDspProcessor.setSpeechTuning(presenceGainDb, presenceFrequencyHz, lowMidCutDb, lowMidFrequencyHz, outputGainDb);
         const bool enhancementAvailable = mSpeechEnhancer.configure(
             mAssetManager,
             mSampleRate
         );
-        if (!enhancementAvailable) {
+        mClaritySwitch.reset(speechEqualizerEnabled, mSampleRate);
+        if (!enhancementAvailable && speechEqualizerEnabled) {
             closeStreamsLocked();
             return kStartEnhancementError;
         }
@@ -568,21 +327,17 @@ public:
         float balance,
         float noiseSuppressionLevel,
         float distantVoiceBoost,
-        float noiseGateThreshold,
-        float speechClarityBoost
+        float speechClarityBoost,
+        float presenceGainDb,
+        float presenceFrequencyHz,
+        float lowMidCutDb,
+        float lowMidFrequencyHz,
+        float outputGainDb
     ) {
-        mHearingGain.store(sanitizeUnitGain(hearingGain), std::memory_order_relaxed);
-        mSpeechEqualizerEnabled.store(speechEqualizerEnabled, std::memory_order_relaxed);
-        mBoosterGain.store(sanitizeBoosterGain(boosterGain), std::memory_order_relaxed);
-        mLeftGain.store(sanitizeUnitGain(leftGain), std::memory_order_relaxed);
-        mRightGain.store(sanitizeUnitGain(rightGain), std::memory_order_relaxed);
-        mBalance.store(sanitizeBalance(balance), std::memory_order_relaxed);
-        mDspProcessor.setTuning(
-            noiseSuppressionLevel,
-            distantVoiceBoost,
-            noiseGateThreshold,
-            speechClarityBoost
-        );
+        mSettingsMailbox.publish({sanitizeUnitGain(hearingGain), speechEqualizerEnabled ? 1.0F : 0.0F,
+            sanitizeBoosterGain(boosterGain), sanitizeUnitGain(leftGain), sanitizeUnitGain(rightGain),
+            sanitizeBalance(balance), noiseSuppressionLevel, distantVoiceBoost, speechClarityBoost,
+            presenceGainDb, presenceFrequencyHz, lowMidCutDb, lowMidFrequencyHz, outputGainDb});
     }
 
     int32_t sampleRate() const {
@@ -609,6 +364,18 @@ public:
         return mEnhancementFailureDetected.exchange(false, std::memory_order_acq_rel);
     }
 
+    std::array<jlong, 9> diagnostics() {
+        std::lock_guard<std::mutex> lock(mStreamMutex);
+        const auto xruns = [](const std::shared_ptr<oboe::AudioStream>& stream) -> jlong {
+            if (!stream) return -1;
+            const auto result = stream->getXRunCount();
+            return result ? result.value() : -1;
+        };
+        return {mMissingInputFrames.load(), xruns(mInputStream), xruns(mOutputStream),
+                mModelFailures.load(), mFeedbackMutes.load(), mInferenceOverruns.load(),
+                mCallbackOverruns.load(), mLastInferenceMicros.load(), mLastCallbackMicros.load()};
+    }
+
     oboe::DataCallbackResult onBothStreamsReady(
         const void *inputData,
         int32_t numInputFrames,
@@ -623,40 +390,57 @@ public:
         const auto *input = static_cast<const float *>(inputData);
         const int32_t framesToProcess = input == nullptr
             ? 0
-            : std::min(numInputFrames, numOutputFrames);
-        const float hearingGain = mHearingGain.load(std::memory_order_relaxed);
-        const float leftVolume = mLeftGain.load(std::memory_order_relaxed);
-        const float rightVolume = mRightGain.load(std::memory_order_relaxed);
-        const float balance = mBalance.load(std::memory_order_relaxed);
-        const bool speechEqualizerEnabled =
-            mSpeechEqualizerEnabled.load(std::memory_order_relaxed);
-        const float boosterGain = mBoosterGain.load(std::memory_order_relaxed);
+            : std::clamp(numInputFrames, 0, numOutputFrames);
+        const auto callbackStarted = std::chrono::steady_clock::now();
+        mSettingsMailbox.consume(mActiveSettings);
+        mDspProcessor.setTuning(mActiveSettings.maximumVoiceGain, mActiveSettings.voiceTarget);
+        mDspProcessor.setSpeechTuning(mActiveSettings.presenceGainDb, mActiveSettings.presenceFrequencyHz, mActiveSettings.lowMidCutDb, mActiveSettings.lowMidFrequencyHz, mActiveSettings.outputGainDb);
+        mSpeechEnhancer.setSuppression(mActiveSettings.suppression);
+        const float hearingGain = mActiveSettings.hearingGain;
+        const float leftVolume = mActiveSettings.left;
+        const float rightVolume = mActiveSettings.right;
+        const float balance = mActiveSettings.balance;
+        const bool speechEqualizerEnabled = mActiveSettings.enabled > 0.5F;
+        const float boosterGain = mActiveSettings.booster;
+        mMissingInputFrames.fetch_add(static_cast<uint32_t>(numOutputFrames - framesToProcess),
+                                     std::memory_order_relaxed);
         const float leftBalanceGain = balance > 0.0F ? 1.0F - balance : 1.0F;
         const float rightBalanceGain = balance < 0.0F ? 1.0F + balance : 1.0F;
         double inputEnergy = 0.0;
         float inputPeak = 0.0F;
         float maximumUnboundedOutput = 0.0F;
         const bool feedbackMuted = mFeedbackMuteFramesRemaining > 0;
+        bool modelFailed = mModelFailures.load(std::memory_order_relaxed) > 0;
 
-        for (int32_t frame = 0; frame < framesToProcess; ++frame) {
-            const float inputSample = std::isfinite(input[frame]) ? input[frame] : 0.0F;
+        for (int32_t frame = 0; frame < numOutputFrames; ++frame) {
+            const bool missingInput = frame >= framesToProcess;
+            const float inputSample = !missingInput && std::isfinite(input[frame]) ? input[frame] : 0.0F;
             inputEnergy += static_cast<double>(inputSample) * inputSample;
             inputPeak = std::max(inputPeak, std::abs(inputSample));
-            const float conditioned = mDspProcessor.conditionInput(
-                inputSample,
-                speechEqualizerEnabled
+            const float enhanced = mClaritySwitch.process(
+                inputSample, speechEqualizerEnabled,
+                [this](float sample) {
+                    return mSpeechEnhancer.process(mDspProcessor.conditionInput(sample));
+                },
+                [this]() {
+                    mSpeechEnhancer.resetForSwitch();
+                    mDspProcessor.reset();
+                }
             );
-            const float enhanced = speechEqualizerEnabled
-                ? mSpeechEnhancer.process(conditioned)
-                : conditioned;
-            if (speechEqualizerEnabled && mSpeechEnhancer.consumeFailureActivated()) {
+            const bool enhancementFailed = mSpeechEnhancer.consumeFailureActivated();
+            if (mClaritySwitch.enabled() && !modelFailed &&
+                (enhancementFailed || !mSpeechEnhancer.available())) {
+                modelFailed = true;
+                mModelFailures.fetch_add(1, std::memory_order_relaxed);
                 mEnhancementFailureDetected.store(true, std::memory_order_release);
                 mFadeFrame = 0;
             }
             const float processed = mDspProcessor.processAfterEnhancement(
                 enhanced,
-                speechEqualizerEnabled,
-                boosterGain
+                mClaritySwitch.enabled(),
+                boosterGain,
+                mClaritySwitch.enabled() ? mSpeechEnhancer.activity() : 0.0F,
+                hearingGain * std::max(leftVolume * leftBalanceGain, rightVolume * rightBalanceGain)
             );
             const float fade = std::min(
                 1.0F,
@@ -664,16 +448,16 @@ public:
             );
             const float leftAdjusted = processed * leftVolume * leftBalanceGain;
             const float rightAdjusted = processed * rightVolume * rightBalanceGain;
-            const float leftOutput = leftAdjusted * hearingGain * fade;
-            const float rightOutput = rightAdjusted * hearingGain * fade;
+            const float leftOutput = leftAdjusted * hearingGain * fade * mClaritySwitch.gain();
+            const float rightOutput = rightAdjusted * hearingGain * fade * mClaritySwitch.gain();
             maximumUnboundedOutput = std::max(
                 maximumUnboundedOutput,
                 std::max(std::abs(leftOutput), std::abs(rightOutput))
             );
             if (mOutputChannelCount >= 2) {
                 const int32_t outputIndex = frame * mOutputChannelCount;
-                output[outputIndex] = feedbackMuted ? 0.0F : limitSample(leftOutput);
-                output[outputIndex + 1] = feedbackMuted ? 0.0F : limitSample(rightOutput);
+                output[outputIndex] = (feedbackMuted || (modelFailed && mClaritySwitch.enabled()) || missingInput) ? 0.0F : limitSample(leftOutput);
+                output[outputIndex + 1] = (feedbackMuted || (modelFailed && mClaritySwitch.enabled()) || missingInput) ? 0.0F : limitSample(rightOutput);
                 std::fill(
                     output + outputIndex + 2,
                     output + outputIndex + mOutputChannelCount,
@@ -681,9 +465,9 @@ public:
                 );
             } else {
                 const float monoOutput = (leftOutput + rightOutput) * 0.5F;
-                output[frame] = feedbackMuted ? 0.0F : limitSample(monoOutput);
+                output[frame] = (feedbackMuted || (modelFailed && mClaritySwitch.enabled()) || missingInput) ? 0.0F : limitSample(monoOutput);
             }
-            if (!feedbackMuted && mFadeFrame < mFadeFrameCount) ++mFadeFrame;
+            if (!feedbackMuted && !missingInput && mFadeFrame < mFadeFrameCount) ++mFadeFrame;
         }
         const float rms = framesToProcess > 0
             ? static_cast<float>(std::sqrt(inputEnergy / framesToProcess))
@@ -696,7 +480,7 @@ public:
                 -static_cast<float>(framesToProcess) /
                     (0.09F * static_cast<float>(std::max(mSampleRate, 1)))
             );
-        if (meterLevel < 0.002F) {
+        if (meterLevel < 0.0001F) {
             meterLevel = 0.0F;
         }
         mInputLevel.store(meterLevel, std::memory_order_relaxed);
@@ -712,6 +496,13 @@ public:
             output + numOutputFrames * mOutputChannelCount,
             0.0F
         );
+        mInferenceOverruns.fetch_add(mSpeechEnhancer.takeDeadlineOverruns(), std::memory_order_relaxed);
+        mLastInferenceMicros.store(mSpeechEnhancer.frameMicros(), std::memory_order_relaxed);
+        const auto callbackMicros = std::chrono::duration_cast<std::chrono::microseconds>(
+            std::chrono::steady_clock::now() - callbackStarted).count();
+        mLastCallbackMicros.store(static_cast<uint32_t>(callbackMicros), std::memory_order_relaxed);
+        if (callbackMicros > static_cast<int64_t>(numOutputFrames) * 1000000 / std::max(mSampleRate, 1))
+            mCallbackOverruns.fetch_add(1, std::memory_order_relaxed);
         return oboe::DataCallbackResult::Continue;
     }
 
@@ -761,6 +552,7 @@ private:
             1,
             static_cast<int64_t>(mSampleRate) * kFeedbackMuteMillis / 1000
         );
+        mFeedbackMutes.fetch_add(1, std::memory_order_relaxed);
         mFeedbackDetected.store(true, std::memory_order_release);
         mFadeFrame = 0;
     }
@@ -774,7 +566,8 @@ private:
             .setDirection(oboe::Direction::Output)
             ->setChannelCount(oboe::ChannelCount::Stereo)
             ->setSampleRate(kSpeechEnhancementSampleRate)
-            ->setUsage(oboe::Usage::AssistanceAccessibility)
+            ->setUsage(mCommunicationRoute ? oboe::Usage::VoiceCommunication
+                                          : oboe::Usage::AssistanceAccessibility)
             ->setContentType(oboe::ContentType::Speech)
             ->setDataCallback(this)
             ->setErrorCallback(this);
@@ -784,7 +577,12 @@ private:
         }
 
         oboe::Result result = outputBuilder.openStream(mOutputStream);
-        if (result != oboe::Result::OK) return result;
+        if (result != oboe::Result::OK) {
+            __android_log_print(ANDROID_LOG_WARN, "Shrobon-native-route",
+                "output open failed result=%s communication=%d device=%d",
+                oboe::convertToText(result), mCommunicationRoute, mRequestedOutputDeviceId);
+            return result;
+        }
 
         mSampleRate = mOutputStream->getSampleRate();
         mOutputChannelCount = std::max(mOutputStream->getChannelCount(), 1);
@@ -808,6 +606,9 @@ private:
         result = inputBuilder.openStream(mInputStream);
         if (result != oboe::Result::OK) {
             mLastOpenFailureWasInput = true;
+            __android_log_print(ANDROID_LOG_WARN, "Shrobon-native-route",
+                "input open failed result=%s communication=%d device=%d rate=%d",
+                oboe::convertToText(result), mCommunicationRoute, mRequestedInputDeviceId, mSampleRate);
             return result;
         }
         mActualInputDeviceId = mInputStream->getDeviceId();
@@ -896,13 +697,13 @@ private:
     std::shared_ptr<oboe::AudioStream> mInputStream;
     std::shared_ptr<oboe::AudioStream> mOutputStream;
     HearingDspProcessor mDspProcessor;
+    SpeechClaritySwitch mClaritySwitch;
     SpeechEnhancer mSpeechEnhancer;
-    std::atomic<float> mHearingGain{0.0F};
-    std::atomic<float> mLeftGain{1.0F};
-    std::atomic<float> mRightGain{1.0F};
-    std::atomic<float> mBalance{0.0F};
-    std::atomic<bool> mSpeechEqualizerEnabled{true};
-    std::atomic<float> mBoosterGain{1.0F};
+    DspMailbox mSettingsMailbox;
+    DspSettings mActiveSettings;
+    std::atomic<uint32_t> mMissingInputFrames{0}, mModelFailures{0}, mFeedbackMutes{0};
+    std::atomic<uint32_t> mInferenceOverruns{0}, mCallbackOverruns{0};
+    std::atomic<uint32_t> mLastInferenceMicros{0}, mLastCallbackMicros{0};
     std::atomic<float> mInputLevel{0.0F};
     std::atomic<bool> mFeedbackDetected{false};
     std::atomic<bool> mEnhancementFailureDetected{false};
@@ -915,6 +716,7 @@ private:
     int32_t mOutputChannelCount = 1;
     int32_t mRequestedInputDeviceId = 0;
     int32_t mRequestedOutputDeviceId = 0;
+    bool mCommunicationRoute = false;
     int32_t mActualInputDeviceId = 0;
     int32_t mActualOutputDeviceId = 0;
     bool mRunning = false;
@@ -967,12 +769,17 @@ Java_com_shrobon_audio_NativeAudioEngine_nativeStart(
     jfloat balance,
     jfloat noiseSuppressionLevel,
     jfloat distantVoiceBoost,
-    jfloat noiseGateThreshold,
     jfloat speechClarityBoost,
+    jfloat presenceGainDb,
+    jfloat presenceFrequencyHz,
+    jfloat lowMidCutDb,
+    jfloat lowMidFrequencyHz,
+    jfloat outputGainDb,
     jint defaultSampleRate,
     jint defaultFramesPerBurst,
     jint inputDeviceId,
-    jint outputDeviceId
+    jint outputDeviceId,
+    jboolean communicationRoute
 ) {
     auto *engine = engineFromHandle(handle);
     return engine == nullptr
@@ -986,12 +793,17 @@ Java_com_shrobon_audio_NativeAudioEngine_nativeStart(
             balance,
             noiseSuppressionLevel,
             distantVoiceBoost,
-            noiseGateThreshold,
             speechClarityBoost,
+            presenceGainDb,
+            presenceFrequencyHz,
+            lowMidCutDb,
+            lowMidFrequencyHz,
+            outputGainDb,
             defaultSampleRate,
             defaultFramesPerBurst,
             inputDeviceId,
-            outputDeviceId
+            outputDeviceId,
+            communicationRoute == JNI_TRUE
         );
 }
 
@@ -1014,8 +826,12 @@ Java_com_shrobon_audio_NativeAudioEngine_nativeSetDspConfiguration(
     jfloat balance,
     jfloat noiseSuppressionLevel,
     jfloat distantVoiceBoost,
-    jfloat noiseGateThreshold,
-    jfloat speechClarityBoost
+    jfloat speechClarityBoost,
+    jfloat presenceGainDb,
+    jfloat presenceFrequencyHz,
+    jfloat lowMidCutDb,
+    jfloat lowMidFrequencyHz,
+    jfloat outputGainDb
 ) {
     auto *engine = engineFromHandle(handle);
     if (engine != nullptr) {
@@ -1028,8 +844,12 @@ Java_com_shrobon_audio_NativeAudioEngine_nativeSetDspConfiguration(
             balance,
             noiseSuppressionLevel,
             distantVoiceBoost,
-            noiseGateThreshold,
-            speechClarityBoost
+            speechClarityBoost,
+            presenceGainDb,
+            presenceFrequencyHz,
+            lowMidCutDb,
+            lowMidFrequencyHz,
+            outputGainDb
         );
     }
 }
@@ -1094,4 +914,14 @@ Java_com_shrobon_audio_NativeAudioEngine_nativeConsumeEnhancementFailureDetected
     return engine != nullptr && engine->consumeEnhancementFailureDetected()
         ? JNI_TRUE
         : JNI_FALSE;
+}
+
+extern "C" JNIEXPORT jlongArray JNICALL
+Java_com_shrobon_audio_NativeAudioEngine_nativeGetDiagnostics(JNIEnv *env, jobject, jlong handle) {
+    auto *engine = engineFromHandle(handle);
+    if (engine == nullptr) return nullptr;
+    const auto values = engine->diagnostics();
+    auto result = env->NewLongArray(static_cast<jsize>(values.size()));
+    if (result != nullptr) env->SetLongArrayRegion(result, 0, static_cast<jsize>(values.size()), values.data());
+    return result;
 }

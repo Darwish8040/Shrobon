@@ -15,7 +15,14 @@ object HearingServiceController {
             .putExtra(HearingService.ExtraInputDeviceId, inputDeviceId ?: 0)
             .putExtra(HearingService.ExtraOutputDeviceId, outputDeviceId ?: 0)
             .putDspConfiguration(configuration)
-        ContextCompat.startForegroundService(context, intent)
+        HearingSession.update(HearingSessionState.STARTING)
+        try {
+            ContextCompat.startForegroundService(context, intent)
+        } catch (_: SecurityException) {
+            HearingSession.reportMicrophonePermissionDenied()
+        } catch (_: IllegalStateException) {
+            HearingSession.update(HearingSessionState.ERROR, HearingSessionError.AUDIO_ENGINE)
+        }
     }
 
     fun stop(context: Context) {
@@ -50,7 +57,11 @@ object HearingServiceController {
             .putExtra(HearingService.ExtraBalance, safe.balance)
             .putExtra(HearingService.ExtraNoiseSuppressionLevel, safe.noiseSuppressionLevel)
             .putExtra(HearingService.ExtraDistantVoiceBoost, safe.distantVoiceBoost)
-            .putExtra(HearingService.ExtraNoiseGateThreshold, safe.noiseGateThreshold)
             .putExtra(HearingService.ExtraSpeechClarityBoost, safe.speechClarityBoost)
+            .putExtra(HearingService.ExtraPresenceGainDb, safe.presenceGainDb)
+            .putExtra(HearingService.ExtraPresenceFrequencyHz, safe.presenceFrequencyHz)
+            .putExtra(HearingService.ExtraLowMidCutDb, safe.lowMidCutDb)
+            .putExtra(HearingService.ExtraLowMidFrequencyHz, safe.lowMidFrequencyHz)
+            .putExtra(HearingService.ExtraOutputGainDb, safe.outputGainDb)
     }
 }

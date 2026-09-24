@@ -19,7 +19,6 @@ class DspConfigurationTest {
             balance = -150,
             noiseSuppressionLevel = 90,
             distantVoiceBoost = 200,
-            noiseGateThreshold = 15,
             speechClarityBoost = 50,
         )
 
@@ -32,8 +31,25 @@ class DspConfigurationTest {
         assertEquals(1.4f, configuration.boosterGain)
         assertEquals(0.90f, configuration.noiseSuppressionLevel, 0.001f)
         assertEquals(2.0f, configuration.distantVoiceBoost, 0.001f)
-        assertEquals(0.015f, configuration.noiseGateThreshold, 0.0001f)
-        assertEquals(5.0f, configuration.speechClarityBoost, 0.001f)
+        assertEquals(2.0f, configuration.speechClarityBoost, 0.001f)
+    }
+
+    @Test
+    fun threeHundredPercentReachesNativeConfiguration() {
+        val configuration = DspConfiguration.fromControls(
+            hearingVolume = 300,
+            speechEqualizerEnabled = true,
+            volumeBoosterEnabled = true,
+            volumeBoosterLevel = 5,
+            extendedGainEnabled = false,
+            leftVolume = 100,
+            rightVolume = 100,
+            balance = 0,
+        )
+        assertEquals(1f, configuration.hearingGain)
+        assertEquals(3f, configuration.boosterGain)
+        assertEquals(3f, configuration.copy(boosterGain = 100f).sanitized().boosterGain)
+        assertEquals(1f, configuration.copy(volumeBoosterEnabled = false).sanitized().boosterGain)
     }
 
     @Test
@@ -48,7 +64,6 @@ class DspConfigurationTest {
             balance = Float.NaN,
             noiseSuppressionLevel = Float.NaN,
             distantVoiceBoost = Float.POSITIVE_INFINITY,
-            noiseGateThreshold = Float.NaN,
             speechClarityBoost = Float.NaN,
         ).sanitized()
 
@@ -60,8 +75,41 @@ class DspConfigurationTest {
         assertTrue(configuration.volumeBoosterEnabled)
         assertEquals(1f, configuration.boosterGain)
         assertEquals(0.85f, configuration.noiseSuppressionLevel, 0.001f)
-        assertEquals(1.5f, configuration.distantVoiceBoost, 0.001f)
-        assertEquals(0.008f, configuration.noiseGateThreshold, 0.0001f)
-        assertEquals(4.5f, configuration.speechClarityBoost, 0.001f)
+        assertEquals(3.0f, configuration.distantVoiceBoost, 0.001f)
+        assertEquals(1.5f, configuration.speechClarityBoost, 0.001f)
+    }
+    @Test
+    fun speechTuningUnitsAndLimitsReachTheNativeConfiguration() {
+        val configuration = DspConfiguration.fromControls(
+            hearingVolume = 75, speechEqualizerEnabled = false,
+            volumeBoosterEnabled = false, volumeBoosterLevel = 1,
+            extendedGainEnabled = false, leftVolume = 100, rightVolume = 100, balance = 0,
+            presenceGainDb = 45, presenceFrequencyHz = 3200,
+            lowMidCutDb = 25, lowMidFrequencyHz = 275, outputGainDb = -35,
+        )
+        assertEquals(4.5f, configuration.presenceGainDb)
+        assertEquals(3200f, configuration.presenceFrequencyHz)
+        assertEquals(2.5f, configuration.lowMidCutDb)
+        assertEquals(275f, configuration.lowMidFrequencyHz)
+        assertEquals(-3.5f, configuration.outputGainDb)
+        assertFalse(configuration.speechEqualizerEnabled)
+        val invalid = configuration.copy(
+            presenceGainDb = Float.NaN, presenceFrequencyHz = Float.POSITIVE_INFINITY,
+            lowMidCutDb = Float.NaN, lowMidFrequencyHz = Float.NaN, outputGainDb = Float.NaN,
+        ).sanitized()
+        assertEquals(3.5f, invalid.presenceGainDb)
+        assertEquals(2400f, invalid.presenceFrequencyHz)
+        assertEquals(0f, invalid.lowMidCutDb)
+        assertEquals(350f, invalid.lowMidFrequencyHz)
+        assertEquals(0f, invalid.outputGainDb)
+        val extremes = configuration.copy(
+            presenceGainDb = 100f, presenceFrequencyHz = -1f, lowMidCutDb = -10f,
+            lowMidFrequencyHz = 10000f, outputGainDb = 100f,
+        ).sanitized()
+        assertEquals(6f, extremes.presenceGainDb)
+        assertEquals(2000f, extremes.presenceFrequencyHz)
+        assertEquals(0f, extremes.lowMidCutDb)
+        assertEquals(500f, extremes.lowMidFrequencyHz)
+        assertEquals(6f, extremes.outputGainDb)
     }
 }

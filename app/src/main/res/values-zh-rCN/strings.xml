@@ -32,7 +32,7 @@
     <string name="bluetooth_earbuds">蓝牙耳塞</string>
     <string name="phone_speaker">手机扬声器</string>
     <string name="automatic_speech_enhancement">语音清晰度</string>
-    <string name="automatic_speech_enhancement_summary">提升语音清晰度并降低背景杂音。</string>
+    <string name="automatic_speech_enhancement_summary">降低噪声并提升人声清晰度。关闭后可听到未经降噪的声音。</string>
     <string name="pause">暂停</string>
     <string name="resume">继续</string>
     <string name="hearing_starting">正在启动…</string>
@@ -41,7 +41,7 @@
     <string name="hearing_paused_user">已从通知中暂停</string>
     <string name="hearing_paused_media">其他应用使用音频时暂停</string>
     <string name="hearing_paused_call">通话期间暂停</string>
-    <string name="hearing_paused_mic_conflict">麦克风正被其他应用使用</string>
+    <string name="hearing_paused_mic_conflict">麦克风不可用。请检查所选设备和其他应用。</string>
     <string name="hearing_paused_thermal">手机降温期间暂停</string>
     <string name="hearing_device_disconnected">听力辅助已停止 — 音频设备已断开。</string>
     <string name="hearing_audio_error">无法启动助听功能</string>
@@ -122,7 +122,7 @@
     <string name="developer_country">孟加拉国</string>
     <string name="made_in_bangladesh">孟加拉国制造</string>
     <string name="licenses_intro">Shrobon 使用开源软件组件。</string>
-    <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · DeepFilterNet3 · Tract</string>
+    <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · GTCRN · ONNX Runtime</string>
     <string name="apache_license_notice">这些组件按各自的开源许可证提供。</string>
     <string name="privacy_details">Shrobon 不会录制或上传麦克风音频，不含统计或遥测，完全离线运行。</string>
     <string name="automatic">自动选择</string>
@@ -162,16 +162,14 @@
     <string name="headphones_required">连接有线、USB 或蓝牙耳机或助听设备以使用助听功能。</string>
     <string name="feedback_detected">检测到声学啸叫。请将手机拿远或调低音量。</string>
 
-    <string name="advanced_noise_cancellation">高级降噪设置</string>
-    <string name="advanced_noise_cancellation_summary">微调降噪底噪、远距离人声与门限</string>
-    <string name="noise_suppression_floor">降噪抑制底线</string>
-    <string name="noise_suppression_floor_summary">数值越高 = 环境背景噪音消除越彻底</string>
-    <string name="distant_voice_sensitivity">远距离人声灵敏度</string>
-    <string name="distant_voice_sensitivity_summary">针对约5米外微弱人声的前级增益</string>
-    <string name="noise_gate_threshold">噪声门限阈值</string>
-    <string name="noise_gate_threshold_summary">在说话间隙静音背景风扇和房间底噪</string>
-    <string name="speech_clarity_boost">语音清晰度增强</string>
-    <string name="speech_clarity_boost_summary">神经网络滤波后的人声补偿增益</string>
+    <string name="advanced_noise_cancellation">自动语音偏好</string>
+    <string name="advanced_noise_cancellation_summary">可选偏好；声音会自动适应。</string>
+    <string name="noise_suppression_floor">降噪偏好</string>
+    <string name="noise_suppression_floor_summary">平衡背景降噪和轻声细节。</string>
+    <string name="distant_voice_sensitivity">最大语音增益</string>
+    <string name="distant_voice_sensitivity_summary">限制轻声的自动增益，不增加麦克风增益。</string>
+    <string name="speech_clarity_boost">语音音量偏好</string>
+    <string name="speech_clarity_boost_summary">自动增强开启时，设置有限的语音目标音量。</string>
     <string name="reset_tuning_defaults">恢复默认设置</string>
     <string name="expand">展开</string>
     <string name="collapse">收起</string>
@@ -196,11 +194,27 @@
     <string name="licenses_title">开源架构与致谢</string>
     <string name="licenses_intro_long">Shrobon 基于前沿开源软件库和科学 DSP 算法构建，每个组件均经过离线实时运行验证。</string>
     <string name="license_oboe_desc">Google Oboe 在 Android 设备上提供超低延迟的高性能音频流管理。</string>
-    <string name="license_df_desc">DeepFilterNet3 是先进的深度学习降噪模型，通过 Tract 引擎在本地纯离线运行。</string>
+    <string name="license_df_desc">GTCRN 使用 ONNX Runtime 在本机增强语音。处理始终离线，速度取决于设备。</string>
     <string name="license_compose_desc">Android 现代化声明式 UI 工具包与 Material 3 设计系统。</string>
     <string name="license_datastore_desc">安全、现代化的事务性键值数据存储。</string>
     <string name="license_kotlin_desc">由 JetBrains 与开源社区开发的现代编程语言。</string>
     <string name="license_apache_notice_title">标准 Apache 2.0 许可证声明</string>
     <string name="license_apache_notice_body">Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at:\n\nhttp://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.</string>
     <string name="license_prefix">许可证：%1$s</string>
+    <string name="advanced_speech_tuning">高级语音调节</string>
+    <string name="speech_tuning_summary">更改会自动保存。开启语音清晰度时应用降噪和均衡。输出增益始终生效。</string>
+    <string name="tuning_suppression">降噪强度</string>
+    <string name="tuning_suppression_summary" formatted="false">较低强度可保留轻声，但也会留下更多噪声。0% 仍使用 GTCRN；关闭语音清晰度可旁路降噪。</string>
+    <string name="tuning_presence">清晰度提升</string>
+    <string name="tuning_presence_summary">增强辅音细节。过高可能使声音刺耳或突出嘶声。</string>
+    <string name="tuning_presence_frequency">清晰度频率</string>
+    <string name="tuning_presence_frequency_summary">在 2–4 kHz 之间选择增强清晰度的位置。</string>
+    <string name="tuning_low_mid">中低频衰减</string>
+    <string name="tuning_low_mid_summary">减少浑浊或箱体音。衰减过多会使人声单薄。</string>
+    <string name="tuning_low_mid_frequency">中低频频率</string>
+    <string name="tuning_low_mid_frequency_summary">在 200–500 Hz 之间选择减少厚重感的位置。</string>
+    <string name="tuning_output">输出增益</string>
+    <string name="tuning_output_summary">相对于当前默认值调整语音处理后的音量。增益过高也会放大噪声，并可能触发限幅器压平峰值。</string>
+    <string name="tuning_db">%1$+.1f dB</string>
+    <string name="tuning_hz">%1$d Hz</string>
 </resources>

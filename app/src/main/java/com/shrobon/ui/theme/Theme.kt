@@ -1,131 +1,105 @@
 package com.shrobon.ui.theme
 
-import android.os.Build
 import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.dynamicDarkColorScheme
-import androidx.compose.material3.dynamicLightColorScheme
 import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.ReadOnlyComposable
-import androidx.compose.runtime.staticCompositionLocalOf
+import androidx.compose.runtime.compositionLocalOf
+import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.State
+import androidx.compose.runtime.remember
+import androidx.compose.ui.platform.LocalView
+import androidx.core.view.WindowCompat
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.graphics.lerp
+
+// The dusk progress is driven by the sky transition playback position.
+val LocalShrobonColors = compositionLocalOf { ShrobonLightColors }
+val LocalShrobonDarkTheme = compositionLocalOf { false }
+val LocalShrobonHighContrast = compositionLocalOf { false }
 
 data class ShrobonExtraColors(
-    val warning: Color,
-    val warningContainer: Color,
-    val onWarningContainer: Color,
-    val divider: Color,
-    val disabled: Color,
+    val warning: androidx.compose.ui.graphics.Color,
+    val warningContainer: androidx.compose.ui.graphics.Color,
+    val onWarningContainer: androidx.compose.ui.graphics.Color,
+    val divider: androidx.compose.ui.graphics.Color,
+    val disabled: androidx.compose.ui.graphics.Color,
 )
 
-private val LightExtraColors = ShrobonExtraColors(
-    warning = WarningLight,
-    warningContainer = WarningContainerLight,
-    onWarningContainer = OnWarningContainerLight,
-    divider = DividerLight,
-    disabled = DisabledLight,
-)
-
-private val DarkExtraColors = ShrobonExtraColors(
-    warning = WarningDark,
-    warningContainer = WarningContainerDark,
-    onWarningContainer = OnWarningContainerDark,
-    divider = DividerDark,
-    disabled = DisabledDark,
-)
-
-val LocalShrobonExtraColors = staticCompositionLocalOf { LightExtraColors }
-
-object ShrobonThemeExtended {
-    val extraColors: ShrobonExtraColors
-        @Composable
-        @ReadOnlyComposable
-        get() = LocalShrobonExtraColors.current
+val LocalShrobonExtraColors = compositionLocalOf {
+    ShrobonExtraColors(WarningLight, WarningSoftLight, OnWarningLight, BorderLight, OutlineLight)
 }
 
-private val DarkColorScheme = darkColorScheme(
-    primary = PrimaryDark,
-    onPrimary = OnPrimaryDark,
-    primaryContainer = PrimaryContainerDark,
-    onPrimaryContainer = OnPrimaryContainerDark,
-    secondary = OutlineDark,
-    onSecondary = OnBackgroundDark,
-    secondaryContainer = SurfaceVariantDark,
-    onSecondaryContainer = OnBackgroundDark,
-    background = BackgroundDark,
-    onBackground = OnBackgroundDark,
-    surface = SurfaceDark,
-    onSurface = OnSurfaceDark,
-    surfaceVariant = SurfaceVariantDark,
-    onSurfaceVariant = OnSurfaceVariantDark,
-    outline = OutlineDark,
-    outlineVariant = OutlineVariantDark,
-    error = ErrorDark,
-    onError = OnErrorDark,
-    errorContainer = ErrorContainerDark,
-    onErrorContainer = OnErrorContainerDark,
+object ShrobonThemeExtended {
+    val colors: ShrobonColors
+        @Composable
+        @ReadOnlyComposable
+        get() = LocalShrobonColors.current
+}
+
+private fun materialLight(colors: ShrobonColors) = lightColorScheme(
+    primary = colors.accent, onPrimary = colors.onAccent,
+    primaryContainer = colors.accentSoft, onPrimaryContainer = colors.onAccentSoft,
+    secondary = colors.outline, onSecondary = colors.fg,
+    secondaryContainer = colors.sunken, onSecondaryContainer = colors.fg,
+    background = colors.bg, onBackground = colors.fg, surface = colors.surface,
+    onSurface = colors.fg, surfaceVariant = colors.sunken, onSurfaceVariant = colors.muted,
+    outline = colors.outline, outlineVariant = colors.border,
+    error = colors.error, onError = colors.surface,
+    errorContainer = colors.errorSoft, onErrorContainer = colors.fg,
+    surfaceContainerLowest = colors.surface, surfaceContainerLow = colors.surface,
+    surfaceContainer = colors.surface, surfaceContainerHigh = colors.surface,
+    surfaceContainerHighest = colors.sunken, surfaceTint = colors.accent,
+    inverseSurface = colors.fg, inverseOnSurface = colors.bg,
 )
 
-private val LightColorScheme = lightColorScheme(
-    primary = PrimaryLight,
-    onPrimary = OnPrimaryLight,
-    primaryContainer = PrimaryContainerLight,
-    onPrimaryContainer = OnPrimaryContainerLight,
-    secondary = OutlineLight,
-    onSecondary = OnBackgroundLight,
-    secondaryContainer = SurfaceVariantLight,
-    onSecondaryContainer = OnBackgroundLight,
-    background = BackgroundLight,
-    onBackground = OnBackgroundLight,
-    surface = SurfaceLight,
-    onSurface = OnSurfaceLight,
-    surfaceVariant = SurfaceVariantLight,
-    onSurfaceVariant = OnSurfaceVariantLight,
-    outline = OutlineLight,
-    outlineVariant = OutlineVariantLight,
-    error = ErrorLight,
-    onError = OnErrorLight,
-    errorContainer = ErrorContainerLight,
-    onErrorContainer = OnErrorContainerLight,
+private fun materialDark(colors: ShrobonColors) = darkColorScheme(
+    primary = colors.accent, onPrimary = colors.onAccent,
+    primaryContainer = colors.accentSoft, onPrimaryContainer = colors.onAccentSoft,
+    secondary = colors.outline, onSecondary = colors.fg,
+    secondaryContainer = colors.sunken, onSecondaryContainer = colors.fg,
+    background = colors.bg, onBackground = colors.fg, surface = colors.surface,
+    onSurface = colors.fg, surfaceVariant = colors.sunken, onSurfaceVariant = colors.muted,
+    outline = colors.outline, outlineVariant = colors.border,
+    error = colors.error, onError = colors.onAccent,
+    errorContainer = colors.errorSoft, onErrorContainer = colors.onAccentSoft,
+    surfaceContainerLowest = colors.surface, surfaceContainerLow = colors.surface,
+    surfaceContainer = colors.surface, surfaceContainerHigh = colors.surface,
+    surfaceContainerHighest = colors.sunken, surfaceTint = colors.accent,
+    inverseSurface = colors.fg, inverseOnSurface = colors.bg,
 )
 
-private val HighContrastDarkColorScheme = DarkColorScheme.copy(
-    primary = HighContrastPrimaryDark,
-    onPrimary = BackgroundDark,
-    primaryContainer = HighContrastPrimaryContainerDark,
-    onPrimaryContainer = BackgroundDark,
-    background = Color.Black,
-    surface = Color.Black,
-    surfaceVariant = Color(0xFF161A18),
-    onBackground = Color.White,
-    onSurface = Color.White,
-    onSurfaceVariant = Color.White,
-    outline = Color.White,
-    outlineVariant = Color.White,
-)
+internal fun lerpColors(light: ShrobonColors, dark: ShrobonColors, dusk: Float): ShrobonColors {
+    val d = dusk.coerceIn(0f, 1f)
+    val window = ((d - .38f) / .24f).coerceIn(0f, 1f)
+    val textProgress = window * window * (3f - 2f * window)
+    fun c(a: Color, b: Color) = lerp(a, b, d)
+    fun text(a: Color, b: Color) = lerp(a, b, textProgress)
+    return ShrobonColors(
+        c(light.bg, dark.bg), c(light.surface, dark.surface), c(light.sunken, dark.sunken),
+        text(light.fg, dark.fg), text(light.muted, dark.muted), c(light.border, dark.border),
+        c(light.outline, dark.outline), c(light.accent, dark.accent), text(light.onAccent, dark.onAccent),
+        c(light.accentSoft, dark.accentSoft), text(light.onAccentSoft, dark.onAccentSoft),
+        c(light.coral, dark.coral), text(light.coralInk, dark.coralInk), c(light.coralSoft, dark.coralSoft),
+        text(light.onCoralSoft, dark.onCoralSoft), c(light.warning, dark.warning),
+        c(light.warningSoft, dark.warningSoft), text(light.onWarning, dark.onWarning),
+        text(light.error, dark.error), c(light.errorSoft, dark.errorSoft),
+    )
+}
 
-private val HighContrastLightColorScheme = LightColorScheme.copy(
-    primary = HighContrastPrimaryLight,
-    primaryContainer = HighContrastPrimaryContainerLight,
-    onPrimaryContainer = Color.White,
-    background = Color.White,
-    surface = Color.White,
-    surfaceVariant = Color(0xFFEFEFEF),
-    onBackground = Color.Black,
-    onSurface = Color.Black,
-    onSurfaceVariant = Color.Black,
-    outline = Color.Black,
-    outlineVariant = Color.Black,
-)
+enum class ShrobonThemeMode { System, Light, Dark }
 
-enum class ShrobonThemeMode {
-    System,
-    Light,
-    Dark,
+@Composable
+internal fun PlaybackShrobonTheme(
+    themeMode: ShrobonThemeMode,
+    highContrast: Boolean,
+    progress: State<Float?>,
+    content: @Composable () -> Unit,
+) {
+    ShrobonTheme(themeMode = themeMode, highContrast = highContrast, transitionDusk = progress.value, content = content)
 }
 
 @Composable
@@ -133,6 +107,7 @@ fun ShrobonTheme(
     themeMode: ShrobonThemeMode = ShrobonThemeMode.System,
     highContrast: Boolean = false,
     dynamicColor: Boolean = false,
+    transitionDusk: Float? = null,
     content: @Composable () -> Unit,
 ) {
     val darkTheme = when (themeMode) {
@@ -140,25 +115,41 @@ fun ShrobonTheme(
         ShrobonThemeMode.Light -> false
         ShrobonThemeMode.Dark -> true
     }
-    val colorScheme = when {
-        highContrast && darkTheme -> HighContrastDarkColorScheme
-        highContrast -> HighContrastLightColorScheme
-        dynamicColor && Build.VERSION.SDK_INT >= Build.VERSION_CODES.S -> {
-            val context = LocalContext.current
-            if (darkTheme) dynamicDarkColorScheme(context) else dynamicLightColorScheme(context)
+    // High contrast always wins over transition and uses the endpoint palette.
+    val colors = remember(highContrast, darkTheme, transitionDusk) {
+        when {
+            highContrast && darkTheme -> ShrobonHighContrastDarkColors
+            highContrast -> ShrobonHighContrastLightColors
+            transitionDusk != null -> lerpColors(ShrobonLightColors, ShrobonDarkColors, transitionDusk)
+            darkTheme -> ShrobonDarkColors
+            else -> ShrobonLightColors
         }
-        darkTheme -> DarkColorScheme
-        else -> LightColorScheme
     }
-
-    val extraColors = if (darkTheme) DarkExtraColors else LightExtraColors
-
-    CompositionLocalProvider(LocalShrobonExtraColors provides extraColors) {
-        MaterialTheme(
-            colorScheme = colorScheme,
-            typography = Typography,
-            shapes = ShrobonShapes,
-            content = content,
-        )
+    val visualDark = if (highContrast) darkTheme else transitionDusk?.let { it >= .5f } ?: darkTheme
+    val scheme = remember(colors, visualDark) {
+        if (visualDark) materialDark(colors) else materialLight(colors)
+    }
+    val extra = remember(colors) {
+        ShrobonExtraColors(colors.warning, colors.warningSoft, colors.onWarning, colors.border, colors.outline)
+    }
+    val view = LocalView.current
+    DisposableEffect(view, visualDark) {
+        val activity = generateSequence(view.context) { (it as? android.content.ContextWrapper)?.baseContext }
+            .filterIsInstance<android.app.Activity>().firstOrNull()
+        if (!view.isInEditMode && activity != null) {
+            WindowCompat.getInsetsController(activity.window, view).apply {
+                isAppearanceLightStatusBars = !visualDark
+                isAppearanceLightNavigationBars = !visualDark
+            }
+        }
+        onDispose { }
+    }
+    CompositionLocalProvider(
+        LocalShrobonColors provides colors,
+        LocalShrobonExtraColors provides extra,
+        LocalShrobonDarkTheme provides visualDark,
+        LocalShrobonHighContrast provides highContrast,
+    ) {
+        MaterialTheme(colorScheme = scheme, typography = shrobonTypography(), shapes = ShrobonShapes, content = content)
     }
 }

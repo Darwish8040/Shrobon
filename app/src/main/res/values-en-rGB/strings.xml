@@ -33,7 +33,7 @@
     <string name="bluetooth_earbuds">Bluetooth earbuds</string>
     <string name="phone_speaker">Phone speaker</string>
     <string name="automatic_speech_enhancement">Speech clarity</string>
-    <string name="automatic_speech_enhancement_summary">Makes speech clearer and reduces background noise.</string>
+    <string name="automatic_speech_enhancement_summary">Reduces noise and adjusts voice clarity. Turn off to hear audio without noise reduction.</string>
     <string name="pause">Pause</string>
     <string name="resume">Resume</string>
     <string name="hearing_starting">Starting…</string>
@@ -42,7 +42,7 @@
     <string name="hearing_paused_user">Paused from the notification</string>
     <string name="hearing_paused_media">Paused while another app uses audio</string>
     <string name="hearing_paused_call">Paused during a call</string>
-    <string name="hearing_paused_mic_conflict">Microphone is in use by another app</string>
+    <string name="hearing_paused_mic_conflict">Microphone unavailable. Check the selected device and other apps.</string>
     <string name="hearing_paused_thermal">Paused while the phone cools down</string>
     <string name="hearing_device_disconnected">Hearing assistance stopped — audio device disconnected.</string>
     <string name="hearing_audio_error">Hearing assistance could not start</string>
@@ -144,7 +144,7 @@
     <string name="developer_country">Bangladesh</string>
     <string name="made_in_bangladesh">Made in Bangladesh</string>
     <string name="licenses_intro">Shrobon uses open-source software.</string>
-    <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · DeepFilterNet3 · Tract</string>
+    <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · GTCRN · ONNX Runtime</string>
     <string name="apache_license_notice">These components are provided under their respective open-source licences. Full notices are included in the project licence files.</string>
     <string name="privacy_details">Shrobon does not record or upload microphone audio. It does not use analytics or telemetry, and hearing processing is designed to work offline.</string>
     <string name="automatic">Automatic selection</string>
@@ -170,16 +170,14 @@
     <string name="bluetooth_battery_level">Battery: %1$d%%</string>
     <string name="got_it">Got it</string>
 
-    <string name="advanced_noise_cancellation">Advanced noise cancellation</string>
-    <string name="advanced_noise_cancellation_summary">Fine-tune suppression floor, distant voice &amp; gate</string>
-    <string name="noise_suppression_floor">Noise suppression floor</string>
-    <string name="noise_suppression_floor_summary">Higher = deeper silence during ambient room noise</string>
-    <string name="distant_voice_sensitivity">Distant voice sensitivity</string>
-    <string name="distant_voice_sensitivity_summary">Pre-gain for weak voice ~5m away before neural filter</string>
-    <string name="noise_gate_threshold">Noise gate threshold</string>
-    <string name="noise_gate_threshold_summary">Mutes background room hiss/fans between words</string>
-    <string name="speech_clarity_boost">Speech clarity boost</string>
-    <string name="speech_clarity_boost_summary">Post-enhancement vocal makeup gain</string>
+    <string name="advanced_noise_cancellation">Automatic voice preferences</string>
+    <string name="advanced_noise_cancellation_summary">Optional preferences; sound adapts automatically.</string>
+    <string name="noise_suppression_floor">Noise reduction preference</string>
+    <string name="noise_suppression_floor_summary">Balances background reduction with quiet speech detail.</string>
+    <string name="distant_voice_sensitivity">Maximum voice gain</string>
+    <string name="distant_voice_sensitivity_summary">Limits automatic gain for quiet speech; does not increase microphone gain.</string>
+    <string name="speech_clarity_boost">Voice level preference</string>
+    <string name="speech_clarity_boost_summary">Sets a bounded voice level target when automatic enhancement is on.</string>
     <string name="reset_tuning_defaults">Reset to default settings</string>
     <string name="expand">Expand</string>
     <string name="collapse">Collapse</string>
@@ -204,11 +202,27 @@
     <string name="licenses_title">Open-Source Architecture &amp; Acknowledgements</string>
     <string name="licenses_intro_long">Shrobon is engineered on top of leading open-source software libraries, frameworks, and scientific DSP algorithms. Each component has been verified for deterministic, privacy-first, 100% offline real-time operation.</string>
     <string name="license_oboe_desc">Oboe provides high-performance, low-latency audio stream management across Android devices. It dynamically binds to modern native AAudio engines on Android 8.0+ and falls back gracefully to OpenSL ES on legacy platforms. Oboe powers Shrobon\'s synchronised full-duplex input/output audio callback loops with ultra-low buffer underrun guarantees.</string>
-    <string name="license_df_desc">DeepFilterNet3 is a state-of-the-art deep learning speech enhancement and noise suppression framework. Tract is a lightweight, pure Rust/C++ neural network execution engine enabling fully offline, sub-10ms neural filtering without relying on cloud computation or external inference runtimes.</string>
+    <string name="license_df_desc">GTCRN enhances speech locally using ONNX Runtime. Processing stays offline; speed depends on the device.</string>
     <string name="license_compose_desc">Android\'s modern declarative UI toolkit and Material 3 design system. Provides reactive state management, comprehensive accessibility semantic trees, dynamic high-contrast scaling, and fluid animations for hearing-impaired users.</string>
     <string name="license_datastore_desc">Transactional, asynchronous, fully typed key-value persistence engine replacing legacy SharedPreferences with Kotlin coroutine and Flow safety guarantees for user preferences.</string>
     <string name="license_kotlin_desc">Developed by JetBrains and the open-source community. Powers type-safe concurrent audio lifecycle event dispatching and reactive UI state flow pipelines.</string>
     <string name="license_apache_notice_title">Standard Apache Licence 2.0 Notice</string>
     <string name="license_apache_notice_body">Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at:\n\nhttp://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.</string>
     <string name="license_prefix">Licence: %1$s</string>
+    <string name="advanced_speech_tuning">Advanced speech tuning</string>
+    <string name="speech_tuning_summary">Changes save automatically. Suppression and EQ apply with Speech clarity On. Output gain always applies.</string>
+    <string name="tuning_suppression">Noise suppression strength</string>
+    <string name="tuning_suppression_summary" formatted="false">Less suppression preserves soft speech but leaves more noise. 0% still uses GTCRN; turn Speech clarity Off to bypass.</string>
+    <string name="tuning_presence">Presence boost</string>
+    <string name="tuning_presence_summary">Adds consonant detail. Too much can sound sharp or bring out hiss.</string>
+    <string name="tuning_presence_frequency">Presence frequency</string>
+    <string name="tuning_presence_frequency_summary">Choose where to add clarity, from 2 to 4 kHz.</string>
+    <string name="tuning_low_mid">Low-mid cut</string>
+    <string name="tuning_low_mid_summary">Reduces muddy or boxy sound. Too much can make voices thin.</string>
+    <string name="tuning_low_mid_frequency">Low-mid frequency</string>
+    <string name="tuning_low_mid_frequency_summary">Choose where to reduce fullness, from 200 to 500 Hz.</string>
+    <string name="tuning_output">Output gain</string>
+    <string name="tuning_output_summary">Adjusts loudness after speech processing, relative to the current default. Higher gain also raises noise and may flatten peaks at the limiter.</string>
+    <string name="tuning_db">%1$+.1f dB</string>
+    <string name="tuning_hz">%1$d Hz</string>
 </resources>
