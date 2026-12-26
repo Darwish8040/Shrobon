@@ -1,0 +1,14 @@
+[
+  {
+    "file": "3436-172162-0000.ogg",
+    "license": "CC-BY-4.0",
+    "url": "https://librosa.org/data/audio/3436-172162-0000.ogg",
+    "sha256": "780e482b52f2c8a500356babf60178ce005449cc171a8537eb3ef2961eb3e855"
+  },
+  {
+    "file": "engine.wav",
+    "license": "CC-BY-NC-3.0 (ESC-50); original CC-BY, Corsica_S",
+    "url": "https://raw.githubusercontent.com/karoldvl/ESC-50/master/audio/1-18527-A-44.wav",
+    "sha256": "83eb3e6065246fd87d1acbbe414aa5bfb7c2081a57c188713cdc017819ffc38f"
+  }
+]

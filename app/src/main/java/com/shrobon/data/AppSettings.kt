@@ -16,29 +16,37 @@ data class AppSettings(
     val devicePreferences: Set<String> = emptySet(),
     val warningAcknowledgements: Set<String> = emptySet(),
     val automaticSpeechEnhancement: Boolean = true,
-    val noiseReductionMode: NoiseReductionMode = NoiseReductionMode.Automatic,
-    val noiseSuppressionLevel: Int = 85,
-    val distantVoiceBoost: Int = 150,
-    val noiseGateThreshold: Int = 8,
-    val speechClarityBoost: Int = 45,
-    val automaticSpeechEq: Boolean = true,
-    val manualEqBass: Int = 0,
-    val manualEqVoiceClarity: Int = 4,
-    val manualEqTreble: Int = 0,
-    val voiceFocus: VoiceFocusMode = VoiceFocusMode.Wide,
+    val noiseSuppressionLevel: Int = 90,
+    val distantVoiceBoost: Int = 300,
+    val speechClarityBoost: Int = 15,
+    val presenceGainDb: Int = 35,
+    val presenceFrequencyHz: Int = 2400,
+    val lowMidCutDb: Int = 0,
+    val lowMidFrequencyHz: Int = 350,
+    val outputGainDb: Int = 0,
     val volumeBooster: Boolean = false,
     val volumeBoosterLevel: Int = 1,
     val extendedGain: Boolean = false,
     val startWhenDeviceConnects: Boolean = false,
-)
-
-enum class NoiseReductionMode {
-    Automatic,
-    Manual,
+    val speechEnhancementModel: SpeechEnhancementModel = SpeechEnhancementModel.Nira,
+    val niraHearingVolume: Int = 300,
+) {
+    val playbackVolume: Int
+        get() = if (speechEnhancementModel == SpeechEnhancementModel.Nira) niraHearingVolume.coerceIn(0, 300) else hearingVolume
 }
 
-enum class VoiceFocusMode {
-    Wide,
+enum class SpeechEnhancementModel(val nativeId: Int) {
+    Gtcrn(0),
+    Nira(1),
+    ;
+
+    companion object {
+        fun defaultForSupport(niraSupported: Boolean): SpeechEnhancementModel =
+            if (niraSupported) Nira else Gtcrn
+
+        fun fromNativeId(nativeId: Int): SpeechEnhancementModel =
+            entries.firstOrNull { it.nativeId == nativeId } ?: Gtcrn
+    }
 }
 
 enum class ThemePreference {

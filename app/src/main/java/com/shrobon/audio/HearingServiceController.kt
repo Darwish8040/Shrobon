@@ -15,7 +15,14 @@ object HearingServiceController {
             .putExtra(HearingService.ExtraInputDeviceId, inputDeviceId ?: 0)
             .putExtra(HearingService.ExtraOutputDeviceId, outputDeviceId ?: 0)
             .putDspConfiguration(configuration)
-        ContextCompat.startForegroundService(context, intent)
+        HearingSession.update(HearingSessionState.STARTING)
+        try {
+            ContextCompat.startForegroundService(context, intent)
+        } catch (_: SecurityException) {
+            HearingSession.reportMicrophonePermissionDenied()
+        } catch (_: IllegalStateException) {
+            HearingSession.update(HearingSessionState.ERROR, HearingSessionError.AUDIO_ENGINE)
+        }
     }
 
     fun stop(context: Context) {
@@ -42,8 +49,7 @@ object HearingServiceController {
     private fun Intent.putDspConfiguration(configuration: DspConfiguration): Intent {
         val safe = configuration.sanitized()
         return putExtra(HearingService.ExtraHearingGain, safe.hearingGain)
-            .putExtra(HearingService.ExtraNoiseReduction, safe.noiseReductionEnabled)
-            .putExtra(HearingService.ExtraAutomaticSpeechEq, safe.automaticSpeechEqEnabled)
+            .putExtra(HearingService.ExtraSpeechEqualizer, safe.speechEqualizerEnabled)
             .putExtra(HearingService.ExtraVolumeBooster, safe.volumeBoosterEnabled)
             .putExtra(HearingService.ExtraBoosterGain, safe.boosterGain)
             .putExtra(HearingService.ExtraLeftGain, safe.leftGain)
@@ -51,10 +57,12 @@ object HearingServiceController {
             .putExtra(HearingService.ExtraBalance, safe.balance)
             .putExtra(HearingService.ExtraNoiseSuppressionLevel, safe.noiseSuppressionLevel)
             .putExtra(HearingService.ExtraDistantVoiceBoost, safe.distantVoiceBoost)
-            .putExtra(HearingService.ExtraNoiseGateThreshold, safe.noiseGateThreshold)
             .putExtra(HearingService.ExtraSpeechClarityBoost, safe.speechClarityBoost)
-            .putExtra(HearingService.ExtraManualEqBass, safe.manualEqBassDb)
-            .putExtra(HearingService.ExtraManualEqVoiceClarity, safe.manualEqVoiceClarityDb)
-            .putExtra(HearingService.ExtraManualEqTreble, safe.manualEqTrebleDb)
+            .putExtra(HearingService.ExtraPresenceGainDb, safe.presenceGainDb)
+            .putExtra(HearingService.ExtraPresenceFrequencyHz, safe.presenceFrequencyHz)
+            .putExtra(HearingService.ExtraLowMidCutDb, safe.lowMidCutDb)
+            .putExtra(HearingService.ExtraLowMidFrequencyHz, safe.lowMidFrequencyHz)
+            .putExtra(HearingService.ExtraOutputGainDb, safe.outputGainDb)
+            .putExtra(HearingService.ExtraSpeechEnhancementModel, safe.speechEnhancementModel.nativeId)
     }
 }

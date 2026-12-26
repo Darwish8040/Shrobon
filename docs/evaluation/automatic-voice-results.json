@@ -1,0 +1,722 @@
+[
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "normal",
+    "mode": "baseline",
+    "stoi": 0.8923423920000375,
+    "estoi": 0.8371960063634853,
+    "edge_projection_db": 1.944016178648416,
+    "edge_relative_db": 1.842486022229013,
+    "noise_only_dbfs": -89.24273444189564,
+    "end_noise_dbfs": -85.32653837944747,
+    "peak": 0.7562776803970337,
+    "timing": {
+      "frames": 600,
+      "mean_frame_us": 3164.69,
+      "max_frame_us": 34652.2,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "normal",
+    "mode": "gate-neutral",
+    "stoi": 0.8958809524748365,
+    "estoi": 0.8445511864483175,
+    "edge_projection_db": 1.9846189917405153,
+    "edge_relative_db": 1.8722512875428323,
+    "noise_only_dbfs": -72.77920070955203,
+    "end_noise_dbfs": -68.86556373343518,
+    "peak": 0.7562772035598755,
+    "timing": {
+      "frames": 600,
+      "mean_frame_us": 2649.57,
+      "max_frame_us": 38283.6,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "normal",
+    "mode": "candidate",
+    "stoi": 0.9008182782303775,
+    "estoi": 0.8070789020363204,
+    "edge_projection_db": -9.593148501208496,
+    "edge_relative_db": -3.3691094949600524,
+    "noise_only_dbfs": -70.89300832675382,
+    "end_noise_dbfs": -72.97454550085229,
+    "peak": 0.3517757058143616,
+    "timing": {
+      "frames": 375,
+      "mean_frame_us": 3765.68,
+      "max_frame_us": 28095.4,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "quiet",
+    "mode": "baseline",
+    "stoi": 0.5349990633962464,
+    "estoi": 0.2668071265546703,
+    "edge_projection_db": -89.99901178456179,
+    "edge_relative_db": -11.512177139144669,
+    "noise_only_dbfs": -109.0441596862152,
+    "end_noise_dbfs": -148.2915201447685,
+    "peak": 6.583830690942705e-05,
+    "timing": {
+      "frames": 600,
+      "mean_frame_us": 2264.18,
+      "max_frame_us": 32575.3,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "quiet",
+    "mode": "gate-neutral",
+    "stoi": 0.5350010434773536,
+    "estoi": 0.26681121389694906,
+    "edge_projection_db": -73.52097773346566,
+    "edge_relative_db": -11.510547514766557,
+    "noise_only_dbfs": -92.56875056039371,
+    "end_noise_dbfs": -131.81335577130076,
+    "peak": 0.0004389057867228985,
+    "timing": {
+      "frames": 600,
+      "mean_frame_us": 1410.95,
+      "max_frame_us": 3406.6,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "quiet",
+    "mode": "candidate",
+    "stoi": 0.8898630452999922,
+    "estoi": 0.7199577824420892,
+    "edge_projection_db": 2.522599049243679,
+    "edge_relative_db": -0.1512091960397277,
+    "noise_only_dbfs": -86.79566790360467,
+    "end_noise_dbfs": -82.34850865673971,
+    "peak": 0.05709487944841385,
+    "timing": {
+      "frames": 375,
+      "mean_frame_us": 2028.27,
+      "max_frame_us": 4779,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "very-quiet",
+    "mode": "baseline",
+    "stoi": 0.7217166705610067,
+    "estoi": 0.6207749826205959,
+    "edge_projection_db": -52.183470478138865,
+    "edge_relative_db": -5.165599219225108,
+    "noise_only_dbfs": -135.35087284041575,
+    "end_noise_dbfs": -110.1268279797248,
+    "peak": 2.600633342808578e-05,
+    "timing": {
+      "frames": 600,
+      "mean_frame_us": 4398.87,
+      "max_frame_us": 56694.9,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "very-quiet",
+    "mode": "gate-neutral",
+    "stoi": 0.7217149849293265,
+    "estoi": 0.6207756490200028,
+    "edge_projection_db": -35.706135761487936,
+    "edge_relative_db": -5.16551161824772,
+    "noise_only_dbfs": -118.87275653929059,
+    "end_noise_dbfs": -93.64960911992603,
+    "peak": 0.00017334171570837498,
+    "timing": {
+      "frames": 600,
+      "mean_frame_us": 2912.72,
+      "max_frame_us": 34281.4,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "very-quiet",
+    "mode": "candidate",
+    "stoi": 0.9217885238857956,
+    "estoi": 0.796895277190429,
+    "edge_projection_db": 0.2812455720309172,
+    "edge_relative_db": -0.477335692290861,
+    "noise_only_dbfs": -115.9109961825766,
+    "end_noise_dbfs": -112.16923620676363,
+    "peak": 0.0025611049495637417,
+    "timing": {
+      "frames": 375,
+      "mean_frame_us": 3760.42,
+      "max_frame_us": 29481.1,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "reverberant",
+    "mode": "baseline",
+    "stoi": 0.8526112326910222,
+    "estoi": 0.6845393410146046,
+    "edge_projection_db": 14.873437963303335,
+    "edge_relative_db": 2.8696268960293043,
+    "noise_only_dbfs": -93.9157145621843,
+    "end_noise_dbfs": -92.99000470442985,
+    "peak": 0.3780006170272827,
+    "timing": {
+      "frames": 600,
+      "mean_frame_us": 2559.01,
+      "max_frame_us": 11745,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "reverberant",
+    "mode": "gate-neutral",
+    "stoi": 0.8560674483433168,
+    "estoi": 0.692754821732876,
+    "edge_projection_db": 15.168493742563227,
+    "edge_relative_db": 3.088967329052709,
+    "noise_only_dbfs": -77.44465630473995,
+    "end_noise_dbfs": -76.51619829630954,
+    "peak": 0.3778912425041199,
+    "timing": {
+      "frames": 600,
+      "mean_frame_us": 2517.38,
+      "max_frame_us": 17915.1,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "reverberant",
+    "mode": "candidate",
+    "stoi": 0.8097063945423697,
+    "estoi": 0.6040353261639719,
+    "edge_projection_db": -0.8355358413807692,
+    "edge_relative_db": -0.2891640644511526,
+    "noise_only_dbfs": -73.12951160046876,
+    "end_noise_dbfs": -71.8575408494769,
+    "peak": 0.10669083148241043,
+    "timing": {
+      "frames": 375,
+      "mean_frame_us": 3470.97,
+      "max_frame_us": 16569,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "competing",
+    "mode": "baseline",
+    "stoi": 0.5880519437064237,
+    "estoi": 0.4954100838399341,
+    "edge_projection_db": 10.650567012585539,
+    "edge_relative_db": 3.5528932081544458,
+    "noise_only_dbfs": -25.52652194745424,
+    "end_noise_dbfs": -62.70247083598229,
+    "peak": 0.4606671631336212,
+    "timing": {
+      "frames": 600,
+      "mean_frame_us": 2108.12,
+      "max_frame_us": 10744.8,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "competing",
+    "mode": "gate-neutral",
+    "stoi": 0.588666040323189,
+    "estoi": 0.49705772805583215,
+    "edge_projection_db": 10.662108762215404,
+    "edge_relative_db": 3.5590207532734643,
+    "noise_only_dbfs": -25.526945384944376,
+    "end_noise_dbfs": -49.584754625463425,
+    "peak": 0.46063053607940674,
+    "timing": {
+      "frames": 600,
+      "mean_frame_us": 2217.41,
+      "max_frame_us": 9682.8,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "competing",
+    "mode": "candidate",
+    "stoi": 0.6418168929433655,
+    "estoi": 0.5349704266000375,
+    "edge_projection_db": -6.887516263334917,
+    "edge_relative_db": -2.057664238521035,
+    "noise_only_dbfs": -36.85984269216948,
+    "end_noise_dbfs": -74.29904248135358,
+    "peak": 0.1501939445734024,
+    "timing": {
+      "frames": 375,
+      "mean_frame_us": 2841.16,
+      "max_frame_us": 8643.2,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "changing-noise",
+    "mode": "baseline",
+    "stoi": 0.8515204782662918,
+    "estoi": 0.722959800493562,
+    "edge_projection_db": 7.092667776045177,
+    "edge_relative_db": -3.031204592006395,
+    "noise_only_dbfs": -152.9754849515549,
+    "end_noise_dbfs": -76.44469649341403,
+    "peak": 0.4199782609939575,
+    "timing": {
+      "frames": 600,
+      "mean_frame_us": 1718.3,
+      "max_frame_us": 4305,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "changing-noise",
+    "mode": "gate-neutral",
+    "stoi": 0.8618399561991482,
+    "estoi": 0.7296418921812671,
+    "edge_projection_db": 7.52135491789107,
+    "edge_relative_db": -2.647634066564258,
+    "noise_only_dbfs": -136.497316326239,
+    "end_noise_dbfs": -66.71861115660444,
+    "peak": 0.4199545383453369,
+    "timing": {
+      "frames": 600,
+      "mean_frame_us": 1355.5,
+      "max_frame_us": 12375.8,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "changing-noise",
+    "mode": "candidate",
+    "stoi": 0.8830465849707672,
+    "estoi": 0.729250464498578,
+    "edge_projection_db": 0.40856373751293695,
+    "edge_relative_db": 1.2744657100817705,
+    "noise_only_dbfs": -82.26241255319934,
+    "end_noise_dbfs": -76.25347903270216,
+    "peak": 0.11493884772062302,
+    "timing": {
+      "frames": 375,
+      "mean_frame_us": 1738.13,
+      "max_frame_us": 3251,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "normal",
+    "mode": "baseline",
+    "stoi": 0.9365317193145553,
+    "estoi": 0.8874330185934969,
+    "edge_projection_db": -10.252239078454364,
+    "edge_relative_db": -4.082731159130878,
+    "noise_only_dbfs": -89.24947666647938,
+    "end_noise_dbfs": -82.85147191476239,
+    "peak": 0.493916392326355,
+    "timing": {
+      "frames": 850,
+      "mean_frame_us": 1229.36,
+      "max_frame_us": 2271.2,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "normal",
+    "mode": "gate-neutral",
+    "stoi": 0.9324334472751277,
+    "estoi": 0.886320123341532,
+    "edge_projection_db": -10.469565879096592,
+    "edge_relative_db": -4.291370678737418,
+    "noise_only_dbfs": -72.78592483837902,
+    "end_noise_dbfs": -66.40010698860904,
+    "peak": 0.49290555715560913,
+    "timing": {
+      "frames": 850,
+      "mean_frame_us": 1259.39,
+      "max_frame_us": 3456.4,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "normal",
+    "mode": "candidate",
+    "stoi": 0.8952333704878508,
+    "estoi": 0.824749484542175,
+    "edge_projection_db": -18.15745781108932,
+    "edge_relative_db": -6.660846328585148,
+    "noise_only_dbfs": -70.91060909563949,
+    "end_noise_dbfs": -74.06499217324259,
+    "peak": 0.2856954336166382,
+    "timing": {
+      "frames": 531,
+      "mean_frame_us": 1658.12,
+      "max_frame_us": 7261.4,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "quiet",
+    "mode": "baseline",
+    "stoi": 0.5945487084655557,
+    "estoi": 0.3773420842404021,
+    "edge_projection_db": -49.673527166723034,
+    "edge_relative_db": -6.214248610325853,
+    "noise_only_dbfs": -109.0752620329369,
+    "end_noise_dbfs": -147.0120453054135,
+    "peak": 0.0017989869229495525,
+    "timing": {
+      "frames": 850,
+      "mean_frame_us": 1274.33,
+      "max_frame_us": 2211.7,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "quiet",
+    "mode": "gate-neutral",
+    "stoi": 0.5953275195831083,
+    "estoi": 0.3776511222635737,
+    "edge_projection_db": -33.253957280420366,
+    "edge_relative_db": -5.659014036889445,
+    "noise_only_dbfs": -92.599844034619,
+    "end_noise_dbfs": -130.53388257669977,
+    "peak": 0.011166608892381191,
+    "timing": {
+      "frames": 850,
+      "mean_frame_us": 1225.8,
+      "max_frame_us": 2248.1,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "quiet",
+    "mode": "candidate",
+    "stoi": 0.8652321706885739,
+    "estoi": 0.6528383389865124,
+    "edge_projection_db": -12.708830733981992,
+    "edge_relative_db": -11.115917437813039,
+    "noise_only_dbfs": -86.81276443826931,
+    "end_noise_dbfs": -88.3293483080991,
+    "peak": 0.045857954770326614,
+    "timing": {
+      "frames": 531,
+      "mean_frame_us": 1654.07,
+      "max_frame_us": 5488.8,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "very-quiet",
+    "mode": "baseline",
+    "stoi": 0.9569585824269953,
+    "estoi": 0.8342176937925769,
+    "edge_projection_db": -10.169748824183838,
+    "edge_relative_db": -4.389544516987891,
+    "noise_only_dbfs": -135.36922512962067,
+    "end_noise_dbfs": -98.14077559927375,
+    "peak": 0.0014436629135161638,
+    "timing": {
+      "frames": 850,
+      "mean_frame_us": 1277.85,
+      "max_frame_us": 6261.2,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "very-quiet",
+    "mode": "gate-neutral",
+    "stoi": 0.9565537568525191,
+    "estoi": 0.8347220868622854,
+    "edge_projection_db": 6.1690358294965755,
+    "edge_relative_db": -4.092062697440905,
+    "noise_only_dbfs": -118.89110867750232,
+    "end_noise_dbfs": -81.66672076233326,
+    "peak": 0.009105975739657879,
+    "timing": {
+      "frames": 850,
+      "mean_frame_us": 1176.78,
+      "max_frame_us": 2126.4,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "very-quiet",
+    "mode": "candidate",
+    "stoi": 0.945283316984667,
+    "estoi": 0.7675021259122552,
+    "edge_projection_db": -10.84103015989642,
+    "edge_relative_db": -9.349540265501103,
+    "noise_only_dbfs": -115.92829872378857,
+    "end_noise_dbfs": -116.25972881875208,
+    "peak": 0.0023897523060441017,
+    "timing": {
+      "frames": 531,
+      "mean_frame_us": 1708.91,
+      "max_frame_us": 3988.9,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "reverberant",
+    "mode": "baseline",
+    "stoi": 0.7668394169962197,
+    "estoi": 0.5425854385856999,
+    "edge_projection_db": 2.851593360476966,
+    "edge_relative_db": -3.6006185176499317,
+    "noise_only_dbfs": -93.92014800590371,
+    "end_noise_dbfs": -89.59849505341893,
+    "peak": 0.29340437054634094,
+    "timing": {
+      "frames": 850,
+      "mean_frame_us": 1373.04,
+      "max_frame_us": 4612.1,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "reverberant",
+    "mode": "gate-neutral",
+    "stoi": 0.7728975730851115,
+    "estoi": 0.5436891224564921,
+    "edge_projection_db": 3.4430710442104653,
+    "edge_relative_db": -3.0423956090121926,
+    "noise_only_dbfs": -77.44908516233731,
+    "end_noise_dbfs": -73.13134586314871,
+    "peak": 0.29206329584121704,
+    "timing": {
+      "frames": 850,
+      "mean_frame_us": 1180.85,
+      "max_frame_us": 2025.1,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "reverberant",
+    "mode": "candidate",
+    "stoi": 0.7512018571232044,
+    "estoi": 0.5185731906960459,
+    "edge_projection_db": -12.087858377091617,
+    "edge_relative_db": -7.627252734193927,
+    "noise_only_dbfs": -73.13595380125773,
+    "end_noise_dbfs": -76.40284341539426,
+    "peak": 0.08457942306995392,
+    "timing": {
+      "frames": 531,
+      "mean_frame_us": 1806.03,
+      "max_frame_us": 10375.2,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "competing",
+    "mode": "baseline",
+    "stoi": 0.7211688211488682,
+    "estoi": 0.6133085212643298,
+    "edge_projection_db": 1.3521282543687825,
+    "edge_relative_db": -2.7508589101370458,
+    "noise_only_dbfs": -25.808735225050548,
+    "end_noise_dbfs": -27.207239423168534,
+    "peak": 0.4481235444545746,
+    "timing": {
+      "frames": 850,
+      "mean_frame_us": 1995.67,
+      "max_frame_us": 15084.5,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "competing",
+    "mode": "gate-neutral",
+    "stoi": 0.7208522915940601,
+    "estoi": 0.6133032181043518,
+    "edge_projection_db": 1.3932075239558295,
+    "edge_relative_db": -2.7061121412168383,
+    "noise_only_dbfs": -25.810267947345622,
+    "end_noise_dbfs": -27.162529527820137,
+    "peak": 0.44800424575805664,
+    "timing": {
+      "frames": 850,
+      "mean_frame_us": 1964.4,
+      "max_frame_us": 8765.2,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "competing",
+    "mode": "candidate",
+    "stoi": 0.729101556490141,
+    "estoi": 0.6094139220967256,
+    "edge_projection_db": -11.286763939432642,
+    "edge_relative_db": -7.429208336818629,
+    "noise_only_dbfs": -37.154153288188326,
+    "end_noise_dbfs": -37.378370751258096,
+    "peak": 0.17259645462036133,
+    "timing": {
+      "frames": 531,
+      "mean_frame_us": 1589.44,
+      "max_frame_us": 3404.7,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "changing-noise",
+    "mode": "baseline",
+    "stoi": 0.8449240528571561,
+    "estoi": 0.7153485178209934,
+    "edge_projection_db": -2.11633395882824,
+    "edge_relative_db": -7.291292128660607,
+    "noise_only_dbfs": -153.3618463076675,
+    "end_noise_dbfs": -80.79277903284901,
+    "peak": 0.33263590931892395,
+    "timing": {
+      "frames": 850,
+      "mean_frame_us": 1040.85,
+      "max_frame_us": 2057.4,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "changing-noise",
+    "mode": "gate-neutral",
+    "stoi": 0.8489984347320156,
+    "estoi": 0.7155895590111495,
+    "edge_projection_db": -1.2742867082820788,
+    "edge_relative_db": -6.463417533285243,
+    "noise_only_dbfs": -136.88367793488473,
+    "end_noise_dbfs": -64.36266371003383,
+    "peak": 0.32891514897346497,
+    "timing": {
+      "frames": 850,
+      "mean_frame_us": 1048.17,
+      "max_frame_us": 2280.9,
+      "model_delay_samples": 1440,
+      "adapter_delay_samples": 479
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "changing-noise",
+    "mode": "candidate",
+    "stoi": 0.9020966712740492,
+    "estoi": 0.7156252424181249,
+    "edge_projection_db": -14.091797710433687,
+    "edge_relative_db": -9.346198248280789,
+    "noise_only_dbfs": -80.60376085624245,
+    "end_noise_dbfs": -73.70053198727807,
+    "peak": 0.09903150796890259,
+    "timing": {
+      "frames": 531,
+      "mean_frame_us": 1397.71,
+      "max_frame_us": 2436.2,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    }
+  }
+]

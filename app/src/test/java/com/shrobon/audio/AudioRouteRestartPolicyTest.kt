@@ -6,6 +6,14 @@ import org.junit.Test
 
 class AudioRouteRestartPolicyTest {
     @Test
+    fun changingMicrophoneRecoversFromFailedBluetoothCapture() {
+        assertTrue(AudioRouteRestartPolicy.shouldRestart(HearingSessionState.PAUSED_MIC_CONFLICT, 8, 9, 1, 9))
+        assertFalse(AudioRouteRestartPolicy.shouldRestart(HearingSessionState.PAUSED_MIC_CONFLICT, 8, 9, 8, 9))
+        assertFalse(AudioRouteRestartPolicy.shouldRestart(HearingSessionState.PAUSED_CALL, 8, 9, 1, 9))
+        assertFalse(AudioRouteRestartPolicy.shouldRestart(HearingSessionState.PAUSED_THERMAL, 8, 9, 1, 9))
+    }
+
+    @Test
     fun activeSessionDoesNotRestartForAnIdenticalRoute() {
         assertFalse(
             AudioRouteRestartPolicy.shouldRestart(

@@ -7,6 +7,10 @@ import androidx.compose.foundation.layout.ColumnScope
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
+import androidx.compose.ui.res.painterResource
+import androidx.annotation.DrawableRes
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
@@ -21,15 +25,15 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import com.shrobon.ui.theme.ShrobonSpacing
 
-// Reusable grouped surface container with subtle glassmorphic transparency and border
+// Grouped surfaces
 @Composable
 fun ShrobonCard(
     modifier: Modifier = Modifier,
-    shape: Shape = MaterialTheme.shapes.medium,
-    containerColor: Color = MaterialTheme.colorScheme.surface.copy(alpha = 0.82f),
+    shape: Shape = MaterialTheme.shapes.large,
+    containerColor: Color = MaterialTheme.colorScheme.surface,
     contentColor: Color = MaterialTheme.colorScheme.onSurface,
     tonalElevation: Dp = 0.dp,
-    border: BorderStroke? = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.4f)),
+    border: BorderStroke? = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant),
     content: @Composable ColumnScope.() -> Unit,
 ) {
     Surface(
@@ -44,12 +48,13 @@ fun ShrobonCard(
     }
 }
 
-// Section wrapper pairing an accessible 18sp category title with an enclosed translucent card
+// Section headings
 @Composable
 fun ShrobonSection(
     title: String,
     modifier: Modifier = Modifier,
     icon: ImageVector? = null,
+    @DrawableRes iconResource: Int? = null,
     titleColor: Color = MaterialTheme.colorScheme.primary,
     content: @Composable ColumnScope.() -> Unit,
 ) {
@@ -61,11 +66,22 @@ fun ShrobonSection(
             modifier = Modifier.padding(horizontal = ShrobonSpacing.extraSmall),
             verticalAlignment = Alignment.CenterVertically,
         ) {
+            if (iconResource != null) {
+                Icon(painterResource(iconResource), contentDescription = null,
+                    modifier = Modifier.padding(end = 10.dp).size(20.dp), tint = titleColor)
+            } else if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    tint = titleColor,
+                    modifier = Modifier.padding(end = 10.dp).size(20.dp),
+                )
+            }
             Text(
                 text = title,
                 color = titleColor,
-                fontWeight = FontWeight.SemiBold,
-                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.ExtraBold,
+                style = MaterialTheme.typography.titleSmall,
             )
         }
         ShrobonCard(content = content)

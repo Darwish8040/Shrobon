@@ -33,7 +33,7 @@
     <string name="bluetooth_earbuds">藍牙耳機</string>
     <string name="phone_speaker">手機揚聲器</string>
     <string name="automatic_speech_enhancement">語音清晰度</string>
-    <string name="automatic_speech_enhancement_summary">讓語音更加清晰並降低背景噪音。</string>
+    <string name="automatic_speech_enhancement_summary">降低噪音並提升人聲清晰度。關閉後可聽到未經降噪的聲音。</string>
     <string name="pause">暫停</string>
     <string name="resume">繼續</string>
     <string name="hearing_starting">正在啟動…</string>
@@ -42,15 +42,15 @@
     <string name="hearing_paused_user">已透過通知暫停</string>
     <string name="hearing_paused_media">其他應用程式正在播放音訊時暫停</string>
     <string name="hearing_paused_call">通話期間暫停</string>
-    <string name="hearing_paused_mic_conflict">麥克風正由其他應用程式使用</string>
+    <string name="hearing_paused_mic_conflict">麥克風無法使用。請檢查所選裝置和其他應用程式。</string>
     <string name="hearing_paused_thermal">手機冷卻期間暫停</string>
-    <string name="hearing_device_disconnected">聽力輔助已停止 — 音訊裝置已中斷連線。</string>
+    <string name="hearing_device_disconnected">聽力輔助已停止: 音訊裝置已中斷連線。</string>
     <string name="hearing_audio_error">無法啟動聽力輔助</string>
     <string name="microphone_permission_required">使用聽力輔助需要麥克風存取權限</string>
     <string name="hearing_notification_channel">聽力輔助</string>
     <string name="hearing_notification_channel_description">即時麥克風聽力輔助</string>
-    <string name="hearing_notification_on">Shrobon — 聽力輔助已開啟</string>
-    <string name="hearing_notification_paused">Shrobon — 聽力輔助已暫停</string>
+    <string name="hearing_notification_on">Shrobon: 聽力輔助已開啟</string>
+    <string name="hearing_notification_paused">Shrobon: 聽力輔助已暫停</string>
 
     <string name="settings_hearing">聽力</string>
     <string name="settings_audio">音訊裝置</string>
@@ -137,13 +137,11 @@
     <string name="reset_settings_title">重設設定？</string>
     <string name="reset_all_settings_confirmation">將 Shrobon 設定還原為預設值。此操作無法復原。</string>
     <string name="local_processing_footer">音訊處理完全保留在您的手機上。</string>
-    <string name="settings_credit_footer">由 Mahmud Darwish 開發</string>
+    <string name="settings_credit_footer">由 Darwish 開發</string>
     <string name="developer">開發者</string>
     <string name="country">國家</string>
-    <string name="developer_country">孟加拉</string>
-    <string name="made_in_bangladesh">孟加拉製造</string>
     <string name="licenses_intro">Shrobon 使用了開放原始碼軟體。</string>
-    <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · DeepFilterNet3 · Tract</string>
+    <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · GTCRN · ONNX Runtime</string>
     <string name="apache_license_notice">這些組件皆在各自的開放原始碼授權下提供。完整的聲明包含在專案授權檔案中。</string>
     <string name="privacy_details">Shrobon 不會錄製或上傳麥克風音訊。不使用任何分析或遙測功能，所有聽力處理均設計為離線運作。</string>
     <string name="automatic">自動選擇</string>
@@ -155,7 +153,7 @@
     <string name="bluetooth_audio">藍牙音訊</string>
     <string name="hearing_device">助聽裝置</string>
     <string name="other_audio_output">其他音訊輸出</string>
-    <string name="named_audio_device">%1$s — %2$s</string>
+    <string name="named_audio_device">%1$s: %2$s</string>
     <string name="selected_device_unavailable">音訊無法使用</string>
     <string name="device_unavailable_prompt">請連接耳機以繼續。</string>
     <string name="choose_device">選擇</string>
@@ -169,16 +167,14 @@
     <string name="bluetooth_battery_level">電量：%1$d%%</string>
     <string name="got_it">我知道了</string>
 
-    <string name="advanced_noise_cancellation">進階降噪設定</string>
-    <string name="advanced_noise_cancellation_summary">微調降噪底線、遠距語音與雜音閘門</string>
-    <string name="noise_suppression_floor">降噪抑制底線</string>
-    <string name="noise_suppression_floor_summary">數值越高 = 環境背景雜音消除越徹底</string>
-    <string name="distant_voice_sensitivity">遠距語音靈敏度</string>
-    <string name="distant_voice_sensitivity_summary">針對約5公尺外微弱語音的前級增益</string>
-    <string name="noise_gate_threshold">雜音閘門閾值</string>
-    <string name="noise_gate_threshold_summary">在說話間隙靜音背景風扇與房間底噪</string>
-    <string name="speech_clarity_boost">語音清晰度增強</string>
-    <string name="speech_clarity_boost_summary">神經網路濾波後的人聲補償增益</string>
+    <string name="advanced_noise_cancellation">自動語音偏好</string>
+    <string name="advanced_noise_cancellation_summary">可選偏好；聲音會自動適應。</string>
+    <string name="noise_suppression_floor">降噪偏好</string>
+    <string name="noise_suppression_floor_summary">平衡背景降噪和輕聲細節。</string>
+    <string name="distant_voice_sensitivity">最大語音增益</string>
+    <string name="distant_voice_sensitivity_summary">限制輕聲的自動增益，不增加麥克風增益。</string>
+    <string name="speech_clarity_boost">語音音量偏好</string>
+    <string name="speech_clarity_boost_summary">自動增強開啟時，設定有限的語音目標音量。</string>
     <string name="reset_tuning_defaults">重設為預設設定</string>
     <string name="expand">展開</string>
     <string name="collapse">收合</string>
@@ -203,11 +199,31 @@
     <string name="licenses_title">開放原始碼架構與銘謝</string>
     <string name="licenses_intro_long">Shrobon 基於領先的開放原始碼軟體庫與科學 DSP 演算法構建，每個組件均經過離線即時運作驗證。</string>
     <string name="license_oboe_desc">Google Oboe 在 Android 裝置上提供超低延遲的高效能音訊串流管理。</string>
-    <string name="license_df_desc">DeepFilterNet3 是一項先進的深度學習語音增強與降噪模型，透過 Tract 引擎在純本機離線執行。</string>
+    <string name="license_df_desc">GTCRN 使用 ONNX Runtime 在本機增強語音。處理始終離線，速度取決於裝置。</string>
     <string name="license_compose_desc">Android 的現代化宣告式 UI 工具包與 Material 3 設計系統。</string>
     <string name="license_datastore_desc">安全、現代化的交易式鍵值資料儲存機制。</string>
     <string name="license_kotlin_desc">由 JetBrains 與開源社群開發的現代程式語言。</string>
     <string name="license_apache_notice_title">標準 Apache 2.0 授權條款聲明</string>
     <string name="license_apache_notice_body">Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at:\n\nhttp://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.</string>
     <string name="license_prefix">授權： %1$s</string>
+    <string name="advanced_speech_tuning">進階語音調整</string>
+    <string name="speech_tuning_summary">變更會自動儲存。開啟語音清晰度時套用降噪和等化。輸出增益一律生效。</string>
+    <string name="tuning_suppression">降噪強度</string>
+    <string name="tuning_suppression_summary" formatted="false">較低強度可保留輕聲，但也會留下更多雜訊。0% 仍使用 GTCRN；關閉語音清晰度可旁路降噪。</string>
+    <string name="tuning_presence">清晰度提升</string>
+    <string name="tuning_presence_summary">增強子音細節。過高可能使聲音刺耳或突出嘶聲。</string>
+    <string name="tuning_presence_frequency">清晰度頻率</string>
+    <string name="tuning_presence_frequency_summary">在 2–4 kHz 之間選擇增強清晰度的位置。</string>
+    <string name="tuning_low_mid">中低頻衰減</string>
+    <string name="tuning_low_mid_summary">減少混濁或箱體音。衰減過多會使人聲單薄。</string>
+    <string name="tuning_low_mid_frequency">中低頻頻率</string>
+    <string name="tuning_low_mid_frequency_summary">在 200–500 Hz 之間選擇減少厚重感的位置。</string>
+    <string name="tuning_output">輸出增益</string>
+    <string name="tuning_output_summary">相對於目前預設值調整語音處理後的音量。增益過高也會放大雜訊，並可能觸發限幅器壓平峰值。</string>
+    <string name="tuning_db">%1$+.1f dB</string>
+    <string name="tuning_hz">%1$d Hz</string>
+    <string name="noise_cancellation_model">降噪模型</string>
+    <string name="nira_requirements">Nira 需要搭載 Android 10 或更新版本的 ARM64 裝置。</string>
+    <string name="model_quality">高音質</string>
+    <string name="model_fast">快速</string>
 </resources>

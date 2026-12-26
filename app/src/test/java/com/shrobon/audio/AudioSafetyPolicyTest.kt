@@ -26,11 +26,11 @@ class AudioSafetyPolicyTest {
     @Test
     fun boosterGainIsFiniteAndExtendedGainRemainsBounded() {
         assertEquals(1f, AudioSafetyPolicy.boosterGain(false, Int.MAX_VALUE, true))
-        assertEquals(1.5f, AudioSafetyPolicy.boosterGain(true, Int.MAX_VALUE, false))
-        assertEquals(2f, AudioSafetyPolicy.boosterGain(true, Int.MAX_VALUE, true))
+        assertEquals(3f, AudioSafetyPolicy.boosterGain(true, Int.MAX_VALUE, false))
+        assertEquals(3f, AudioSafetyPolicy.boosterGain(true, Int.MAX_VALUE, true))
         assertEquals(1, AudioSafetyPolicy.sanitizeBoosterLevel(Int.MIN_VALUE, true))
-        assertEquals(3, AudioSafetyPolicy.sanitizeBoosterLevel(Int.MAX_VALUE, false))
-        assertEquals(5, AudioSafetyPolicy.sanitizeBoosterLevel(Int.MAX_VALUE, true))
+        assertEquals(5, AudioSafetyPolicy.sanitizeBoosterLevel(Int.MAX_VALUE, false))
+        assertEquals(7, AudioSafetyPolicy.sanitizeBoosterLevel(Int.MAX_VALUE, true))
         assertTrue(AudioSafetyPolicy.previewVolume(Int.MAX_VALUE, true) <= 0.4f)
     }
 
@@ -39,6 +39,9 @@ class AudioSafetyPolicyTest {
         assertEquals(100, AudioSafetyPolicy.maximumHearingVolume(false, 5, true))
         assertEquals(150, AudioSafetyPolicy.maximumHearingVolume(true, 3, false))
         assertEquals(200, AudioSafetyPolicy.maximumHearingVolume(true, 5, true))
+        assertEquals(300, AudioSafetyPolicy.maximumHearingVolume(true, 5, false))
+        assertEquals(300, AudioSafetyPolicy.maximumHearingVolume(true, 7, true))
+        assertEquals(3f, AudioSafetyPolicy.hearingVolumeBoosterGain(500, true, 5, false))
         assertEquals(1f, AudioSafetyPolicy.hearingVolumeBoosterGain(90, true, 3, false))
         assertEquals(1.4f, AudioSafetyPolicy.hearingVolumeBoosterGain(140, true, 3, false))
         assertEquals(1.5f, AudioSafetyPolicy.hearingVolumeBoosterGain(200, true, 3, false))

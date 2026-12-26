@@ -12,6 +12,8 @@ with their respective authors.
 | Oboe realtime audio library | Apache License 2.0 |
 | DeepFilterNet source and official DeepFilterNet3 model | MIT or Apache License 2.0 |
 | Tract ONNX inference runtime and Rust DSP dependencies | Their respective open-source licenses, pinned by `native/deepfilter-bridge/Cargo.lock` |
+| GTCRN | [MIT](app/src/main/assets/GTCRN-LICENSE.txt) |
+| ONNX Runtime | [MIT](app/src/main/assets/ONNXRUNTIME-LICENSE.txt) |
 | JUnit 4 | Eclipse Public License 1.0 |
 
 DeepFilterNet is pinned to source commit
@@ -20,3 +22,7 @@ DeepFilterNet is pinned to source commit
 `c94d91f70911001c946e0fabb4aa9adc37045f45a03b56008cb0c8244cb63616`.
 The upstream combined, MIT, and Apache notices are preserved in
 `third_party/deepfilternet/`.
+
+## Nira
+
+The learned parameters in `nira_quality.onnx` come from the supplied Quality model. The repository MIT license does not grant rights to those parameters. See [model provenance](docs/nira-integration.md).

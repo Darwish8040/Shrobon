@@ -19,6 +19,7 @@ if (-not (Test-Path -LiteralPath $NdkPath -PathType Container)) {
 
 $env:ANDROID_NDK_HOME = (Resolve-Path -LiteralPath $NdkPath).Path
 rustup target add aarch64-linux-android armv7-linux-androideabi i686-linux-android x86_64-linux-android
+if ($LASTEXITCODE -ne 0) { throw "Could not install Android Rust targets." }
 Push-Location $BridgeRoot
 try {
     cargo ndk `
@@ -29,6 +30,7 @@ try {
         --platform 24 `
         --output-dir $OutputRoot `
         build --release --locked
+    if ($LASTEXITCODE -ne 0) { throw "DeepFilter Android build failed (exit $LASTEXITCODE)." }
 } finally {
     Pop-Location
 }

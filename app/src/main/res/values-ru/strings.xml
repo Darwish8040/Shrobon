@@ -33,7 +33,7 @@
     <string name="bluetooth_earbuds">Bluetooth-наушники</string>
     <string name="phone_speaker">Динамик телефона</string>
     <string name="automatic_speech_enhancement">Четкость речи</string>
-    <string name="automatic_speech_enhancement_summary">Делает речь разборчивее и подавляет фоновый шум.</string>
+    <string name="automatic_speech_enhancement_summary">Уменьшает шум и повышает чёткость речи. Выключите, чтобы слышать звук без шумоподавления.</string>
     <string name="pause">Пауза</string>
     <string name="resume">Продолжить</string>
     <string name="hearing_starting">Запуск…</string>
@@ -42,15 +42,15 @@
     <string name="hearing_paused_user">Приостановлено из уведомления</string>
     <string name="hearing_paused_media">Приостановлено: звук используется другим приложением</string>
     <string name="hearing_paused_call">Приостановлено во время звонка</string>
-    <string name="hearing_paused_mic_conflict">Микрофон занят другим приложением</string>
+    <string name="hearing_paused_mic_conflict">Микрофон недоступен. Проверьте выбранное устройство и другие приложения.</string>
     <string name="hearing_paused_thermal">Приостановлено для охлаждения устройства</string>
-    <string name="hearing_device_disconnected">Слуховой помощник остановлен — устройство отключено.</string>
+    <string name="hearing_device_disconnected">Слуховой помощник остановлен: устройство отключено.</string>
     <string name="hearing_audio_error">Не удалось запустить усиление слуха</string>
     <string name="microphone_permission_required">Требуется доступ к микрофону для усиления слуха</string>
     <string name="hearing_notification_channel">Слуховой помощник</string>
     <string name="hearing_notification_channel_description">Усиление слуха в реальном времени</string>
-    <string name="hearing_notification_on">Shrobon — Усиление слуха включено</string>
-    <string name="hearing_notification_paused">Shrobon — Усиление слуха на паузе</string>
+    <string name="hearing_notification_on">Shrobon: Усиление слуха включено</string>
+    <string name="hearing_notification_paused">Shrobon: Усиление слуха на паузе</string>
 
     <string name="settings_hearing">Слух</string>
     <string name="settings_audio">Аудиоустройства</string>
@@ -137,13 +137,11 @@
     <string name="reset_settings_title">Сбросить настройки?</string>
     <string name="reset_all_settings_confirmation">Восстановить настройки по умолчанию. Это действие необратимо.</string>
     <string name="local_processing_footer">Обработка звука происходит только на вашем устройстве.</string>
-    <string name="settings_credit_footer">Разработано: Mahmud Darwish</string>
+    <string name="settings_credit_footer">Разработано: Darwish</string>
     <string name="developer">Разработчик</string>
     <string name="country">Страна</string>
-    <string name="developer_country">Бангладеш</string>
-    <string name="made_in_bangladesh">Сделано в Бангладеш</string>
     <string name="licenses_intro">Shrobon использует программное обеспечение с открытым исходным кодом.</string>
-    <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · DeepFilterNet3 · Tract</string>
+    <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · GTCRN · ONNX Runtime</string>
     <string name="apache_license_notice">Компоненты распространяются по соответствующим открытым лицензиям.</string>
     <string name="privacy_details">Shrobon не записывает и не передает звук с микрофона. Все работает 100% офлайн.</string>
     <string name="automatic">Автовыбор</string>
@@ -155,7 +153,7 @@
     <string name="bluetooth_audio">Bluetooth-аудио</string>
     <string name="hearing_device">Слуховой аппарат</string>
     <string name="other_audio_output">Другой аудиовыход</string>
-    <string name="named_audio_device">%1$s — %2$s</string>
+    <string name="named_audio_device">%1$s: %2$s</string>
     <string name="selected_device_unavailable">Аудио недоступно</string>
     <string name="device_unavailable_prompt">Подключите наушники для продолжения.</string>
     <string name="choose_device">Выбрать</string>
@@ -169,16 +167,14 @@
     <string name="bluetooth_battery_level">Батарея: %1$d%%</string>
     <string name="got_it">Понятно</string>
 
-    <string name="advanced_noise_cancellation">Расширенное шумоподавление</string>
-    <string name="advanced_noise_cancellation_summary">Точная настройка подавления, чувствительности к далекой речи и порога</string>
-    <string name="noise_suppression_floor">Глубина шумоподавления</string>
-    <string name="noise_suppression_floor_summary">Выше = более глубокая тишина при фоновом шуме</string>
-    <string name="distant_voice_sensitivity">Чувствительность к далекой речи</string>
-    <string name="distant_voice_sensitivity_summary">Предварительное усиление для тихой речи на удалении ~5 м</string>
-    <string name="noise_gate_threshold">Порог гейта (Noise Gate)</string>
-    <string name="noise_gate_threshold_summary">Глушит шум вентиляторов и комнаты в паузах между словами</string>
-    <string name="speech_clarity_boost">Разборчивость речи</string>
-    <string name="speech_clarity_boost_summary">Компенсационное усиление голоса после фильтрации</string>
+    <string name="advanced_noise_cancellation">Настройки автоматической речи</string>
+    <string name="advanced_noise_cancellation_summary">Необязательные настройки; звук адаптируется автоматически.</string>
+    <string name="noise_suppression_floor">Предпочтение шумоподавления</string>
+    <string name="noise_suppression_floor_summary">Балансирует подавление шума и сохранение деталей тихой речи.</string>
+    <string name="distant_voice_sensitivity">Максимальное усиление речи</string>
+    <string name="distant_voice_sensitivity_summary">Ограничивает автоматическое усиление тихой речи, не повышая усиление микрофона.</string>
+    <string name="speech_clarity_boost">Предпочтение громкости речи</string>
+    <string name="speech_clarity_boost_summary">Задаёт ограниченный целевой уровень речи при включённом автоулучшении.</string>
     <string name="reset_tuning_defaults">Сбросить по умолчанию</string>
     <string name="expand">Развернуть</string>
     <string name="collapse">Свернуть</string>
@@ -203,11 +199,32 @@
     <string name="licenses_title">Архитектура с открытым кодом и благодарности</string>
     <string name="licenses_intro_long">Shrobon разработан с применением передовых библиотек с открытым исходным кодом и алгоритмов DSP, проверенных для 100% автономной работы.</string>
     <string name="license_oboe_desc">Google Oboe обеспечивает высокопроизводительное управление звуковыми потоками со сверхнизкой задержкой на Android.</string>
-    <string name="license_df_desc">DeepFilterNet3 — передовая модель глубокого обучения для шумоподавления, работающая локально через движок Tract.</string>
+    <string name="license_df_desc">GTCRN улучшает речь на устройстве с помощью ONNX Runtime. Обработка полностью офлайн; скорость зависит от устройства.</string>
     <string name="license_compose_desc">Современный декларативный инструментарий UI от Android и система дизайна Material 3.</string>
     <string name="license_datastore_desc">Безопасное и надежное транзакционное хранилище ключ-значение.</string>
     <string name="license_kotlin_desc">Современный язык программирования от JetBrains и сообщества открытого ПО.</string>
     <string name="license_apache_notice_title">Уведомление о стандартной лицензии Apache 2.0</string>
     <string name="license_apache_notice_body">Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at:\n\nhttp://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.</string>
     <string name="license_prefix">Лицензия: %1$s</string>
+    <string name="diagnostic_logs_summary">Локальные диагностические события. Аудио не записывается.</string>
+    <string name="advanced_speech_tuning">Расширенная настройка речи</string>
+    <string name="speech_tuning_summary">Изменения сохраняются автоматически. Подавление и эквалайзер работают при включённой чёткости речи. Выходное усиление действует всегда.</string>
+    <string name="tuning_suppression">Сила шумоподавления</string>
+    <string name="tuning_suppression_summary" formatted="false">Меньшее подавление сохраняет тихую речь, но оставляет больше шума. При 0% GTCRN работает; для обхода выключите чёткость речи.</string>
+    <string name="tuning_presence">Усиление присутствия</string>
+    <string name="tuning_presence_summary">Подчёркивает согласные. Избыток может сделать звук резким или усилить шипение.</string>
+    <string name="tuning_presence_frequency">Частота присутствия</string>
+    <string name="tuning_presence_frequency_summary">Выберите область повышения чёткости от 2 до 4 кГц.</string>
+    <string name="tuning_low_mid">Срез нижней середины</string>
+    <string name="tuning_low_mid_summary">Уменьшает мутность и коробочный призвук. Чрезмерный срез делает голоса тонкими.</string>
+    <string name="tuning_low_mid_frequency">Частота нижней середины</string>
+    <string name="tuning_low_mid_frequency_summary">Выберите область уменьшения полноты от 200 до 500 Гц.</string>
+    <string name="tuning_output">Выходное усиление</string>
+    <string name="tuning_output_summary">Меняет громкость после обработки относительно текущего значения по умолчанию. Большее усиление повышает шум и может сглаживать пики на лимитере.</string>
+    <string name="tuning_db">%1$+.1f dB</string>
+    <string name="tuning_hz">%1$d Hz</string>
+    <string name="noise_cancellation_model">Модель шумоподавления</string>
+    <string name="nira_requirements">Для Nira требуется устройство ARM64 с Android 10 или новее.</string>
+    <string name="model_quality">Качество</string>
+    <string name="model_fast">Быстро</string>
 </resources>

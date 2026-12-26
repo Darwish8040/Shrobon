@@ -5,38 +5,33 @@ import android.content.pm.PackageManager
 import android.os.Build
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
-import androidx.compose.foundation.isSystemInDarkTheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.DisposableEffect
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
+import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.platform.LocalContext
 import androidx.core.content.ContextCompat
 import androidx.navigation.compose.NavHost
 import androidx.navigation.compose.composable
 import androidx.navigation.compose.rememberNavController
-import com.shrobon.ShrobonAppVisibility
 import com.shrobon.data.AppSettings
 import com.shrobon.data.SettingsRepository
-import com.shrobon.data.SettingsTransfer
 import com.shrobon.data.ThemePreference
 import com.shrobon.data.WarningAcknowledgement
 import com.shrobon.audio.AudioDeviceCatalog
-import com.shrobon.audio.AudioDeviceAutoStartPolicy
 import com.shrobon.audio.AudioDeviceOption
 import com.shrobon.audio.HearingServiceController
 import com.shrobon.audio.HearingSession
 import com.shrobon.ui.theme.ShrobonTheme
+import com.shrobon.ui.theme.PlaybackShrobonTheme
 import com.shrobon.ui.theme.ShrobonThemeMode
 import kotlinx.coroutines.launch
-import kotlinx.coroutines.Dispatchers
-import kotlinx.coroutines.withContext
 
 private const val HomeRoute = "home"
 private const val SettingsRoute = "settings"
@@ -49,14 +44,15 @@ fun ShrobonApp(modifier: Modifier = Modifier) {
     val applicationContext = LocalContext.current.applicationContext
     val repository = remember(applicationContext) { SettingsRepository(applicationContext) }
     val audioDeviceCatalog = remember(applicationContext) { AudioDeviceCatalog(applicationContext) }
-    val settings by repository.settings.collectAsState(initial = AppSettings())
+    val initialSettings = remember(repository) { AppSettings(speechEnhancementModel = repository.defaultModel) }
+    val settings by repository.settings.collectAsState(initial = initialSettings)
     val audioDevices by audioDeviceCatalog.devices.collectAsState()
     val hearingSession by HearingSession.snapshot.collectAsState()
-    val appInForeground by ShrobonAppVisibility.foreground.collectAsState()
     val scope = rememberCoroutineScope()
     val navController = rememberNavController()
-    val autoStartPolicy = remember { AudioDeviceAutoStartPolicy() }
-    var settingsTransferStatus by remember { mutableStateOf<SettingsTransferStatus?>(null) }
+    val transitionDusk = remember { mutableStateOf<Float?>(null) }
+    val updateTransition = remember { { progress: Float? -> transitionDusk.value = progress } }
+    var permissionStartPending by androidx.compose.runtime.saveable.rememberSaveable { mutableStateOf(false) }
     val selectedInput = audioDevices.inputForKey(settings.preferredMicrophoneDeviceKey)
     val selectedOutput = audioDevices
         .outputForKey(settings.preferredOutputDeviceKey)
@@ -82,6 +78,8 @@ fun ShrobonApp(modifier: Modifier = Modifier) {
     val permissionLauncher = rememberLauncherForActivityResult(
         ActivityResultContracts.RequestMultiplePermissions(),
     ) {
+        if (!permissionStartPending) return@rememberLauncherForActivityResult
+        permissionStartPending = false
         if (
             ContextCompat.checkSelfPermission(
                 applicationContext,
@@ -102,47 +100,6 @@ fun ShrobonApp(modifier: Modifier = Modifier) {
         ActivityResultContracts.RequestPermission(),
     ) {
         audioDeviceCatalog.refresh()
-    }
-    val exportSettingsLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.CreateDocument("application/json"),
-    ) { uri ->
-        if (uri != null) {
-            scope.launch {
-                settingsTransferStatus = runCatching {
-                    withContext(Dispatchers.IO) {
-                        val output = requireNotNull(
-                            applicationContext.contentResolver.openOutputStream(uri, "wt"),
-                        )
-                        output.bufferedWriter().use { it.write(SettingsTransfer.encode(settings)) }
-                    }
-                }.fold(
-                    onSuccess = { SettingsTransferStatus.Exported },
-                    onFailure = { SettingsTransferStatus.ExportFailed },
-                )
-            }
-        }
-    }
-    val importSettingsLauncher = rememberLauncherForActivityResult(
-        ActivityResultContracts.OpenDocument(),
-    ) { uri ->
-        if (uri != null) {
-            scope.launch {
-                settingsTransferStatus = runCatching {
-                    val json = withContext(Dispatchers.IO) {
-                        val input = requireNotNull(
-                            applicationContext.contentResolver.openInputStream(uri),
-                        )
-                        input.bufferedReader().use { it.readText() }.also {
-                            require(it.length <= MaximumSettingsJsonCharacters)
-                        }
-                    }
-                    repository.importSettings(json)
-                }.fold(
-                    onSuccess = { SettingsTransferStatus.Imported },
-                    onFailure = { SettingsTransferStatus.ImportFailed },
-                )
-            }
-        }
     }
 
     fun requestBluetoothBatteryPermission() {
@@ -189,35 +146,16 @@ fun ShrobonApp(modifier: Modifier = Modifier) {
                 selectedOutput = resolvedOutput,
             )
         } else {
+            permissionStartPending = true
+            HearingSession.update(com.shrobon.audio.HearingSessionState.STARTING)
             permissionLauncher.launch(requiredPermissions.toTypedArray())
         }
     }
 
     LaunchedEffect(
-        audioDevices.outputs,
-        settings.startWhenDeviceConnects,
-        appInForeground,
-        hearingSession.state,
-    ) {
-        val connectedHeadphones = audioDevices.outputs
-            .filter(AudioDeviceOption::isHeadphoneOutput)
-            .mapTo(mutableSetOf(), AudioDeviceOption::preferenceKey)
-        if (
-            autoStartPolicy.shouldStart(
-                connectedHeadphones = connectedHeadphones,
-                enabled = settings.startWhenDeviceConnects,
-                appInForeground = appInForeground,
-                sessionState = hearingSession.state,
-            )
-        ) {
-            startHearing()
-        }
-    }
-
-    LaunchedEffect(
-        settings.hearingVolume,
+        settings.playbackVolume,
         settings.automaticSpeechEnhancement,
-        settings.noiseReductionMode,
+        settings.speechEnhancementModel,
         settings.volumeBooster,
         settings.volumeBoosterLevel,
         settings.extendedGain,
@@ -226,14 +164,16 @@ fun ShrobonApp(modifier: Modifier = Modifier) {
         settings.balance,
         settings.noiseSuppressionLevel,
         settings.distantVoiceBoost,
-        settings.noiseGateThreshold,
         settings.speechClarityBoost,
-        settings.automaticSpeechEq,
-        settings.manualEqBass,
-        settings.manualEqVoiceClarity,
-        settings.manualEqTreble,
+        settings.presenceGainDb,
+        settings.presenceFrequencyHz,
+        settings.lowMidCutDb,
+        settings.lowMidFrequencyHz,
+        settings.outputGainDb,
     ) {
-        HearingServiceController.setDspConfiguration(applicationContext, settings.toDspConfiguration())
+        if (!permissionStartPending) {
+            HearingServiceController.setDspConfiguration(applicationContext, settings.toDspConfiguration())
+        }
     }
 
     LaunchedEffect(
@@ -243,19 +183,18 @@ fun ShrobonApp(modifier: Modifier = Modifier) {
         val selectedDevicesAvailable =
             (settings.preferredMicrophoneDeviceKey == null || selectedInput != null) &&
                 resolvedOutput != null
-        if (selectedDevicesAvailable && hearingSession.state.isStartingOrPassingAudio) {
+        if (selectedDevicesAvailable && hearingSession.state.keepsServiceAlive && !permissionStartPending) {
             HearingServiceController.setRoute(
                 applicationContext,
                 selectedInput?.id,
                 resolvedOutput?.id,
             )
-        } else if (hearingSession.state.isStartingOrPassingAudio && resolvedOutput == null) {
+        } else if (hearingSession.state.isStartingOrPassingAudio && !permissionStartPending && !selectedDevicesAvailable) {
             HearingServiceController.setRoute(applicationContext, selectedInput?.id, null)
         }
     }
 
     LaunchedEffect(
-        hearingSession.state,
         selectedInput?.id,
         resolvedOutput?.id,
     ) {
@@ -300,9 +239,10 @@ fun ShrobonApp(modifier: Modifier = Modifier) {
         language = settings.language,
         textSize = settings.textSize,
     ) {
-        ShrobonTheme(
+        PlaybackShrobonTheme(
             themeMode = settings.theme.toThemeMode(),
             highContrast = settings.highContrast,
+            progress = transitionDusk,
         ) {
             NavHost(
                 navController = navController,
@@ -310,12 +250,6 @@ fun ShrobonApp(modifier: Modifier = Modifier) {
                 modifier = modifier,
             ) {
                 composable(HomeRoute) {
-                    val isSystemDark = isSystemInDarkTheme()
-                    val isDarkTheme = when (settings.theme) {
-                        ThemePreference.System -> isSystemDark
-                        ThemePreference.Light -> false
-                        ThemePreference.Dark -> true
-                    }
                     HomeScreen(
                         settings = settings,
                         hearingSession = hearingSession,
@@ -323,9 +257,27 @@ fun ShrobonApp(modifier: Modifier = Modifier) {
                         onHearingVolumeChange = { value ->
                             scope.launch { repository.setHearingVolume(value) }
                         },
+                        onSpeechEnhancementModelChange = { value ->
+                            scope.launch { repository.setSpeechEnhancementModel(value) }
+                        },
                         onHearingEnabledChange = { enabled ->
                             if (enabled) startHearing()
-                            else HearingServiceController.stop(applicationContext)
+                            else if (permissionStartPending) {
+                                permissionStartPending = false
+                                HearingSession.update(com.shrobon.audio.HearingSessionState.OFF)
+                            } else HearingServiceController.stop(applicationContext)
+                        },
+                        onSpeechEnhancementChange = { enabled ->
+                            scope.launch { repository.setAutomaticSpeechEnhancement(enabled) }
+                        },
+                        onNoiseSuppressionLevelChange = { value ->
+                            scope.launch { repository.setNoiseSuppressionLevel(value) }
+                        },
+                        onDistantVoiceBoostChange = { value ->
+                            scope.launch { repository.setDistantVoiceBoost(value) }
+                        },
+                        onSpeechClarityBoostChange = { value ->
+                            scope.launch { repository.setSpeechClarityBoost(value) }
                         },
                         onMicrophoneSelected = { option ->
                             scope.launch {
@@ -370,10 +322,16 @@ fun ShrobonApp(modifier: Modifier = Modifier) {
                                 scope.launch { repository.setWarningAcknowledged(warning, true) }
                             }
                         },
-                        onToggleTheme = {
+                        onTransitionProgress = updateTransition,
+                        onToggleTheme = { toDark, animate ->
+                            transitionDusk.value = if (animate) {
+                                if (toDark) 0f else 1f
+                            } else {
+                                null
+                            }
                             scope.launch {
                                 repository.setTheme(
-                                    if (isDarkTheme) ThemePreference.Light else ThemePreference.Dark,
+                                    if (toDark) ThemePreference.Dark else ThemePreference.Light,
                                 )
                             }
                         },
@@ -390,12 +348,6 @@ fun ShrobonApp(modifier: Modifier = Modifier) {
                         onLicenses = { navController.navigate(LicensesRoute) },
                         onPrivacy = { navController.navigate(PrivacyRoute) },
                         onOpenDiagnosticConsole = { navController.navigate(DiagnosticConsoleRoute) },
-                        onExportSettings = { exportSettingsLauncher.launch("shrobon-settings.json") },
-                        onImportSettings = {
-                            importSettingsLauncher.launch(arrayOf("application/json", "text/plain"))
-                        },
-                        settingsTransferStatus = settingsTransferStatus,
-                        onDismissSettingsTransferStatus = { settingsTransferStatus = null },
                         audioDevices = selectableAudioDevices,
                         onMicrophoneSelected = { option ->
                             scope.launch {
@@ -473,18 +425,14 @@ private suspend fun SettingsRepository.apply(event: SettingsEvent) {
         )
         is SettingsEvent.SpeechEnhancementChanged ->
             setAutomaticSpeechEnhancement(event.value)
-        is SettingsEvent.NoiseReductionModeChanged -> setNoiseReductionMode(event.value)
-        is SettingsEvent.NoiseSuppressionLevelChanged -> setNoiseSuppressionLevel(event.value)
-        is SettingsEvent.DistantVoiceBoostChanged -> setDistantVoiceBoost(event.value)
-        is SettingsEvent.NoiseGateThresholdChanged -> setNoiseGateThreshold(event.value)
-        is SettingsEvent.AutomaticSpeechEqChanged -> setAutomaticSpeechEq(event.value)
-        is SettingsEvent.ManualEqBassChanged -> setManualEqBass(event.value)
-        is SettingsEvent.ManualEqVoiceClarityChanged -> setManualEqVoiceClarity(event.value)
-        is SettingsEvent.ManualEqTrebleChanged -> setManualEqTreble(event.value)
+        is SettingsEvent.SpeechEnhancementModelChanged ->
+            setSpeechEnhancementModel(event.value)
         is SettingsEvent.VolumeBoosterChanged -> setVolumeBooster(event.value)
         is SettingsEvent.VolumeBoosterLevelChanged -> setVolumeBoosterLevel(event.value)
         is SettingsEvent.ExtendedGainChanged -> setExtendedGain(event.value)
         is SettingsEvent.StartOnConnectChanged -> setStartWhenDeviceConnects(event.value)
+        is SettingsEvent.SpeechTuningChanged -> setSpeechTuning(event.control, event.value)
+        SettingsEvent.ResetSpeechTuning -> resetSpeechTuning()
         SettingsEvent.ResetAll -> resetAll()
     }
 }
@@ -512,34 +460,21 @@ private fun startHearingServiceIfRouteAvailable(
 }
 
 private fun AppSettings.toDspConfiguration() = com.shrobon.audio.DspConfiguration.fromControls(
-    hearingVolume = hearingVolume,
-    noiseReductionEnabled = automaticSpeechEnhancement,
-    automaticSpeechEqEnabled = automaticSpeechEq,
+    hearingVolume = playbackVolume,
+    speechEqualizerEnabled = automaticSpeechEnhancement,
+    speechEnhancementModel = speechEnhancementModel,
     volumeBoosterEnabled = volumeBooster,
     volumeBoosterLevel = volumeBoosterLevel,
     extendedGainEnabled = extendedGain,
     leftVolume = leftVolume,
     rightVolume = rightVolume,
     balance = balance,
-    noiseSuppressionLevel = if (noiseReductionMode == com.shrobon.data.NoiseReductionMode.Automatic) {
-        85
-    } else {
-        noiseSuppressionLevel
-    },
-    distantVoiceBoost = if (noiseReductionMode == com.shrobon.data.NoiseReductionMode.Automatic) {
-        150
-    } else {
-        distantVoiceBoost
-    },
-    noiseGateThreshold = if (noiseReductionMode == com.shrobon.data.NoiseReductionMode.Automatic) {
-        8
-    } else {
-        noiseGateThreshold
-    },
+    noiseSuppressionLevel = noiseSuppressionLevel,
+    distantVoiceBoost = distantVoiceBoost,
     speechClarityBoost = speechClarityBoost,
-    manualEqBass = manualEqBass,
-    manualEqVoiceClarity = manualEqVoiceClarity,
-    manualEqTreble = manualEqTreble,
+    presenceGainDb = presenceGainDb,
+    presenceFrequencyHz = presenceFrequencyHz,
+    lowMidCutDb = lowMidCutDb,
+    lowMidFrequencyHz = lowMidFrequencyHz,
+    outputGainDb = outputGainDb,
 )
-
-private const val MaximumSettingsJsonCharacters = 262_144

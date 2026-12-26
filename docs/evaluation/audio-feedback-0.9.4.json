@@ -1,0 +1,1082 @@
+[
+  {
+    "fixture": "5703-47212-0000",
+    "language": "English",
+    "scenario": "normal",
+    "timing": {
+      "frames": 656,
+      "mean_frame_us": 1065.02,
+      "max_frame_us": 1928.4,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.9589493846405575,
+      "estoi": 0.8959436408837838,
+      "speech_rms_dbfs": -23.384902542792506,
+      "noise_start_dbfs": -73.55709914264034,
+      "noise_end_dbfs": -71.33787203541873,
+      "peak": 0.4659690856933594,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.9587151506593858,
+      "estoi": 0.895804713056869,
+      "speech_rms_dbfs": -17.36507857534354,
+      "noise_start_dbfs": -67.5365017164257,
+      "noise_end_dbfs": -65.31726864626086,
+      "peak": 0.8500000238418579,
+      "limited_samples": 20
+    }
+  },
+  {
+    "fixture": "5703-47212-0000",
+    "language": "English",
+    "scenario": "quiet",
+    "timing": {
+      "frames": 656,
+      "mean_frame_us": 1075.43,
+      "max_frame_us": 1816.5,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.8811255348008101,
+      "estoi": 0.7337780793904622,
+      "speech_rms_dbfs": -41.06405725927375,
+      "noise_start_dbfs": -88.49887576681512,
+      "noise_end_dbfs": -81.20736830917357,
+      "peak": 0.06841063499450684,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.8811255937061758,
+      "estoi": 0.733778695809414,
+      "speech_rms_dbfs": -35.043457428367304,
+      "noise_start_dbfs": -82.47825486907223,
+      "noise_end_dbfs": -75.18678969621583,
+      "peak": 0.13682132959365845,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "5703-47212-0000",
+    "language": "English",
+    "scenario": "very-quiet",
+    "timing": {
+      "frames": 656,
+      "mean_frame_us": 1043.83,
+      "max_frame_us": 1416.6,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.861815353476581,
+      "estoi": 0.7467589802147192,
+      "speech_rms_dbfs": -76.14519656817333,
+      "noise_start_dbfs": -112.1544535987686,
+      "noise_end_dbfs": -109.88153161639367,
+      "peak": 0.0015964508056640625,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.8618493314476815,
+      "estoi": 0.7469046037290539,
+      "speech_rms_dbfs": -70.12459636772336,
+      "noise_start_dbfs": -106.13683394482015,
+      "noise_end_dbfs": -103.8628398006191,
+      "peak": 0.0031927507370710373,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "5703-47212-0000",
+    "language": "English",
+    "scenario": "reverberant",
+    "timing": {
+      "frames": 656,
+      "mean_frame_us": 1075.49,
+      "max_frame_us": 1851.9,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.8064894774076129,
+      "estoi": 0.6236495672054468,
+      "speech_rms_dbfs": -34.74218099138528,
+      "noise_start_dbfs": -75.74065736567162,
+      "noise_end_dbfs": -69.91601410713784,
+      "peak": 0.16421020030975342,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.8064894847563987,
+      "estoi": 0.6236496209037199,
+      "speech_rms_dbfs": -28.72158112083701,
+      "noise_start_dbfs": -69.7200719987477,
+      "noise_end_dbfs": -63.895425245422466,
+      "peak": 0.3284204304218292,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "5703-47212-0000",
+    "language": "English",
+    "scenario": "competing",
+    "timing": {
+      "frames": 656,
+      "mean_frame_us": 1095.23,
+      "max_frame_us": 1995.8,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.5805223119689732,
+      "estoi": 0.39672214029580516,
+      "speech_rms_dbfs": -30.94968435730433,
+      "noise_start_dbfs": -30.9875380719812,
+      "noise_end_dbfs": -44.660218461348734,
+      "peak": 0.2410285472869873,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.5805223186217519,
+      "estoi": 0.3967221310529408,
+      "speech_rms_dbfs": -24.929086091690763,
+      "noise_start_dbfs": -24.966949217891276,
+      "noise_end_dbfs": -38.63961875187541,
+      "peak": 0.4820570945739746,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "5703-47212-0000",
+    "language": "English",
+    "scenario": "changing-noise",
+    "timing": {
+      "frames": 656,
+      "mean_frame_us": 1309.49,
+      "max_frame_us": 2961.6,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.8440294623245146,
+      "estoi": 0.7015969063521064,
+      "speech_rms_dbfs": -32.83019079406487,
+      "noise_start_dbfs": -80.18033333703625,
+      "noise_end_dbfs": -67.5891730143493,
+      "peak": 0.17087745666503906,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.8440294840863728,
+      "estoi": 0.701597392108857,
+      "speech_rms_dbfs": -26.80959093992117,
+      "noise_start_dbfs": -74.15984587478023,
+      "noise_end_dbfs": -61.568557194020705,
+      "peak": 0.3417549729347229,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "198-209-0000",
+    "language": "English",
+    "scenario": "normal",
+    "timing": {
+      "frames": 656,
+      "mean_frame_us": 1129.27,
+      "max_frame_us": 2261.1,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.9448151689702281,
+      "estoi": 0.8663712739749594,
+      "speech_rms_dbfs": -22.863318572020077,
+      "noise_start_dbfs": -73.55709914264034,
+      "noise_end_dbfs": -72.9399194657538,
+      "peak": 0.8500000238418579,
+      "limited_samples": 11
+    },
+    "after": {
+      "stoi": 0.9438861934151976,
+      "estoi": 0.8683538036956983,
+      "speech_rms_dbfs": -16.920803599185938,
+      "noise_start_dbfs": -67.5365017164257,
+      "noise_end_dbfs": -66.91932906169227,
+      "peak": 0.8500000238418579,
+      "limited_samples": 225
+    }
+  },
+  {
+    "fixture": "198-209-0000",
+    "language": "English",
+    "scenario": "quiet",
+    "timing": {
+      "frames": 656,
+      "mean_frame_us": 1131.78,
+      "max_frame_us": 1884.5,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.8949170299509416,
+      "estoi": 0.7491138154258846,
+      "speech_rms_dbfs": -38.675504385874085,
+      "noise_start_dbfs": -88.49887576681512,
+      "noise_end_dbfs": -81.33530181673865,
+      "peak": 0.15023314952850342,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.89491733072913,
+      "estoi": 0.7491142807019978,
+      "speech_rms_dbfs": -32.65490446566389,
+      "noise_start_dbfs": -82.47825486907223,
+      "noise_end_dbfs": -75.31471979550368,
+      "peak": 0.3004660904407501,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "198-209-0000",
+    "language": "English",
+    "scenario": "very-quiet",
+    "timing": {
+      "frames": 656,
+      "mean_frame_us": 1160.35,
+      "max_frame_us": 2067.4,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.8767822596878372,
+      "estoi": 0.7728684945629615,
+      "speech_rms_dbfs": -70.98267315758116,
+      "noise_start_dbfs": -112.1544535987686,
+      "noise_end_dbfs": -105.02903443664663,
+      "peak": 0.0028394460678100586,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.8767853272130889,
+      "estoi": 0.7728769999102839,
+      "speech_rms_dbfs": -64.96207190773389,
+      "noise_start_dbfs": -106.13683394482015,
+      "noise_end_dbfs": -99.00901549748974,
+      "peak": 0.005678899586200714,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "198-209-0000",
+    "language": "English",
+    "scenario": "reverberant",
+    "timing": {
+      "frames": 656,
+      "mean_frame_us": 1112.98,
+      "max_frame_us": 1799.7,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.8213322100622272,
+      "estoi": 0.6348701008057734,
+      "speech_rms_dbfs": -34.61351562865258,
+      "noise_start_dbfs": -75.74062767891034,
+      "noise_end_dbfs": -71.39283016526139,
+      "peak": 0.25489962100982666,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.821332355116954,
+      "estoi": 0.6348700244578229,
+      "speech_rms_dbfs": -28.59292666508653,
+      "noise_start_dbfs": -69.72002894756413,
+      "noise_end_dbfs": -65.37225836498271,
+      "peak": 0.5097956657409668,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "198-209-0000",
+    "language": "English",
+    "scenario": "competing",
+    "timing": {
+      "frames": 656,
+      "mean_frame_us": 1170.41,
+      "max_frame_us": 2522,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.6177159768807146,
+      "estoi": 0.4524481219375029,
+      "speech_rms_dbfs": -30.577723328284673,
+      "noise_start_dbfs": -30.9875380719812,
+      "noise_end_dbfs": -45.235227481635675,
+      "peak": 0.35382020473480225,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.6177159992728148,
+      "estoi": 0.4524481184238833,
+      "speech_rms_dbfs": -24.55712992223623,
+      "noise_start_dbfs": -24.966949217891276,
+      "noise_end_dbfs": -39.21462761298142,
+      "peak": 0.7076259255409241,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "198-209-0000",
+    "language": "English",
+    "scenario": "changing-noise",
+    "timing": {
+      "frames": 656,
+      "mean_frame_us": 1134.47,
+      "max_frame_us": 2219,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.8979203763531712,
+      "estoi": 0.7571766591144768,
+      "speech_rms_dbfs": -32.16111433531876,
+      "noise_start_dbfs": -80.18033333703625,
+      "noise_end_dbfs": -65.43232451456231,
+      "peak": 0.4082862138748169,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.8979318611870417,
+      "estoi": 0.7571843678121111,
+      "speech_rms_dbfs": -26.141836205960782,
+      "noise_start_dbfs": -74.15984587478023,
+      "noise_end_dbfs": -59.41171860474231,
+      "peak": 0.8151503801345825,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "00825047e7",
+    "language": "Bengali",
+    "scenario": "normal",
+    "timing": {
+      "frames": 306,
+      "mean_frame_us": 1210.86,
+      "max_frame_us": 1985.9,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.9469993002298693,
+      "estoi": 0.9145183263119006,
+      "speech_rms_dbfs": -25.047003001892875,
+      "noise_start_dbfs": -73.57747748450991,
+      "noise_end_dbfs": -72.62023274795,
+      "peak": 0.4682314395904541,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.9469397756397803,
+      "estoi": 0.9144639124627981,
+      "speech_rms_dbfs": -19.02897972555549,
+      "noise_start_dbfs": -67.5568877263809,
+      "noise_end_dbfs": -66.59966142852889,
+      "peak": 0.8500000238418579,
+      "limited_samples": 15
+    }
+  },
+  {
+    "fixture": "00825047e7",
+    "language": "Bengali",
+    "scenario": "quiet",
+    "timing": {
+      "frames": 306,
+      "mean_frame_us": 1205.58,
+      "max_frame_us": 1936.6,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.9215352913220065,
+      "estoi": 0.7803511817670625,
+      "speech_rms_dbfs": -42.44752255941699,
+      "noise_start_dbfs": -88.51752421305957,
+      "noise_end_dbfs": -84.22595997517844,
+      "peak": 0.07794475555419922,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.9215337037487151,
+      "estoi": 0.7803447610722256,
+      "speech_rms_dbfs": -36.42692285623379,
+      "noise_start_dbfs": -82.49694358290897,
+      "noise_end_dbfs": -78.20537183918316,
+      "peak": 0.15588954091072083,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "00825047e7",
+    "language": "Bengali",
+    "scenario": "very-quiet",
+    "timing": {
+      "frames": 306,
+      "mean_frame_us": 1209.51,
+      "max_frame_us": 1991.2,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.8942830980545947,
+      "estoi": 0.7505493402952749,
+      "speech_rms_dbfs": -73.03866567708843,
+      "noise_start_dbfs": -112.1737689269829,
+      "noise_end_dbfs": -110.30317956815924,
+      "peak": 0.0022031068801879883,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.8941773970255303,
+      "estoi": 0.7505432598477997,
+      "speech_rms_dbfs": -67.01806751059091,
+      "noise_start_dbfs": -106.15741983841131,
+      "noise_end_dbfs": -104.28647318876574,
+      "peak": 0.00440630130469799,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "00825047e7",
+    "language": "Bengali",
+    "scenario": "reverberant",
+    "timing": {
+      "frames": 306,
+      "mean_frame_us": 1056.6,
+      "max_frame_us": 1683.8,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.887944517589262,
+      "estoi": 0.6806112941962519,
+      "speech_rms_dbfs": -37.631802074920586,
+      "noise_start_dbfs": -75.77590135328543,
+      "noise_end_dbfs": -73.2467765613739,
+      "peak": 0.12710857391357422,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.8879444029819761,
+      "estoi": 0.6806107790912452,
+      "speech_rms_dbfs": -31.611202195837457,
+      "noise_start_dbfs": -69.75529004144101,
+      "noise_end_dbfs": -67.22618586315541,
+      "peak": 0.25421732664108276,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "00825047e7",
+    "language": "Bengali",
+    "scenario": "competing",
+    "timing": {
+      "frames": 306,
+      "mean_frame_us": 1110.29,
+      "max_frame_us": 2381.5,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.8354375834211872,
+      "estoi": 0.8443416458097176,
+      "speech_rms_dbfs": -30.657392939663932,
+      "noise_start_dbfs": -30.876156916050657,
+      "noise_end_dbfs": -31.02691872202221,
+      "peak": 0.23314332962036133,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.8354375862326863,
+      "estoi": 0.8443416413550087,
+      "speech_rms_dbfs": -24.63679351420182,
+      "noise_start_dbfs": -24.85556616139107,
+      "noise_end_dbfs": -25.00631902082791,
+      "peak": 0.4662851393222809,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "00825047e7",
+    "language": "Bengali",
+    "scenario": "changing-noise",
+    "timing": {
+      "frames": 306,
+      "mean_frame_us": 1048.18,
+      "max_frame_us": 1734.6,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.9277869506745308,
+      "estoi": 0.8550009417715104,
+      "speech_rms_dbfs": -34.86415620348148,
+      "noise_start_dbfs": -80.7049123531251,
+      "noise_end_dbfs": -71.97617157042161,
+      "peak": 0.16135191917419434,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.9277870332210677,
+      "estoi": 0.8550017736467446,
+      "speech_rms_dbfs": -28.84355634396227,
+      "noise_start_dbfs": -74.68439235211868,
+      "noise_end_dbfs": -65.95558099102996,
+      "peak": 0.3227039575576782,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "00f2f06892",
+    "language": "Bengali",
+    "scenario": "normal",
+    "timing": {
+      "frames": 450,
+      "mean_frame_us": 1068.76,
+      "max_frame_us": 1938.7,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.944831077785172,
+      "estoi": 0.8834424657180725,
+      "speech_rms_dbfs": -23.725015621562605,
+      "noise_start_dbfs": -73.55676480276385,
+      "noise_end_dbfs": -72.51161495909284,
+      "peak": 0.6257660388946533,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.9426771400998712,
+      "estoi": 0.8797805924830017,
+      "speech_rms_dbfs": -17.73387889732965,
+      "noise_start_dbfs": -67.53615877126336,
+      "noise_end_dbfs": -66.49101911990743,
+      "peak": 0.8500000238418579,
+      "limited_samples": 94
+    }
+  },
+  {
+    "fixture": "00f2f06892",
+    "language": "Bengali",
+    "scenario": "quiet",
+    "timing": {
+      "frames": 450,
+      "mean_frame_us": 1072.68,
+      "max_frame_us": 1905.3,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.8955975528660601,
+      "estoi": 0.694387831148946,
+      "speech_rms_dbfs": -40.358572889681795,
+      "noise_start_dbfs": -88.49857376175896,
+      "noise_end_dbfs": -82.86808745573347,
+      "peak": 0.10845065116882324,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.8955977064318071,
+      "estoi": 0.6943887008869092,
+      "speech_rms_dbfs": -34.33797298066708,
+      "noise_start_dbfs": -82.47792118424299,
+      "noise_end_dbfs": -76.84746181341917,
+      "peak": 0.21690139174461365,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "00f2f06892",
+    "language": "Bengali",
+    "scenario": "very-quiet",
+    "timing": {
+      "frames": 450,
+      "mean_frame_us": 1082.48,
+      "max_frame_us": 1998.6,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.862669264543329,
+      "estoi": 0.7445195633156321,
+      "speech_rms_dbfs": -74.97655931862388,
+      "noise_start_dbfs": -112.15397345081084,
+      "noise_end_dbfs": -109.76739497389916,
+      "peak": 0.0025374889373779297,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.8626555011032051,
+      "estoi": 0.744605637078531,
+      "speech_rms_dbfs": -68.95596405990817,
+      "noise_start_dbfs": -106.13636167775348,
+      "noise_end_dbfs": -103.74893169848451,
+      "peak": 0.005075009539723396,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "00f2f06892",
+    "language": "Bengali",
+    "scenario": "reverberant",
+    "timing": {
+      "frames": 450,
+      "mean_frame_us": 1183.86,
+      "max_frame_us": 2072,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.795079092237072,
+      "estoi": 0.5929826868505125,
+      "speech_rms_dbfs": -35.66972032759032,
+      "noise_start_dbfs": -75.75448823008298,
+      "noise_end_dbfs": -72.54747957492637,
+      "peak": 0.23320603370666504,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.7950793645350531,
+      "estoi": 0.5929831097581406,
+      "speech_rms_dbfs": -29.64912039269105,
+      "noise_start_dbfs": -69.73387409386636,
+      "noise_end_dbfs": -66.52687973740741,
+      "peak": 0.46641212701797485,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "00f2f06892",
+    "language": "Bengali",
+    "scenario": "competing",
+    "timing": {
+      "frames": 450,
+      "mean_frame_us": 1062.12,
+      "max_frame_us": 1765.2,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.6537012293135346,
+      "estoi": 0.4866093857775166,
+      "speech_rms_dbfs": -30.97270843351341,
+      "noise_start_dbfs": -31.257821717277068,
+      "noise_end_dbfs": -30.23471670396935,
+      "peak": 0.23339223861694336,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.6537012385354705,
+      "estoi": 0.4866094232470679,
+      "speech_rms_dbfs": -24.952109282449676,
+      "noise_start_dbfs": -25.23723795868406,
+      "noise_end_dbfs": -24.2141168678685,
+      "peak": 0.46678465604782104,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "00f2f06892",
+    "language": "Bengali",
+    "scenario": "changing-noise",
+    "timing": {
+      "frames": 450,
+      "mean_frame_us": 1190.12,
+      "max_frame_us": 2249,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.8846793410416895,
+      "estoi": 0.708304284741385,
+      "speech_rms_dbfs": -33.72150255082664,
+      "noise_start_dbfs": -80.26101271772033,
+      "noise_end_dbfs": -74.37622761128307,
+      "peak": 0.2100285291671753,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.8846792239483234,
+      "estoi": 0.7083040017007352,
+      "speech_rms_dbfs": -27.70090266404061,
+      "noise_start_dbfs": -74.24050945700944,
+      "noise_end_dbfs": -68.35562587962808,
+      "peak": 0.4200572669506073,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "normal",
+    "timing": {
+      "frames": 375,
+      "mean_frame_us": 1251.16,
+      "max_frame_us": 2432.6,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.8629598604117997,
+      "estoi": 0.7790059014450759,
+      "speech_rms_dbfs": -23.369953067598832,
+      "noise_start_dbfs": -73.54559314909804,
+      "noise_end_dbfs": -72.96681023297938,
+      "peak": 0.7113344669342041,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.8620715453254183,
+      "estoi": 0.7768758664001303,
+      "speech_rms_dbfs": -17.45763512321724,
+      "noise_start_dbfs": -67.52500065587645,
+      "noise_end_dbfs": -66.94623611665934,
+      "peak": 0.8500000238418579,
+      "limited_samples": 316
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "quiet",
+    "timing": {
+      "frames": 375,
+      "mean_frame_us": 1140.19,
+      "max_frame_us": 1712.1,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.8851854529063298,
+      "estoi": 0.7355069827316005,
+      "speech_rms_dbfs": -40.361278295328084,
+      "noise_start_dbfs": -88.48827326177832,
+      "noise_end_dbfs": -82.20733212702078,
+      "peak": 0.11394095420837402,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.8851862507944711,
+      "estoi": 0.7355072871066293,
+      "speech_rms_dbfs": -34.34067832903517,
+      "noise_start_dbfs": -82.46762912467334,
+      "noise_end_dbfs": -76.18678355909661,
+      "peak": 0.22788205742835999,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "very-quiet",
+    "timing": {
+      "frames": 375,
+      "mean_frame_us": 1260.08,
+      "max_frame_us": 2869.5,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.9094529868246612,
+      "estoi": 0.782604357862205,
+      "speech_rms_dbfs": -68.13512347441528,
+      "noise_start_dbfs": -112.1422956539472,
+      "noise_end_dbfs": -108.07333308163851,
+      "peak": 0.0050961971282958984,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.9095031751405815,
+      "estoi": 0.7826508789395945,
+      "speech_rms_dbfs": -62.114523989654614,
+      "noise_start_dbfs": -106.12494483293167,
+      "noise_end_dbfs": -102.05434581843342,
+      "peak": 0.01019253209233284,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "reverberant",
+    "timing": {
+      "frames": 375,
+      "mean_frame_us": 1174.87,
+      "max_frame_us": 2773.2,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.7997131826748256,
+      "estoi": 0.6166870448226948,
+      "speech_rms_dbfs": -34.73187387081157,
+      "noise_start_dbfs": -75.72507345622063,
+      "noise_end_dbfs": -71.73216155803287,
+      "peak": 0.21113014221191406,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.7997130660419343,
+      "estoi": 0.616686929291707,
+      "speech_rms_dbfs": -28.711273959728018,
+      "noise_start_dbfs": -69.70446282621593,
+      "noise_end_dbfs": -65.71157787241219,
+      "peak": 0.42226022481918335,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "competing",
+    "timing": {
+      "frames": 375,
+      "mean_frame_us": 1153.64,
+      "max_frame_us": 1967,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.6006798288892435,
+      "estoi": 0.4944817333375143,
+      "speech_rms_dbfs": -30.997550493387646,
+      "noise_start_dbfs": -30.83495755701599,
+      "noise_end_dbfs": -68.81170082581454,
+      "peak": 0.2994213104248047,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.6006798366532897,
+      "estoi": 0.49448171281900455,
+      "speech_rms_dbfs": -24.97695086727962,
+      "noise_start_dbfs": -24.814369433973162,
+      "noise_end_dbfs": -62.79110012373031,
+      "peak": 0.5988427996635437,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "6930-75918-0000",
+    "language": "English",
+    "scenario": "changing-noise",
+    "timing": {
+      "frames": 375,
+      "mean_frame_us": 1145.97,
+      "max_frame_us": 1912.3,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.8773242574129039,
+      "estoi": 0.7479980035189169,
+      "speech_rms_dbfs": -33.58028039290896,
+      "noise_start_dbfs": -80.90158521409116,
+      "noise_end_dbfs": -75.68475150668195,
+      "peak": 0.23073089122772217,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.8773243233292864,
+      "estoi": 0.7479981696339928,
+      "speech_rms_dbfs": -27.559713134209325,
+      "noise_start_dbfs": -74.8810538037691,
+      "noise_end_dbfs": -69.66418461149425,
+      "peak": 0.4614604711532593,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "normal",
+    "timing": {
+      "frames": 531,
+      "mean_frame_us": 1143.53,
+      "max_frame_us": 2020.1,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.890479218561607,
+      "estoi": 0.8174961558490264,
+      "speech_rms_dbfs": -27.58677761071919,
+      "noise_start_dbfs": -73.56228504087822,
+      "noise_end_dbfs": -72.81484783749362,
+      "peak": 0.5747525691986084,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.8882698132100271,
+      "estoi": 0.8166910169013596,
+      "speech_rms_dbfs": -21.613172008216903,
+      "noise_start_dbfs": -67.54169924217435,
+      "noise_end_dbfs": -66.79424075038742,
+      "peak": 0.8500000238418579,
+      "limited_samples": 80
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "quiet",
+    "timing": {
+      "frames": 531,
+      "mean_frame_us": 1096.36,
+      "max_frame_us": 1772.5,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.8691128357604261,
+      "estoi": 0.666489517008118,
+      "speech_rms_dbfs": -44.14121689411792,
+      "noise_start_dbfs": -88.50361211149382,
+      "noise_end_dbfs": -86.27530007017671,
+      "peak": 0.09070825576782227,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.8691129961383383,
+      "estoi": 0.6664882298608132,
+      "speech_rms_dbfs": -38.12061695125972,
+      "noise_start_dbfs": -82.48297589715655,
+      "noise_end_dbfs": -80.25472431322102,
+      "peak": 0.18141663074493408,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "very-quiet",
+    "timing": {
+      "frames": 531,
+      "mean_frame_us": 1134.59,
+      "max_frame_us": 2198.4,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.9264121620737605,
+      "estoi": 0.748012255202308,
+      "speech_rms_dbfs": -70.0869872338975,
+      "noise_start_dbfs": -112.15943134535182,
+      "noise_end_dbfs": -111.4243030786386,
+      "peak": 0.004735827445983887,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.9264249323568519,
+      "estoi": 0.7481364153841789,
+      "speech_rms_dbfs": -64.06638791022633,
+      "noise_start_dbfs": -106.14192488390299,
+      "noise_end_dbfs": -105.40547778187856,
+      "peak": 0.00947176106274128,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "reverberant",
+    "timing": {
+      "frames": 531,
+      "mean_frame_us": 1169.05,
+      "max_frame_us": 2111.9,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.7726348400578171,
+      "estoi": 0.5161064242101491,
+      "speech_rms_dbfs": -38.81455561272159,
+      "noise_start_dbfs": -75.73134253603486,
+      "noise_end_dbfs": -74.94566604735088,
+      "peak": 0.16869354248046875,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.7726347520072174,
+      "estoi": 0.5161052771360984,
+      "speech_rms_dbfs": -32.793955731763,
+      "noise_start_dbfs": -69.71074007498422,
+      "noise_end_dbfs": -68.92506562379131,
+      "peak": 0.33738720417022705,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "competing",
+    "timing": {
+      "frames": 531,
+      "mean_frame_us": 1217.5,
+      "max_frame_us": 1987.9,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.7265987727173783,
+      "estoi": 0.6049856470589695,
+      "speech_rms_dbfs": -30.350898860551577,
+      "noise_start_dbfs": -31.138422045497478,
+      "noise_end_dbfs": -31.361693835543853,
+      "peak": 0.3454437255859375,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.7265987524246785,
+      "estoi": 0.6049857101929492,
+      "speech_rms_dbfs": -24.330299209398646,
+      "noise_start_dbfs": -25.117833841154123,
+      "noise_end_dbfs": -25.341123864332022,
+      "peak": 0.6908875703811646,
+      "limited_samples": 0
+    }
+  },
+  {
+    "fixture": "008c6fc3cf",
+    "language": "Bengali",
+    "scenario": "changing-noise",
+    "timing": {
+      "frames": 531,
+      "mean_frame_us": 1137.51,
+      "max_frame_us": 1737,
+      "model_delay_samples": 828,
+      "adapter_delay_samples": 767
+    },
+    "before": {
+      "stoi": 0.8961779931383436,
+      "estoi": 0.7231396702896294,
+      "speech_rms_dbfs": -36.89687239925164,
+      "noise_start_dbfs": -79.9515017574426,
+      "noise_end_dbfs": -72.42186208163241,
+      "peak": 0.19729280471801758,
+      "limited_samples": 0
+    },
+    "after": {
+      "stoi": 0.8961779735012687,
+      "estoi": 0.7231396227892699,
+      "speech_rms_dbfs": -30.876272574537143,
+      "noise_start_dbfs": -73.93100456110061,
+      "noise_end_dbfs": -66.4012690800827,
+      "peak": 0.3945857286453247,
+      "limited_samples": 0
+    }
+  }
+]

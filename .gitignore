@@ -59,3 +59,24 @@ Thumbs.db
 ehthumbs.db
 Desktop.ini
 $RECYCLE.BIN/
+
+# User-supplied private evaluation recording
+/others/raw-voice-testing.m4a
+
+/native/nira-artifacts/
+__pycache__/
+
+# Local workspace
+.kotlin/
+.codesight/
+.codex*/
+.claude/
+.chatgpt/
+.cursor/
+.od-skills/
+.file-versions/
+*.artifact.json
+.cursorrules
+AGENTS.md
+CLAUDE.md
+codex.md

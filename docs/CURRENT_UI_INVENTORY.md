@@ -347,7 +347,7 @@ A single-column vertical scroll list (`LazyColumn`) with `16dp` horizontal margi
 5. **"Behavior" Section Card**: Start when audio device connects toggle row, Background & battery guidance row.
 6. **"Advanced" Section Card**: Enable Advanced Settings toggle row, (Conditional) Left volume stepper row, Right volume stepper row, Extended Gain toggle row.
 7. **"About" Section Card**: Licenses row, Privacy row, Diagnostic logs row (copies logs to clipboard), Reset All Settings row (red destructive text).
-8. **Footer**: 2 centered disclaimers ("Processing happens locally on your phone.", "Made by Mahmud Darwish, Made in 🇧🇩 Bangladesh").
+8. **Footer**: 2 centered disclaimers ("Processing happens locally on your phone.", "Made by Darwish").
 
 ## Visual Structure
 ```
@@ -409,7 +409,7 @@ A single-column vertical scroll list (`LazyColumn`) with `16dp` horizontal margi
 | +---------------------------------------------------+ |
 |                                                       |
 |        Processing happens locally on your phone.      |  <-- Footer text 1
-|      Made by Mahmud Darwish, Made in 🇧🇩 Bangladesh    |  <-- Footer text 2
+|      Made by Darwish    |  <-- Footer text 2
 +-------------------------------------------------------+
 ```
 
@@ -484,7 +484,7 @@ Every settings group is wrapped in `ShrobonSection`, which renders:
 ### Footer Content
 * Center-aligned text block:
   * `"Processing happens locally on your phone."` (`bodyMedium` 14sp, `onSurfaceVariant`).
-  * `"Made by Mahmud Darwish, Made in 🇧🇩 Bangladesh"` (`bodyMedium` 14sp, `onSurfaceVariant`).
+  * `"Made by Darwish"` (`bodyMedium` 14sp, `onSurfaceVariant`).
 
 ## Cards / Containers
 6 distinct full-width `ShrobonCard` surfaces grouped under colored section headers.

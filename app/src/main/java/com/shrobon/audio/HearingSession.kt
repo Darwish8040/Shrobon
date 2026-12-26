@@ -69,14 +69,9 @@ object HearingSession {
     internal fun updateTelemetry(level: Float, feedbackDetected: Boolean) {
         val current = mutableSnapshot.value
         if (!current.state.isPassingAudio) return
-        val safeLevel = if (level < 0.002f) 0f else level.coerceIn(0f, 1f)
+        val safeLevel = if (!level.isFinite() || level < 0.0001f) 0f else level.coerceIn(0f, 1f)
         if (
             current.inputLevel == safeLevel &&
-            current.feedbackDetected == feedbackDetected
-        ) return
-        if (
-            safeLevel > 0f &&
-            kotlin.math.abs(current.inputLevel - safeLevel) < 0.004f &&
             current.feedbackDetected == feedbackDetected
         ) return
         mutableSnapshot.value = current.copy(

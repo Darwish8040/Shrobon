@@ -852,8 +852,14 @@ checksum = "f8fadd59c855ef2080decdef8ff161eb6661b86933c9d82e5ba29dc602a55aba"
 name = "shrobon-deepfilter"
 version = "0.1.0"
 dependencies = [
+ "anyhow",
  "deep_filter",
+ "flate2",
+ "log",
  "ndarray",
+ "realfft",
+ "rust-ini",
+ "tar",
  "tract-core",
  "tract-hir",
  "tract-onnx",

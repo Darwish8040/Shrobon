@@ -33,7 +33,7 @@
     <string name="bluetooth_earbuds">Bluetooth-oorfone</string>
     <string name="phone_speaker">Foonluidspreker</string>
     <string name="automatic_speech_enhancement">Spraakhelderheid</string>
-    <string name="automatic_speech_enhancement_summary">Maak spraak duideliker en verminder agtergrondgeraas.</string>
+    <string name="automatic_speech_enhancement_summary">Verminder geraas en verbeter stemhelderheid. Skakel af om klank sonder geraasvermindering te hoor.</string>
     <string name="pause">Pouseer</string>
     <string name="resume">Hervat</string>
     <string name="hearing_starting">Begin…</string>
@@ -42,15 +42,15 @@
     <string name="hearing_paused_user">Gepouseer vanaf die kennisgewing</string>
     <string name="hearing_paused_media">Gepouseer terwyl \'n ander toepassing klank gebruik</string>
     <string name="hearing_paused_call">Gepouseer tydens \'n oproep</string>
-    <string name="hearing_paused_mic_conflict">Mikrofoon word deur \'n ander toepassing gebruik</string>
+    <string name="hearing_paused_mic_conflict">Mikrofoon nie beskikbaar nie. Gaan die gekose toestel en ander programme na.</string>
     <string name="hearing_paused_thermal">Gepouseer terwyl die foon afkoel</string>
-    <string name="hearing_device_disconnected">Gehoorondersteuning gestop — oudiotoestel ontkoppel.</string>
+    <string name="hearing_device_disconnected">Gehoorondersteuning gestop: oudiotoestel ontkoppel.</string>
     <string name="hearing_audio_error">Gehoorondersteuning kon nie begin nie</string>
     <string name="microphone_permission_required">Mikrofoontoegang word vereis vir gehoorondersteuning</string>
     <string name="hearing_notification_channel">Gehoorondersteuning</string>
     <string name="hearing_notification_channel_description">Intydse mikrofoongehoorondersteuning</string>
-    <string name="hearing_notification_on">Shrobon — Gehoor is aan</string>
-    <string name="hearing_notification_paused">Shrobon — Gehoor is gepouseer</string>
+    <string name="hearing_notification_on">Shrobon: Gehoor is aan</string>
+    <string name="hearing_notification_paused">Shrobon: Gehoor is gepouseer</string>
 
     <string name="settings_hearing">Gehoor</string>
     <string name="settings_audio">Oudiotoestelle</string>
@@ -137,13 +137,11 @@
     <string name="reset_settings_title">Herstel instellings?</string>
     <string name="reset_all_settings_confirmation">Herstel Shrobon-instellings na verstekwaardes. Dit kan nie ongedaan gemaak word nie.</string>
     <string name="local_processing_footer">Klankverwerking bly op jou foon.</string>
-    <string name="settings_credit_footer">Gemaak deur Mahmud Darwish</string>
+    <string name="settings_credit_footer">Gemaak deur Darwish</string>
     <string name="developer">Ontwikkelaar</string>
     <string name="country">Land</string>
-    <string name="developer_country">Bangladesj</string>
-    <string name="made_in_bangladesh">Gemaak in Bangladesj</string>
     <string name="licenses_intro">Shrobon gebruik oopbronsagteware.</string>
-    <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · DeepFilterNet3 · Tract</string>
+    <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · GTCRN · ONNX Runtime</string>
     <string name="apache_license_notice">Hierdie komponente word onder hul onderskeie oopbronlisensies verskaf.</string>
     <string name="privacy_details">Shrobon neem nie mikrofoonklank op of laai dit op nie. Geen telemetrie of analise word gebruik nie.</string>
     <string name="automatic">Outomatiese keuse</string>
@@ -155,7 +153,7 @@
     <string name="bluetooth_audio">Bluetooth-oudio</string>
     <string name="hearing_device">Gehoorapparaat</string>
     <string name="other_audio_output">Ander oudio-uitset</string>
-    <string name="named_audio_device">%1$s — %2$s</string>
+    <string name="named_audio_device">%1$s: %2$s</string>
     <string name="selected_device_unavailable">Oudio onbeskikbaar</string>
     <string name="device_unavailable_prompt">Koppel jou oorfone om voort te gaan.</string>
     <string name="choose_device">Kies</string>
@@ -169,16 +167,14 @@
     <string name="bluetooth_battery_level">Battery: %1$d%%</string>
     <string name="got_it">Ek verstaan</string>
 
-    <string name="advanced_noise_cancellation">Gevorderde Geraaskansellasie</string>
-    <string name="advanced_noise_cancellation_summary">Verfyn onderdrukking, verre stem en geraashek</string>
-    <string name="noise_suppression_floor">Geraasonderdrukkingvloer</string>
-    <string name="noise_suppression_floor_summary">Hoër = dieper stilte tydens omgewingsgeraas</string>
-    <string name="distant_voice_sensitivity">Verre stemsensitiwiteit</string>
-    <string name="distant_voice_sensitivity_summary">Voorversterking vir swak stem ~5m weg voor neurale filter</string>
-    <string name="noise_gate_threshold">Geraashek drempelwaarde</string>
-    <string name="noise_gate_threshold_summary">Demp agtergrondblaser- en waaiergeraas tussen woorde</string>
-    <string name="speech_clarity_boost">Spraakhelderheid hupstoot</string>
-    <string name="speech_clarity_boost_summary">Versterking na neurale verwerking</string>
+    <string name="advanced_noise_cancellation">Outomatiese stemvoorkeure</string>
+    <string name="advanced_noise_cancellation_summary">Opsionele voorkeure; klank pas outomaties aan.</string>
+    <string name="noise_suppression_floor">Geraasverminderingsvoorkeur</string>
+    <string name="noise_suppression_floor_summary">Balanseer agtergrondvermindering met besonderhede van sagte spraak.</string>
+    <string name="distant_voice_sensitivity">Maksimum stemversterking</string>
+    <string name="distant_voice_sensitivity_summary">Beperk outomatiese versterking van sagte spraak sonder om mikrofoonversterking te verhoog.</string>
+    <string name="speech_clarity_boost">Stemvlakvoorkeur</string>
+    <string name="speech_clarity_boost_summary">Stel ’n begrensde stemvlakteiken wanneer outomatiese verbetering aan is.</string>
     <string name="reset_tuning_defaults">Herstel na verstekinstellings</string>
     <string name="expand">Vou oop</string>
     <string name="collapse">Vou toe</string>
@@ -203,11 +199,32 @@
     <string name="licenses_title">Oopbronargitektuur en Erkennings</string>
     <string name="licenses_intro_long">Shrobon is gebou op toonaangewende oopbronbiblioteke en wetenskaplike DSP-algoritmes, geverifieer vir 100% vanlyn werking.</string>
     <string name="license_oboe_desc">Google Oboe bied hoëprestasie oudiostroombestuur met lae vertraging vir Android.</string>
-    <string name="license_df_desc">DeepFilterNet3 is \'n gevorderde diepleer-geraasonderdrukkingsmodel wat vanlyn via Tract werk.</string>
+    <string name="license_df_desc">GTCRN verbeter spraak plaaslik met ONNX Runtime. Verwerking bly vanlyn; spoed hang van die toestel af.</string>
     <string name="license_compose_desc">Android se moderne deklaratiewe UI-gereedskapstel en Material 3.</string>
     <string name="license_datastore_desc">Veilige en moderne sleutel-waarde datastoor.</string>
     <string name="license_kotlin_desc">Moderne programmeertaal ontwikkel deur JetBrains en die oopbrongemeenskap.</string>
     <string name="license_apache_notice_title">Standaard Apache 2.0 Lisensiekennisgewing</string>
     <string name="license_apache_notice_body">Licensed under the Apache License, Version 2.0 (the \"License\"); you may not use this file except in compliance with the License. You may obtain a copy of the License at:\n\nhttp://www.apache.org/licenses/LICENSE-2.0\n\nUnless required by applicable law or agreed to in writing, software distributed under the License is distributed on an \"AS IS\" BASIS, WITHOUT WARRANTIES OR CONDITIONS OF ANY KIND, either express or implied. See the License for the specific language governing permissions and limitations under the License.</string>
     <string name="license_prefix">Lisensie: %1$s</string>
+    <string name="diagnostic_logs_summary">Bekyk plaaslike diagnostiese gebeure; geen klank word opgeneem nie.</string>
+    <string name="advanced_speech_tuning">Gevorderde spraakinstelling</string>
+    <string name="speech_tuning_summary">Veranderings word outomaties gestoor. Onderdrukking en EQ geld wanneer Spraakhelderheid aan is. Uitsetversterking geld altyd.</string>
+    <string name="tuning_suppression">Ruisonderdrukkingsterkte</string>
+    <string name="tuning_suppression_summary" formatted="false">Minder onderdrukking behou sagte spraak, maar laat meer ruis deur. By 0% werk GTCRN steeds; skakel Spraakhelderheid af om dit te omseil.</string>
+    <string name="tuning_presence">Teenwoordigheidsversterking</string>
+    <string name="tuning_presence_summary">Beklemtoon medeklinkers. Te veel kan skerp klink of sisgeluide uitlig.</string>
+    <string name="tuning_presence_frequency">Teenwoordigheidsfrekwensie</string>
+    <string name="tuning_presence_frequency_summary">Kies waar om helderheid te verhoog, van 2 tot 4 kHz.</string>
+    <string name="tuning_low_mid">Lae-middel-sny</string>
+    <string name="tuning_low_mid_summary">Verminder dowwe of bokserige klank. Te veel kan stemme dun laat klink.</string>
+    <string name="tuning_low_mid_frequency">Lae-middelfrekwensie</string>
+    <string name="tuning_low_mid_frequency_summary">Kies waar om volheid te verminder, van 200 tot 500 Hz.</string>
+    <string name="tuning_output">Uitsetversterking</string>
+    <string name="tuning_output_summary">Verstel hardheid ná spraakverwerking relatief tot die huidige verstek. Meer versterking verhoog ook ruis en kan pieke by die begrenser afplat.</string>
+    <string name="tuning_db">%1$+.1f dB</string>
+    <string name="tuning_hz">%1$d Hz</string>
+    <string name="noise_cancellation_model">Ruisonderdrukkingsmodel</string>
+    <string name="nira_requirements">Nira vereis Android 10 of later op ’n ARM64-toestel.</string>
+    <string name="model_quality">Gehalte</string>
+    <string name="model_fast">Vinnig</string>
 </resources>

@@ -1,0 +1,460 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#FBF6EF">
+<title>Shrobon</title>
+<style>
+/* Fonts */
+@font-face{font-family:Nunito;font-style:normal;font-weight:400 800;font-display:swap;src:url('data:font/woff2;base64,__NUNITO_LATIN__') format('woff2');unicode-range:U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD}
+@font-face{font-family:Nunito;font-style:normal;font-weight:400 800;font-display:swap;src:url('data:font/woff2;base64,__NUNITO_LATIN_EXT__') format('woff2');unicode-range:U+0100-02BA,U+02BD-02C5,U+02C7-02CC,U+02CE-02D7,U+02DD-02FF,U+0304,U+0308,U+0329,U+1D00-1DBF,U+1E00-1E9F,U+1EF2-1EFF,U+2020,U+20A0-20AB,U+20AD-20C0,U+2113,U+2C60-2C7F,U+A720-A7FF}
+@font-face{font-family:Nunito;font-style:normal;font-weight:400 800;font-display:swap;src:url('data:font/woff2;base64,__NUNITO_CYRILLIC__') format('woff2');unicode-range:U+0301,U+0400-045F,U+0490-0491,U+04B0-04B1,U+2116}
+
+/* Tokens */
+:root{
+ --day-image:url('data:image/webp;base64,__DAY_IMAGE__');
+ --night-image:url('data:image/webp;base64,__NIGHT_IMAGE__');
+ --font-body:Nunito,'Noto Sans','Noto Sans Bengali','Noto Sans Devanagari','Noto Sans Arabic',system-ui,sans-serif;
+ --font-mono:ui-monospace,'Cascadia Code',Consolas,monospace;
+ --scale:1.3;--gutter:20px;--radius:22px;--radius-sm:14px;--sky-ms:280ms;
+}
+.phone{
+ --bg:#FBF6EF;--surface:#FFFFFF;--sunken:#F2ECE3;--fg:#1C1D3F;--muted:#55577A;--border:#E6DFD4;--outline:#8A8BA6;
+ --accent:#3D42A6;--on-accent:#FFFFFF;--accent-soft:#E7E7FA;--on-accent-soft:#1F2270;
+ --coral:#E0643F;--coral-ink:#A63E1F;--coral-soft:#FFE4D9;--on-coral-soft:#5A1E0B;
+ --warning:#8A5A00;--warning-soft:#FFEFC9;--on-warning:#2C1B00;--error:#B3261E;--error-soft:#FCE4E1;
+ --scrim:rgb(20 20 50 / .42);--header-chip:rgb(255 255 255 / .72);
+}
+.phone.dark{
+ --bg:#0E1029;--surface:#181A3A;--sunken:#23264C;--fg:#F2EFF8;--muted:#BAB9D7;--border:#2F3262;--outline:#8184AE;
+ --accent:#B4B8FF;--on-accent:#15175E;--accent-soft:#2C3070;--on-accent-soft:#E3E4FF;
+ --coral:#FF9A7A;--coral-ink:#FFB59C;--coral-soft:#4A2418;--on-coral-soft:#FFDBCF;
+ --warning:#F4C66B;--warning-soft:#3B2C10;--on-warning:#FFE2A5;--error:#FFB4AB;--error-soft:#4A1714;
+ --scrim:rgb(0 0 10 / .6);--header-chip:rgb(24 26 58 / .7);
+}
+.phone.contrast{--bg:#FFFFFF;--surface:#FFFFFF;--sunken:#EDEDED;--fg:#000000;--muted:#000000;--border:#000000;--outline:#000000;--accent:#1A1D80;--accent-soft:#1A1D80;--on-accent-soft:#FFFFFF;--coral-ink:#7A2410;--header-chip:#FFFFFF}
+.phone.dark.contrast{--bg:#000000;--surface:#000000;--sunken:#1A1A1A;--fg:#FFFFFF;--muted:#FFFFFF;--border:#FFFFFF;--outline:#FFFFFF;--accent:#C9CCFF;--on-accent:#000000;--accent-soft:#C9CCFF;--on-accent-soft:#000000;--coral-ink:#FFC7B5;--header-chip:#000000}
+
+/* Base */
+*,*::before,*::after{box-sizing:border-box}html{-webkit-text-size-adjust:100%}
+body{margin:0;min-height:100dvh;display:grid;place-items:center;background:#E9E4EE;font-family:var(--font-body);-webkit-font-smoothing:antialiased}
+button,input{font:inherit;color:inherit}button{cursor:pointer;border:0;background:transparent;padding:0;text-align:inherit;touch-action:manipulation;-webkit-tap-highlight-color:transparent}
+button:disabled{opacity:.38;cursor:default}
+:where(button,input):focus-visible{outline:3px solid var(--accent);outline-offset:3px}
+svg{display:block;width:24px;height:24px;fill:currentColor;flex-shrink:0}
+h1,h2,h3,p{margin:0}p{white-space:pre-line;overflow-wrap:anywhere}[hidden]{display:none!important}
+.phone{width:min(400px,100%);height:min(860px,100dvh);position:relative;overflow:hidden;isolation:isolate;background:var(--bg);color:var(--fg);font-family:var(--font-body);container-type:inline-size;box-shadow:0 30px 80px -30px rgb(30 25 70 / .45);transition:background-color var(--sky-ms)}
+.viewport{height:100%;overflow-y:auto;overscroll-behavior:contain;scrollbar-width:none}.viewport::-webkit-scrollbar{display:none}
+.screen{min-height:100%;padding:40px var(--gutter) 64px;position:relative;isolation:isolate;display:flex;flex-direction:column;gap:20px;background:var(--bg);transition:background-color var(--sky-ms)}
+.stack{display:flex;flex-direction:column;gap:16px}
+.t-title{font-size:calc(19px * var(--scale));line-height:1.3;font-weight:700}
+.t-body{font-size:calc(17px * var(--scale));line-height:1.45}
+.t-small{font-size:calc(14.5px * var(--scale));line-height:1.45}
+.muted{color:var(--muted)}.error-text{color:var(--error)}
+
+/* Header */
+.app-header{display:flex;align-items:center;gap:12px;min-height:56px}
+.brand{flex:1;min-width:0}
+.brand h1{font-size:calc(30px * var(--scale));line-height:1.1;font-weight:800;letter-spacing:-.01em}
+.brand .tagline{display:inline-block;font-size:calc(14px * var(--scale));line-height:1.3;font-weight:700;color:var(--fg);margin-top:4px;padding:2px 10px;border-radius:999px;background:var(--header-chip)}
+.app-header.secondary h1{flex:1;min-width:0;font-size:calc(25px * var(--scale));line-height:1.2;font-weight:800}
+.header-actions{display:flex;gap:10px}
+.chip-button{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;background:var(--header-chip);border:1px solid color-mix(in srgb,var(--border) 80%,transparent);flex:none}
+.chip-button:hover{background:var(--surface)}
+.theme-icon{color:var(--coral)}.dark .theme-icon{color:#F4E3C8}
+.back{width:52px;height:52px;border-radius:18px;display:grid;place-items:center;margin-inline-start:-6px;flex:none}
+.back:hover{background:var(--sunken)}
+[dir=rtl] .flip{transform:scaleX(-1)}
+
+/* Sky */
+.stage{position:relative;height:350px;display:flex;align-items:flex-end;justify-content:center;padding-bottom:6px;margin-top:-8px}
+.stage-art{position:absolute;left:calc(50% - 53.6cqw);width:104cqw;top:calc(60px - 49.2cqw - 320px);height:calc(96.3cqw + 320px);z-index:-1;pointer-events:none;overflow:hidden;-webkit-mask-image:linear-gradient(#000 calc(320px + 64cqw),transparent calc(320px + 94cqw));mask-image:linear-gradient(#000 calc(320px + 64cqw),transparent calc(320px + 94cqw))}
+.sky{position:absolute;inset:0;background:var(--img) 0 320px/100% auto no-repeat,linear-gradient(var(--cap) 0 322px,transparent 322px);opacity:0;transition:opacity var(--sky-ms)}
+.sky-day{--img:var(--day-image);--cap:#FEE0D1}.sky-night{--img:var(--night-image);--cap:#0B112B}
+.phone[data-sky=day] .sky-day,.phone[data-sky=night] .sky-night{opacity:1}
+.sky-cap{position:absolute;left:0;right:0;top:0;height:322px;visibility:hidden}
+.sky-video{position:absolute;left:0;width:100%;top:320px;height:96.3cqw;object-fit:cover;visibility:hidden}
+.phone.sky-playing .sky-cap,.sky-video.shown{visibility:visible}
+.phone.sky-playing,.phone.sky-playing *{transition:none!important}
+.contrast .stage-art{display:none}
+
+/* Hearing control */
+.hearing-toggle{position:relative;width:224px;height:224px;flex:none;border-radius:50%;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;padding:16px;text-align:center;background:var(--surface);color:var(--fg);border:3px solid color-mix(in srgb,var(--accent) 30%,var(--surface));box-shadow:0 18px 40px -22px rgb(40 30 90 / .55);transition:background-color 250ms,border-color 250ms,color 250ms}
+.hearing-toggle svg{width:52px;height:52px;color:var(--accent)}
+.hearing-title{font-size:calc(20px * var(--scale));line-height:1.12;font-weight:800;text-wrap:balance}
+.hearing-caption{font-size:calc(14.5px * var(--scale));line-height:1.25;font-weight:600;opacity:.8}
+.hearing-toggle:hover{border-color:var(--accent)}
+.hearing-toggle.active{background:var(--accent);color:var(--on-accent);border-color:var(--accent)}
+.hearing-toggle.active svg{color:var(--on-accent)}
+.dark .hearing-toggle.active{background:var(--accent-soft);color:var(--on-accent-soft);border-color:var(--accent)}
+.dark .hearing-toggle.active svg{color:var(--accent)}
+.hearing-toggle.starting{background:var(--accent-soft);color:var(--on-accent-soft);border-color:transparent}
+.hearing-toggle.starting::before{content:'';position:absolute;inset:-3px;border-radius:50%;border:3px solid transparent;border-top-color:var(--accent);border-right-color:var(--accent);animation:spin 1.1s linear infinite}
+.hearing-toggle.paused{background:var(--warning-soft);color:var(--on-warning);border-color:var(--warning)}
+.hearing-toggle.paused svg{color:var(--warning)}
+.hearing-toggle.error{border-color:var(--error)}
+.hearing-toggle.error svg{color:var(--error)}
+.ripples{position:absolute;left:50%;bottom:6px;width:224px;height:224px;margin-left:-112px;display:grid;place-items:center;pointer-events:none}
+.ripples i{position:absolute;width:224px;height:224px;border-radius:50%;border:2px solid var(--coral);opacity:0}
+.ripples.on i{animation:ripple 2.7s cubic-bezier(.2,.6,.3,1) infinite}
+.ripples.on i:nth-child(2){animation-delay:.9s}.ripples.on i:nth-child(3){animation-delay:1.8s}
+@keyframes ripple{0%{transform:scale(1);opacity:.75}100%{transform:scale(1.32);opacity:0}}
+@keyframes spin{to{transform:rotate(1turn)}}
+
+/* Status */
+.status{display:flex;flex-direction:column;align-items:center;gap:10px;margin-top:-8px;text-align:center}
+.status-label{display:inline-flex;align-items:center;gap:10px;padding:8px 18px;border-radius:999px;background:var(--surface);border:1px solid var(--border);font-size:calc(16px * var(--scale));line-height:1.3;font-weight:700;max-width:100%}
+.status-dot{width:12px;height:12px;border-radius:50%;background:var(--outline);flex:none}
+.status.active .status-dot{background:var(--coral);box-shadow:0 0 0 4px var(--coral-soft)}
+.status.starting .status-dot{background:var(--accent)}
+.status.paused .status-label{background:var(--warning-soft);color:var(--on-warning);border-color:transparent}
+.status.paused .status-dot{background:var(--warning);border-radius:3px}
+.status.error .status-label{background:var(--error-soft);color:var(--fg);border-color:transparent}
+.status.error .status-dot{background:var(--error);border-radius:2px;transform:rotate(45deg)}
+.meter{height:36px;display:flex;align-items:center;gap:6px}
+.meter span{width:6px;height:calc(6px + var(--profile) * 8px);border-radius:6px;background:color-mix(in srgb,var(--outline) 55%,transparent)}
+.meter.active span{background:var(--coral);animation:meter 760ms ease-in-out infinite alternate;animation-delay:calc(var(--i) * -120ms)}
+@keyframes meter{0%{height:calc(6px + var(--profile) * 6px)}100%{height:calc(6px + var(--profile) * 28px)}}
+
+/* Cards */
+.card{background:var(--surface);border:1px solid var(--border);border-radius:var(--radius);overflow:hidden}
+.card-pad{padding:18px}
+.rule{border:0;border-top:1px solid var(--border);margin:0}
+.card-head{display:flex;align-items:center;gap:12px}
+.tile{width:44px;height:44px;border-radius:14px;display:grid;place-items:center;background:var(--accent-soft);color:var(--on-accent-soft);flex:none}
+.tile.warm{background:var(--coral-soft);color:var(--on-coral-soft)}
+.tile svg{width:24px;height:24px}
+
+/* Volume */
+.volume-top{display:flex;align-items:baseline;justify-content:space-between;gap:12px;flex-wrap:wrap}
+.volume-number{font-size:calc(30px * var(--scale));line-height:1;font-weight:800;font-variant-numeric:tabular-nums;color:var(--accent)}
+.volume-note{display:flex;align-items:center;gap:8px;margin-top:10px;color:var(--coral-ink);font-weight:700}
+.volume-note svg{width:20px;height:20px}
+.slider-line{display:flex;align-items:center;gap:10px;margin-top:14px;min-width:0}
+.step{width:56px;height:56px;border-radius:50%;display:grid;place-items:center;background:var(--accent-soft);color:var(--on-accent-soft);flex:none}
+.step:hover:not(:disabled){background:color-mix(in srgb,var(--accent) 22%,var(--accent-soft))}
+.range{appearance:none;-webkit-appearance:none;flex:1;min-width:0;width:100%;height:44px;margin:0;background:transparent;cursor:pointer;--lo:0%;--hi:75%;--track:color-mix(in srgb,var(--outline) 40%,var(--surface))}
+.range::-webkit-slider-runnable-track{height:14px;border-radius:14px;background:linear-gradient(to right,var(--track) var(--lo),var(--accent) var(--lo) var(--hi),var(--track) var(--hi))}
+.range::-webkit-slider-thumb{appearance:none;-webkit-appearance:none;width:30px;height:30px;border-radius:50%;margin-top:-8px;background:var(--surface);border:4px solid var(--accent);box-shadow:0 2px 6px rgb(20 20 60 / .25)}
+.range::-moz-range-track{height:14px;border-radius:14px;background:var(--track)}
+.range::-moz-range-thumb{width:22px;height:22px;border-radius:50%;background:var(--surface);border:4px solid var(--accent)}
+[dir=rtl] .range{direction:ltr}
+
+/* Rows */
+.row-btn{display:flex;align-items:center;gap:14px;width:100%;min-height:72px;padding:14px 18px}
+.row-btn:hover{background:color-mix(in srgb,var(--fg) 4%,transparent)}
+.row-copy{flex:1;min-width:0;display:flex;flex-direction:column;gap:3px}
+.row-title{font-size:calc(17px * var(--scale));line-height:1.35;font-weight:700}
+.row-summary{font-size:calc(15px * var(--scale));line-height:1.4;color:var(--muted)}
+.row-kicker{font-size:calc(13.5px * var(--scale));line-height:1.3;font-weight:700;color:var(--muted);letter-spacing:.02em}
+.row-value{font-size:calc(17px * var(--scale));line-height:1.35;font-weight:700}
+.row-value.warn{color:var(--warning)}
+.chev{color:var(--muted)}
+.row-btn.danger .row-title{color:var(--error)}
+.switch{width:58px;height:34px;border-radius:34px;background:var(--sunken);border:2px solid var(--outline);position:relative;flex:none;transition:background-color 160ms,border-color 160ms}
+.switch::after{content:'';position:absolute;top:5px;left:5px;width:20px;height:20px;border-radius:50%;background:var(--outline);transition:all 160ms}
+.switch svg{position:absolute;top:5px;left:27px;width:20px;height:20px;color:var(--accent);opacity:0;z-index:1;transition:opacity 160ms}
+.switch.on{background:var(--accent);border-color:var(--accent)}
+.switch.on::after{left:25px;top:3px;width:24px;height:24px;background:var(--on-accent)}
+.switch.on svg{opacity:1}
+[dir=rtl] .switch{transform:scaleX(-1)}
+
+/* Expandable */
+.expand-toggle{display:flex;align-items:center;gap:14px;width:100%;padding:16px 18px;min-height:72px}
+.expand-toggle .chev{transition:transform 200ms}.expand-toggle[aria-expanded=true] .chev{transform:rotate(180deg)}
+.tuning-content{padding:4px 18px 18px;display:flex;flex-direction:column;gap:18px}
+.tuning-head{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}
+.tuning-label{font-size:calc(16px * var(--scale));line-height:1.35;font-weight:700}
+.tuning-value{font-size:calc(16px * var(--scale));font-weight:800;color:var(--accent);font-variant-numeric:tabular-nums}
+.tuning-description{color:var(--muted);margin:4px 0 2px}
+.outlined{width:100%;min-height:56px;border-radius:18px;border:2px solid var(--border);padding:10px 18px;text-align:center;font-size:calc(16px * var(--scale));font-weight:800;color:var(--accent)}
+.outlined:hover{border-color:var(--accent)}
+
+/* Settings */
+.group{display:flex;flex-direction:column;gap:10px}
+.group-title{display:flex;align-items:center;gap:10px;padding-inline:6px;font-size:calc(15px * var(--scale));line-height:1.3;font-weight:800;color:var(--accent);letter-spacing:.02em}
+.group-title svg{width:20px;height:20px}
+.setting-slider{padding:16px 18px}
+.setting-slider .tuning-head output{font-size:calc(19px * var(--scale));font-weight:800;color:var(--accent)}
+.balance-label{width:30px;text-align:center;font-weight:800;color:var(--muted)}
+.levels{display:flex;gap:8px;margin-top:12px}
+.level{flex:1;min-width:0;min-height:56px;border-radius:14px;background:var(--sunken);font-size:calc(18px * var(--scale));font-weight:800;text-align:center}
+.level.selected{background:var(--accent);color:var(--on-accent)}
+.credit{text-align:center;color:var(--muted);padding:8px 0 4px;font-weight:600}
+.local-note{display:flex;gap:10px;align-items:center;justify-content:center;color:var(--muted);font-weight:600}
+.local-note svg{width:20px;height:20px}
+
+/* Information */
+.information{padding:22px;display:flex;flex-direction:column;gap:18px}
+.info-lead{display:flex;flex-direction:column;gap:12px}
+.info-lead h2{font-size:calc(21px * var(--scale));line-height:1.25;font-weight:800}
+.pillar h3{font-size:calc(17px * var(--scale));line-height:1.35;font-weight:800;margin-bottom:6px}
+.license-name{font-size:calc(17px * var(--scale));line-height:1.35;font-weight:800}
+.license-tag{display:inline-block;margin:6px 0 8px;padding:3px 10px;border-radius:999px;background:var(--accent-soft);color:var(--on-accent-soft);font-size:calc(13.5px * var(--scale));font-weight:700}
+
+/* Dialogs */
+.overlay{position:absolute;inset:0;z-index:10;background:var(--scrim);display:grid;place-items:center;padding:20px}
+.overlay:has(.sheet){align-items:end;padding:0}
+.dialog{width:100%;max-width:560px;max-height:100%;min-height:0;display:flex;flex-direction:column;background:var(--surface);color:var(--fg);border-radius:28px;padding:24px;box-shadow:0 24px 60px -20px rgb(0 0 0 / .45)}
+.dialog.sheet{border-radius:28px 28px 0 0;padding:12px 20px 32px;max-height:88%}
+.sheet::before{content:'';width:40px;height:5px;border-radius:5px;background:var(--outline);opacity:.5;align-self:center;margin-bottom:14px;flex:none}
+.dialog h2{font-size:calc(22px * var(--scale));line-height:1.25;font-weight:800;margin-bottom:14px;flex:none}
+.dialog h2.warn{color:var(--warning)}
+.dialog-body{flex:1 1 auto;overflow:auto;min-height:0;overscroll-behavior:contain}
+.dialog-body>p{margin-bottom:14px}
+.dialog-actions{display:flex;gap:10px;justify-content:flex-end;flex-wrap:wrap;margin-top:16px;flex:none}
+.text-button{min-height:52px;padding:10px 18px;border-radius:18px;text-align:center;font-size:calc(16px * var(--scale));font-weight:800;color:var(--accent)}
+.text-button:hover{background:var(--accent-soft)}
+.solid{background:var(--accent);color:var(--on-accent)}.solid:hover{background:var(--accent);filter:brightness(1.08)}
+.danger{color:var(--error)}.danger.solid{background:var(--error);color:var(--surface)}
+.radio-option{display:flex;align-items:center;gap:14px;width:100%;min-height:62px;padding:10px 14px;border-radius:16px;font-size:calc(17px * var(--scale));line-height:1.35;font-weight:600}
+.radio-option:hover{background:var(--sunken)}
+.radio-option[aria-checked=true]{background:var(--accent-soft);color:var(--on-accent-soft);font-weight:800}
+.radio{width:24px;height:24px;border-radius:50%;border:2px solid var(--outline);position:relative;flex:none}
+.radio.selected{border-color:var(--accent)}.radio.selected::after{content:'';position:absolute;inset:4px;border-radius:50%;background:var(--accent)}
+.radio-option svg{color:var(--muted)}
+.option-list{display:flex;flex-direction:column;gap:4px}
+.permission{text-align:center;display:flex;flex-direction:column;align-items:center;gap:14px}
+.permission .tile{width:56px;height:56px;border-radius:18px}
+.permission-actions{display:flex;flex-direction:column;gap:6px;width:100%}
+.permission-actions button{width:100%;background:var(--sunken)}
+.preview-box{padding:16px;border-radius:18px;background:var(--sunken);margin-bottom:14px}
+
+/* Console */
+.console-screen{--c-bg:#0A0B1E;--c-head:#14163A;--c-fg:#E4E3F2;--c-dim:#8385A8;--c-info:#AEB3FF;background:var(--c-bg);color:var(--c-fg);min-height:100%;padding:28px 0 0;display:flex;flex-direction:column;font-family:var(--font-mono)}
+.console-header{display:flex;align-items:center;flex-wrap:wrap;padding:8px;background:var(--c-head)}
+.console-header .back{color:var(--c-fg);margin:0}.console-header .back:hover{background:#23264C}
+.console-header h1{flex:1;min-width:140px;font:800 calc(17px * var(--scale))/1.3 var(--font-body);color:var(--c-info)}
+.console-header .text-button{color:var(--c-info);font-family:var(--font-body)}.console-header .text-button:hover{background:#23264C}
+.console-lines{flex:1;padding:16px;font:400 calc(12.5px * var(--scale))/1.5 var(--font-mono)}
+.log-line{white-space:pre-wrap;overflow-wrap:anywhere}.log-line.info{color:var(--c-info)}.log-line.dim{color:var(--c-dim)}
+
+/* System chrome */
+.statusbar{position:absolute;inset:0 0 auto;height:28px;z-index:3;display:flex;align-items:center;justify-content:space-between;padding:0 24px;font-size:12.5px;font-weight:700;pointer-events:none;font-family:system-ui,sans-serif}
+.system-icons{display:flex;gap:5px}.system-icons svg{width:14px;height:14px}
+.gesture{position:absolute;left:0;right:0;bottom:0;height:30px;z-index:3;display:grid;place-items:center;pointer-events:none;background:linear-gradient(transparent,var(--bg) 55%)}
+.phone:has(.console-screen) .gesture{background:linear-gradient(transparent,#0A0B1E 55%)}
+.gesture::after{content:'';width:110px;height:4px;border-radius:4px;background:var(--fg);opacity:.75}
+.phone:has(.console-screen) .statusbar{color:#E4E3F2}.phone:has(.console-screen) .gesture::after{background:#E4E3F2}
+.toast{position:absolute;left:24px;right:24px;bottom:52px;z-index:20;padding:14px 18px;border-radius:16px;background:var(--fg);color:var(--bg);font-size:15px;font-weight:700;text-align:center;pointer-events:none}
+
+@media(max-width:440px){body{background:var(--bg,#FBF6EF)}.phone{width:100%;height:100dvh;box-shadow:none}}
+@media(min-width:441px) and (min-height:900px){.phone{border-radius:34px}}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}.meter.active span{height:calc(6px + var(--profile) * 18px)}.ripples.on i{opacity:.5;transform:scale(1.12)}}
+</style>
+<!-- Nunito license
+__FONT_LICENSE__
+-->
+</head>
+<body>
+<div class="phone" id="phone" data-od-id="android-app">
+ <div class="statusbar" aria-hidden="true"><span>9:41</span><span class="system-icons"><svg viewBox="0 0 24 24"><path d="M1 9 12 20 23 9A17 17 0 0 0 1 9Z"/></svg><svg viewBox="0 0 24 24"><path d="M2 22h20V2Z"/></svg><svg viewBox="0 0 24 24"><path d="M9 2h6v2h3v18H6V4h3Z"/></svg></span></div>
+ <main class="viewport" id="viewport" data-od-id="app-viewport"></main>
+ <div class="gesture" aria-hidden="true"></div>
+ <div class="overlay" id="overlay" hidden></div>
+ <div class="toast" id="toast" role="status" hidden></div>
+ <div hidden id="sky-parking"><div class="sky-cap" id="sky-cap"></div><video class="sky-video" id="sky-to-night" data-od-id="sky-to-night" muted playsinline preload="auto" aria-hidden="true" tabindex="-1" src="data:video/mp4;base64,__VIDEO_FWD__"></video><video class="sky-video" id="sky-to-day" data-od-id="sky-to-day" muted playsinline preload="auto" aria-hidden="true" tabindex="-1" src="data:video/mp4;base64,__VIDEO_REV__"></video></div>
+</div>
+<script id="source-resources" type="application/json">__SOURCE_RESOURCES__</script>
+<script id="source-vectors" type="application/json">__SOURCE_VECTORS__</script>
+<script>
+'use strict';
+const STRINGS=JSON.parse(document.getElementById('source-resources').textContent);
+const VECTORS=JSON.parse(document.getElementById('source-vectors').textContent);
+const DEFAULTS={volume:75,balance:0,clarity:true,noise:85,gain:3,voice:1.5,presence:3.5,frequency:2400,lowmid:0,lowfreq:350,outputgain:0,theme:'system',text:1.3,language:'system',contrast:false,haptic:false,extra:false,level:1,extended:false,auto:false,advanced:false,left:100,right:100,mic:'automatic',output:'automatic',reviewed:false,bluetoothAcknowledged:false};
+const phone=document.getElementById('phone'),viewport=document.getElementById('viewport'),overlay=document.getElementById('overlay');
+function readStore(key,fallback){try{return JSON.parse(localStorage.getItem(key))||fallback}catch{return fallback}}
+let settings={...DEFAULTS,...readStore('shrobon.app.preferences',{})};
+let route='home',session='OFF',statusError='',expanded=false,tuningOpen=false,dialogType=null,dialogLevel=1,previousFocus=null,startTimer=null,toastTimer=null,skyTimer=null,skyHold=false;
+let permission=false,notificationsGranted=false,logs=[],logSnapshot=[],scrollPositions={},simulatedOutputAvailable=true;
+const themeMedia=matchMedia('(prefers-color-scheme: dark)'),motionMedia=matchMedia('(prefers-reduced-motion: reduce)');
+const LANGUAGES=[['system','language_system'],['en','language_english_us'],['en-GB','language_english_uk'],['bn','language_bengali'],['hi','language_hindi'],['zh-CN','language_simplified_chinese'],['zh-TW','language_traditional_chinese'],['it','language_italian'],['es','language_spanish'],['ar','language_arabic'],['tr','language_turkish'],['af','language_afrikaans'],['ja','language_japanese'],['ko','language_korean'],['ru','language_russian']];
+
+// Text and icons
+function language(){if(settings.language!=='system')return settings.language;let l=navigator.language||'en';return STRINGS[l]?l:STRINGS[l.split('-')[0]]?l.split('-')[0]:'en'}
+function text(key,...args){let s=(STRINGS[language()]||{})[key]||STRINGS.en[key]||key;return s.replace(/%([1-9])\$[+\d.]*[sdf]/g,(_,n)=>String(args[Number(n)-1]??''))}
+function esc(value){return String(value).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]))}
+function t(key,...args){return esc(text(key,...args))}
+function id(value){return value.replace(/_/g,'-')}
+const PATHS={
+ settings:'M19.43 12.98c.04-.32.07-.65.07-.98s-.03-.66-.08-.98l2.11-1.65a.5.5 0 0 0 .12-.64l-2-3.46a.49.49 0 0 0-.61-.22l-2.49 1a7.3 7.3 0 0 0-1.69-.98l-.38-2.65A.49.49 0 0 0 14 2h-4a.49.49 0 0 0-.49.42l-.38 2.65c-.61.25-1.17.59-1.69.98l-2.49-1a.49.49 0 0 0-.61.22l-2 3.46a.49.49 0 0 0 .12.64l2.11 1.65c-.05.32-.09.66-.09.98s.03.66.08.98l-2.11 1.65a.5.5 0 0 0-.12.64l2 3.46c.12.22.38.31.61.22l2.49-1c.52.4 1.08.73 1.69.98l.38 2.65c.04.24.24.42.49.42h4c.25 0 .45-.18.49-.42l.38-2.65c.61-.25 1.17-.58 1.69-.98l2.49 1c.23.09.49 0 .61-.22l2-3.46a.5.5 0 0 0-.12-.64l-2.1-1.65ZM12 15.5a3.5 3.5 0 1 1 0-7 3.5 3.5 0 0 1 0 7Z',
+ back:'M20 11H7.83l5.59-5.59L12 4l-8 8 8 8 1.41-1.41L7.83 13H20Z',
+ chev:'M10 6 8.59 7.41 13.17 12l-4.58 4.59L10 18l6-6-6-6Z',
+ down:'M16.59 8.59 12 13.17 7.41 8.59 6 10l6 6 6-6Z',
+ plus:'M19 13h-6v6h-2v-6H5v-2h6V5h2v6h6Z',
+ minus:'M19 13H5v-2h14Z',
+ check:'M9 16.17 4.83 12l-1.42 1.41L9 19 21 7l-1.41-1.41Z',
+ mic:'M12 14a3 3 0 0 0 3-3V5a3 3 0 0 0-6 0v6a3 3 0 0 0 3 3Zm5-3a5 5 0 0 1-10 0H5a7 7 0 0 0 6 6.92V21h2v-3.08A7 7 0 0 0 19 11Z',
+ headphones:'M12 3a9 9 0 0 0-9 9v7a2 2 0 0 0 2 2h3v-8H5v-1a7 7 0 0 1 14 0v1h-3v8h3a2 2 0 0 0 2-2v-7a9 9 0 0 0-9-9Z',
+ volume:'M3 9v6h4l5 5V4L7 9H3Zm13.5 3A4.5 4.5 0 0 0 14 7.97v8.05c1.48-.73 2.5-2.25 2.5-4.02ZM14 3.23v2.06a7 7 0 0 1 0 13.42v2.06A9 9 0 0 0 14 3.23Z',
+ wave:'M7 18h2V6H7v12Zm4 4h2V2h-2v20Zm-8-8h2v-4H3v4Zm12 4h2V6h-2v12Zm4-8v4h2v-4h-2Z',
+ tune:'M3 17v2h6v-2H3ZM3 5v2h10V5H3Zm10 16v-2h8v-2h-8v-2h-2v6h2ZM7 9v2H3v2h4v2h2V9H7Zm14 4v-2H11v2h10Zm-6-4h2V7h4V5h-4V3h-2v6Z',
+ text:'M9 4v3h5v12h3V7h5V4H9Zm-6 8h3v7h3v-7h3V9H3v3Z',
+ battery:'M15.67 4H14V2h-4v2H8.33C7.6 4 7 4.6 7 5.33v15.33C7 21.4 7.6 22 8.33 22h7.33c.74 0 1.34-.6 1.34-1.33V5.33C17 4.6 16.4 4 15.67 4Z',
+ code:'M9.4 16.6 4.8 12l4.6-4.6L8 6l-6 6 6 6 1.4-1.4Zm5.2 0 4.6-4.6-4.6-4.6L16 6l6 6-6 6-1.4-1.4Z',
+ info:'M11 7h2v2h-2V7Zm0 4h2v6h-2v-6Zm1-9a10 10 0 1 0 0 20 10 10 0 0 0 0-20Zm0 18a8 8 0 1 1 0-16 8 8 0 0 1 0 16Z',
+ shield:'M12 1 3 5v6c0 5.55 3.84 10.74 9 12 5.16-1.26 9-6.45 9-12V5l-9-4Zm-2 16-4-4 1.41-1.41L10 14.17l6.59-6.59L18 9l-8 8Z',
+ warning:'M1 21h22L12 2 1 21Zm12-3h-2v-2h2v2Zm0-4h-2v-4h2v4Z',
+ bolt:'M7 2v11h3v9l7-12h-4l4-8Z',
+ phone:'M16 1H8a2.5 2.5 0 0 0-2.5 2.5v17A2.5 2.5 0 0 0 8 23h8a2.5 2.5 0 0 0 2.5-2.5v-17A2.5 2.5 0 0 0 16 1Zm-4 21a1.5 1.5 0 1 1 0-3 1.5 1.5 0 0 1 0 3Zm4.5-4h-9V4h9v14Z'
+};
+function icon(name,cls=''){if(VECTORS[name])return VECTORS[name].replace('<svg ',`<svg class="${cls}" aria-hidden="true" `);return `<svg class="${cls}" viewBox="0 0 24 24" aria-hidden="true"><path d="${PATHS[name]||PATHS.chev}"/></svg>`}
+
+// State
+function save(){try{localStorage.setItem('shrobon.app.preferences',JSON.stringify(settings))}catch{}}
+function dark(){return settings.theme==='dark'||settings.theme==='system'&&themeMedia.matches}
+function applyTheme(){phone.classList.toggle('dark',dark());phone.classList.toggle('contrast',settings.contrast);if(!skyHold)phone.dataset.sky=dark()?'night':'day';phone.style.setProperty('--scale',settings.text);phone.dir=language()==='ar'?'rtl':'ltr';document.documentElement.lang=language()}
+function log(message){logs.push(`${new Date().toLocaleTimeString('en-GB')} I  ${message}`)}
+function maxVolume(){return !settings.extra?100:(settings.extended?[115,130,150,175,200,250,300]:[115,130,150,200,300])[settings.level-1]||100}
+function displayValue(key){const v=settings[key];if(key==='balance')return v===0?text('balance_center'):text(v<0?'balance_left_percent':'balance_right_percent',Math.abs(v));if(['gain','voice'].includes(key))return Number(v).toFixed(1)+(key==='gain'?'x':'');if(['frequency','lowfreq'].includes(key))return `${v} Hz`;if(['presence','lowmid','outputgain'].includes(key))return `${v>=0?'+':''}${Number(v).toFixed(1)} dB`;return `${v}%`}
+function fillVars(key,min,max){const p=(settings[key]-min)/(max-min)*100;return key==='balance'?[Math.min(50,p),Math.max(50,p)]:[0,p]}
+
+// Components
+function range(key,label,min,max,step){const [lo,hi]=fillVars(key,min,max);return `<input class="range" type="range" data-key="${key}" data-od-id="${key}-slider" aria-label="${t(label)}" aria-valuetext="${esc(displayValue(key))}" min="${min}" max="${max}" step="${step}" value="${settings[key]}" style="--lo:${lo}%;--hi:${hi}%">`}
+function stepper(key,label,max=100,min=0,step=5){return `<div class="slider-line"><button class="step" data-action="step" data-key="${key}" data-delta="-${step}" data-od-id="${key}-decrease" aria-label="${t('decrease_setting_description',text(label))}" ${settings[key]<=min?'disabled':''}>${icon('minus')}</button>${range(key,label,min,max,step)}<button class="step" data-action="step" data-key="${key}" data-delta="${step}" data-od-id="${key}-increase" aria-label="${t('increase_setting_description',text(label))}" ${settings[key]>=max?'disabled':''}>${icon('plus')}</button></div>`}
+function settingSlider(key,label,max=100){return `<div class="setting-slider" data-od-id="${key}-setting"><div class="tuning-head"><span class="row-title">${t(label)}</span><output data-value="${key}">${esc(displayValue(key))}</output></div>${stepper(key,label,max)}</div>`}
+function switchMark(on){return `<span class="switch ${on?'on':''}" aria-hidden="true">${icon('check')}</span>`}
+function toggle(key,title,summary=''){return `<button class="row-btn" role="switch" aria-checked="${settings[key]}" data-action="toggle" data-key="${key}" data-od-id="${id(title)}"><span class="row-copy"><span class="row-title">${t(title)}</span></span>${switchMark(settings[key])}</button>`}
+function pref(title,summary,action,extra=''){return `<button class="row-btn ${extra}" data-action="${action}" data-od-id="${id(title)}"><span class="row-copy"><span class="row-title">${t(title)}</span>${summary?`<span class="row-summary">${esc(summary)}</span>`:''}</span>${icon('chev','chev flip')}</button>`}
+function group(title,content,glyph){return `<section class="group" data-od-id="section-${id(title)}"><h2 class="group-title" data-od-id="heading-${id(title)}">${icon(glyph)}${t(title)}</h2><div class="card">${content}</div></section>`}
+const rule='<hr class="rule">';
+function deviceLabel(key){if(session==='ACTIVE'&&route==='home')return text(settings[key]==='automatic'?(key==='mic'?'phone_microphone':'wired_headphones'):settings[key]);return text(settings[key])}
+function deviceRows(){return pref('microphone',deviceLabel('mic'),'mic')+rule+pref('audio_output',deviceLabel('output'),'output')}
+function deviceTile(key,title,glyph){return `<button class="row-btn" data-action="${key}" data-od-id="home-${key}" aria-label="${t(title)}, ${esc(deviceLabel(key))}"><span class="tile">${icon(glyph)}</span><span class="row-copy"><span class="row-kicker">${t(title)}</span><span class="row-value">${esc(deviceLabel(key))}</span></span>${icon('chev','chev flip')}</button>`}
+function tuning(key,title,summary,min,max,step){return `<div class="tuning" data-od-id="tuning-${key}"><div class="tuning-head"><span class="tuning-label">${t(title)}</span><output class="tuning-value" data-value="${key}">${esc(displayValue(key))}</output></div>${range(key,title,min,max,step)}</div>`}
+function resetButton(action){return `<button class="outlined" data-action="${action}" data-od-id="${action}">${t('reset_tuning_defaults')}</button>`}
+function levels(value,action){return `<div class="levels" role="radiogroup" aria-label="${t('booster_level')}">${Array.from({length:settings.extended?7:5},(_,i)=>`<button class="level ${value===i+1?'selected':''}" role="radio" aria-checked="${value===i+1}" data-action="${action}" data-level="${i+1}" data-od-id="${action}-${i+1}">${i+1}</button>`).join('')}</div>`}
+function header(title,home=false){if(home)return `<header class="app-header" data-od-id="home-header"><div class="brand"><h1 data-od-id="home-title">Shrobon</h1><p class="tagline">${t('app_tagline')}</p></div><div class="header-actions"><button class="chip-button" data-action="theme-toggle" data-od-id="theme-toggle" aria-label="${t('theme')}: ${t(dark()?'theme_dark':'theme_light')}">${icon(dark()?'ic_theme_moon':'ic_theme_sun','theme-icon')}</button><button class="chip-button" data-action="settings" data-od-id="open-settings" aria-label="${t('open_settings')}">${icon('settings')}</button></div></header>`;return `<header class="app-header secondary" data-od-id="${route}-header"><button class="back" data-action="back" data-od-id="back" aria-label="${t('back')}">${icon('back','flip')}</button><h1 data-od-id="${route}-title">${t(title)}</h1></header>`}
+
+// Screens
+function homeScreen(){const running=['ACTIVE','STARTING'].includes(session),paused=session.startsWith('PAUSED')||session==='DEVICE_DISCONNECTED';
+ const state=session==='ACTIVE'?'active':session==='STARTING'?'starting':paused?'paused':session==='ERROR'?'error':'off';
+ const title=session==='ACTIVE'?'hearing_on':session==='STARTING'?'hearing_starting':paused?'hearing_paused':'hearing_off';
+ const caption=session==='ACTIVE'?'tap_to_stop':session==='STARTING'?'hearing_starting_detail':'tap_to_start';
+ const status=statusError||(session==='ACTIVE'?text('listening'):session==='STARTING'?text('hearing_starting_detail'):session==='PAUSED_USER'?text('hearing_paused_user'):session==='DEVICE_DISCONNECTED'?text('hearing_device_disconnected'):text('ready_to_listen'));
+ const bars=[.45,.7,.95,1,.95,.7,.45].map((p,i)=>`<span style="--i:${i};--profile:${p}"></span>`).join('');
+ return `<section class="screen home" data-od-id="home-screen">${header('app_name',true)}
+<div class="stage" data-od-id="hearing-stage"><div class="stage-art" aria-hidden="true"><div class="sky sky-day"></div><div class="sky sky-night"></div></div><span class="ripples ${session==='ACTIVE'?'on':''}" aria-hidden="true"><i></i><i></i><i></i></span><button class="hearing-toggle ${state}" role="switch" aria-checked="${running}" data-action="hearing" data-od-id="hearing-control">${icon(running?'ic_ear_on':'ic_ear_off')}<span class="hearing-title">${t(title)}</span><span class="hearing-caption">${t(caption)}</span></button></div>
+<div class="status ${state}" data-od-id="hearing-status"><p class="status-label" role="status"><span class="status-dot" aria-hidden="true"></span><span>${esc(status)}</span></p><div class="meter ${session==='ACTIVE'?'active':''}" role="img" aria-label="${t(session==='ACTIVE'?'activity_meter_active':'activity_meter_inactive')}">${bars}</div></div>
+<div class="stack">
+<section class="card card-pad" data-od-id="hearing-volume"><div class="volume-top"><h2 class="t-title">${t('hearing_volume')}</h2><output class="volume-number" data-value="volume">${settings.volume}%</output></div>${stepper('volume','hearing_volume',maxVolume())}${settings.volume>100?`<p class="volume-note t-small">${icon('bolt')}${t('extra_volume_active')}</p>`:''}</section>
+<section class="card" data-od-id="home-devices" aria-label="${t('settings_audio')}">${deviceTile('mic','microphone','mic')}${rule}${deviceTile('output','audio_output','headphones')}</section>
+<section class="card" data-od-id="speech-clarity-card"><button class="row-btn" role="switch" aria-checked="${settings.clarity}" data-action="toggle" data-key="clarity" data-od-id="automatic-speech-enhancement"><span class="tile warm">${icon('wave')}</span><span class="row-copy"><span class="row-title">${t('automatic_speech_enhancement')}</span></span>${switchMark(settings.clarity)}</button></section>
+<section class="card" data-od-id="automatic-voice-preferences"><button class="expand-toggle" data-action="expand" data-od-id="expand-voice-preferences" aria-expanded="${expanded}"><span class="tile">${icon('tune')}</span><span class="row-copy"><span class="row-title">${t('advanced_noise_cancellation')}</span></span>${icon('down','chev')}</button>${expanded?`<div class="tuning-content">${rule}${tuning('noise','noise_suppression_floor','noise_suppression_floor_summary',0,100,5)}${rule}${tuning('gain','distant_voice_sensitivity','distant_voice_sensitivity_summary',1,4,.1)}${rule}${tuning('voice','speech_clarity_boost','speech_clarity_boost_summary',1,2,.1)}${resetButton('reset-home-tuning')}</div>`:''}</section>
+<p class="local-note t-small" data-od-id="local-note">${icon('shield')}${t('local_processing_footer')}</p>
+</div></section>`}
+function settingsScreen(){const textLabel=text(settings.text===1?'text_size_normal':settings.text===1.15?'text_size_large':'text_size_extra_large');
+ const balance=`<div class="setting-slider"><div class="tuning-head"><span class="row-title">${t('left_right_balance')}</span><output data-value="balance">${esc(displayValue('balance'))}</output></div><div class="slider-line"><span class="balance-label" aria-hidden="true">L</span>${range('balance','left_right_balance',-100,100,5)}<span class="balance-label" aria-hidden="true">R</span></div></div>`;
+ const speech=`<button class="expand-toggle" data-action="expand-tuning" data-od-id="expand-speech-tuning" aria-expanded="${tuningOpen}"><span class="row-copy"><span class="row-title">${t('advanced_speech_tuning')}</span></span>${icon('down','chev')}</button>${tuningOpen?`<div class="tuning-content">${rule}${tuning('noise','tuning_suppression','tuning_suppression_summary',0,100,5)}${rule}${tuning('presence','tuning_presence','tuning_presence_summary',0,6,.5)}${rule}${tuning('frequency','tuning_presence_frequency','tuning_presence_frequency_summary',2000,4000,100)}${rule}${tuning('lowmid','tuning_low_mid','tuning_low_mid_summary',-6,0,.5)}${rule}${tuning('lowfreq','tuning_low_mid_frequency','tuning_low_mid_frequency_summary',200,500,25)}${rule}${tuning('outputgain','tuning_output','tuning_output_summary',-12,6,.5)}${resetButton('reset-speech-tuning')}</div>`:''}`;
+ return `<section class="screen" data-od-id="settings-screen">${header('settings')}
+${group('settings_hearing',settingSlider('volume','hearing_volume',maxVolume())+rule+balance+rule+toggle('clarity','automatic_speech_enhancement','automatic_speech_enhancement_summary'),'ic_ear_on')}
+${group('settings_audio',deviceRows()+rule+toggle('extra','volume_booster','volume_booster_summary')+(settings.extra?rule+`<div class="setting-slider"><span class="row-title">${t('booster_level')}</span>${levels(settings.level,'level')}</div>`:''),'headphones')}
+${group('advanced_speech_tuning',speech,'tune')}
+${group('settings_accessibility',pref('language',text(LANGUAGES.find(x=>x[0]===settings.language)?.[1]||'language_system'),'language')+rule+pref('text_size',textLabel,'text')+rule+pref('theme',text('theme_'+settings.theme),'theme')+rule+toggle('contrast','high_contrast','high_contrast_summary')+rule+toggle('haptic','haptic_feedback','haptic_feedback_summary'),'text')}
+${group('settings_behavior',toggle('auto','start_when_device_connects','start_when_device_connects_summary')+rule+pref('background_battery_guidance','','guidance'),'battery')}
+${group('settings_advanced',toggle('advanced','enable_advanced_settings','enable_advanced_settings_summary')+(settings.advanced?rule+settingSlider('left','left_volume')+rule+settingSlider('right','right_volume')+rule+toggle('extended','extended_gain','extended_gain_summary'):''),'code')}
+${group('settings_about',pref('privacy','','privacy')+rule+pref('licenses','','licenses')+rule+pref('diagnostic_logs','','diagnostic_console')+rule+pref('reset_all_settings','','reset','danger'),'info')}
+<p class="credit t-small" data-od-id="developer-credit">${t('settings_credit_footer')}</p></section>`}
+function informationScreen(){const privacy=route==='privacy';let content=`<div class="info-lead">${privacy?`<span class="tile warm">${icon('shield')}</span>`:''}<h2>${t(privacy?'privacy_title':'licenses_title')}</h2><p class="t-body">${t(privacy?'privacy_intro':'licenses_intro_long')}</p></div>${rule}`;
+ if(privacy){for(let i=1;i<=5;i++)content+=`<section class="pillar" data-od-id="privacy-pillar-${i}"><h3>${t('privacy_p'+i+'_title')}</h3><p class="t-small muted">${t('privacy_p'+i+'_desc')}</p></section>`}
+ else{[['Google Oboe (C++ Audio Library)','Apache License 2.0','oboe'],['GTCRN & ONNX Runtime','MIT','df'],['Jetpack Compose & Material Design 3','Apache License 2.0','compose'],['AndroidX Preferences DataStore','Apache License 2.0','datastore'],['Kotlin & Kotlin Coroutines / Flows','Apache License 2.0','kotlin']].forEach(([name,license,key])=>content+=`<section data-od-id="license-${key}"><h3 class="license-name">${esc(name)}</h3><span class="license-tag">${t('license_prefix',license)}</span><p class="t-small muted">${t('license_'+key+'_desc')}</p></section>`);content+=rule+`<section><h3 class="license-name">${t('license_apache_notice_title')}</h3><p class="t-small muted">${t('license_apache_notice_body')}</p></section>`}
+ return `<section class="screen" data-od-id="${route}-screen">${header(route)}<div class="card information">${content}</div></section>`}
+function diagnosticScreen(){return `<section class="console-screen" data-od-id="diagnostic-screen"><header class="console-header"><button class="back" data-action="back" aria-label="${t('back')}" data-od-id="console-back">${icon('back','flip')}</button><h1>${t('diagnostic_console')}</h1><button class="text-button" data-action="copy-logs" data-od-id="copy-logs">${t('copy_logs')}</button><button class="text-button" data-action="clear-logs" data-od-id="clear-logs">${t('clear_logs')}</button></header><div class="console-lines" data-od-id="console-log"><p class="log-line info">Shrobon diagnostic info</p><p class="log-line dim">HTML simulation; no microphone audio captured.</p>${logSnapshot.length?logSnapshot.map(l=>`<p class="log-line">${esc(l)}</p>`).join(''):'<p class="log-line dim">No diagnostic events recorded.</p>'}</div></section>`}
+
+// Sky transition
+const SKY={park:document.getElementById('sky-parking'),cap:document.getElementById('sky-cap'),night:document.getElementById('sky-to-night'),day:document.getElementById('sky-to-day'),fps:30,
+ dusk:[0,0,.009,.021,.039,.061,.088,.121,.157,.198,.24,.287,.336,.385,.437,.489,.541,.594,.645,.694,.743,.788,.83,.867,.901,.931,.956,.975,.988,.997,1],
+ caps:['#FEE0D1','#FEE0D1','#FEDED0','#FDDACE','#FDD5CB','#FBD0C8','#F9CAC6','#F3C3C1','#EBBABC','#E1B0B7','#D6A6B1','#CA9AAC','#BC8EA6','#AE839E','#A07898','#916E91','#83638A','#765A82','#69507A','#5B476F','#4E3E66','#42365D','#372F54','#2D284A','#252243','#1E1E3C','#171A36','#131632','#0F142E','#0B122B','#0B112B']};
+let skyRun=null;
+function palettes(){if(SKY.pal)return SKY.pal;const light={},night={};try{for(const sheet of document.styleSheets)for(const rule of sheet.cssRules){const target=rule.selectorText==='.phone'?light:rule.selectorText==='.phone.dark'?night:null;if(target)for(const name of rule.style)if(name.startsWith('--'))target[name]=rule.style.getPropertyValue(name).trim()}}catch{}return SKY.pal=Object.keys(light).filter(k=>k in night).map(k=>[k,light[k],night[k]])}
+const INK=new Set(['--fg','--muted','--on-accent','--on-accent-soft','--on-coral-soft','--on-warning','--coral-ink','--error']);
+function paintSky(frame,toDark){const last=SKY.dusk.length-1,i=Math.max(0,Math.min(last,toDark?frame:last-frame)),d=SKY.dusk[i],ink=Math.min(1,Math.max(0,(d-.38)/.24));
+ for(const [name,day,night] of palettes()){const k=INK.has(name)?ink*ink*(3-2*ink):d;phone.style.setProperty(name,k<=0?day:k>=1?night:`color-mix(in oklab,${night} ${(k*100).toFixed(1)}%,${day})`)}
+ phone.classList.toggle('dark',d>=.5);SKY.cap.style.background=SKY.caps[i]}
+function clearSky(){for(const [name] of palettes())phone.style.removeProperty(name);if(SKY.cap)SKY.cap.style.background=''}
+function parkSky(){if(!SKY.park||!SKY.cap)return;const slot=route==='home'&&viewport.querySelector('.stage-art')||SKY.park;if(SKY.cap.parentNode!==slot)slot.append(SKY.cap,SKY.night,SKY.day)}
+function endSky(){if(!skyRun)return;const {video}=skyRun;skyRun=null;clearTimeout(skyTimer);video.onended=null;try{video.pause()}catch{}skyHold=false;
+ phone.classList.toggle('dark',dark());phone.dataset.sky=dark()?'night':'day';clearSky();phone.classList.remove('sky-playing');
+ skyTimer=setTimeout(()=>{if(skyRun)return;const hide=()=>{if(!skyRun){video.classList.remove('shown');try{video.currentTime=0}catch{}}};const still=viewport.querySelector(dark()?'.sky-night':'.sky-day');const url=still&&getComputedStyle(still).backgroundImage.match(/url\("?(.*?)"?\)/)?.[1];if(!url)return hide();const img=new Image();img.src=url;img.decode().catch(()=>{}).then(()=>requestAnimationFrame(()=>requestAnimationFrame(hide)))},400)}
+function playSky(toDark){if(skyRun)endSky();clearTimeout(skyTimer);const video=toDark?SKY.night:SKY.day,other=toDark?SKY.day:SKY.night;
+ if(!video?.play||route!=='home'||motionMedia.matches||settings.contrast||video.readyState<2){other?.classList?.remove('shown');return false}
+ const run=skyRun={video,toDark};skyHold=true;phone.dataset.sky=toDark?'night':'day';phone.classList.add('sky-playing');paintSky(0,toDark);
+ try{video.currentTime=0}catch{}video.playbackRate=1;video.classList.add('shown');const drop=()=>{if(skyRun===run)other.classList.remove('shown')};video.requestVideoFrameCallback?video.requestVideoFrameCallback(drop):requestAnimationFrame(drop);
+ const tick=(now,meta)=>{if(skyRun!==run)return;const t=meta?.mediaTime??video.currentTime;paintSky(Math.round(t*SKY.fps),toDark);video.requestVideoFrameCallback?video.requestVideoFrameCallback(tick):requestAnimationFrame(()=>tick())};
+ video.requestVideoFrameCallback?video.requestVideoFrameCallback(tick):requestAnimationFrame(()=>tick());
+ video.onended=()=>{if(skyRun===run){paintSky(SKY.dusk.length-1,toDark);endSky()}};skyTimer=setTimeout(()=>{if(skyRun===run)endSky()},2500);video.play().catch(()=>{if(skyRun===run)endSky()});return true}
+// Rendering
+function render(){const y=viewport.scrollTop,focusId=document.activeElement?.dataset?.odId;applyTheme();viewport.innerHTML=route==='home'?homeScreen():route==='settings'?settingsScreen():route==='diagnostic_console'?diagnosticScreen():informationScreen();parkSky();viewport.scrollTop=y;if(focusId)viewport.querySelector(`[data-od-id="${focusId}"]`)?.focus({preventScroll:true});document.title='Shrobon'+(route==='home'?'':' - '+text(route==='diagnostic_console'?'diagnostic_console':route))}
+function navigate(next,push=true){scrollPositions[route]=viewport.scrollTop;closeDialog();route=next;if(next==='diagnostic_console')logSnapshot=[...logs];render();viewport.scrollTop=scrollPositions[next]||0;if(push)history.pushState({shrobon:next},'',`#${next}`)}
+function back(){if(dialogType){closeDialog();return}if(route!=='home')navigate(route==='settings'?'home':'settings')}
+function showToast(message){clearTimeout(toastTimer);let e=document.getElementById('toast');e.textContent=message;e.hidden=false;toastTimer=setTimeout(()=>e.hidden=true,2500)}
+
+// Dialogs
+function closeDialog(){if(dialogType==='bluetooth'){settings.bluetoothAcknowledged=true;save()}dialogType=null;overlay.hidden=true;overlay.innerHTML='';viewport.inert=false;if(previousFocus?.isConnected)previousFocus.focus({preventScroll:true})}
+function actionButton(action,label,cls=''){return `<button class="text-button ${cls}" data-action="${action}" data-od-id="dialog-${action}">${t(label)}</button>`}
+function showDialog(type){if(!dialogType)previousFocus=document.activeElement;dialogType=type;let title='',body='',sheet=false,actions=actionButton('close','cancel');
+ const options=(items,key,device=false)=>`<div role="radiogroup" class="option-list" aria-label="${t(title)}">${items.map(([value,label,scale])=>{const on=String(settings[key])===String(value);return `<button class="radio-option" role="radio" aria-checked="${on}" data-action="select" data-key="${key}" data-value="${value}" data-od-id="select-${key}-${id(String(value))}"><span class="radio ${on?'selected':''}" aria-hidden="true"></span><span style="flex:1;min-width:0${scale?`;font-size:calc(17px * var(--scale) * ${scale})`:''}">${t(label)}</span>${device&&value!=='automatic'?icon(key==='mic'?'mic':'headphones'):''}</button>`}).join('')}</div>`;
+ if(type==='mic'||type==='output'){sheet=true;title=type==='mic'?'microphone':'audio_output';let items=type==='mic'?['automatic','phone_microphone','wired_headset_microphone','usb_microphone','bluetooth_headset_microphone']:['automatic','wired_headphones','usb_audio','bluetooth_audio','hearing_device'];body=options(items.map(v=>[v,v]),type,true)}
+ if(type==='theme'){sheet=true;title='theme';body=options(['system','light','dark'].map(v=>[v,'theme_'+v]),'theme')}
+ if(type==='text'){sheet=true;title='text_size';body=options([[1,'text_size_normal',1],[1.15,'text_size_large',1.15],[1.3,'text_size_extra_large',1.3]],'text')}
+ if(type==='language'){sheet=true;title='language';body=options(LANGUAGES,'language')}
+ if(type==='bluetooth'){title='bluetooth_delay_title';body=`<p class="t-body">${t('bluetooth_delay_message')}</p>`;actions=actionButton('close','got_it','solid')}
+ if(type==='reset'){title='reset_settings_title';body=`<p class="t-body">${t('reset_all_settings_confirmation')}</p>`;actions+=actionButton('confirm-reset','reset','danger solid')}
+ if(type==='extended'){title='extended_gain_warning_title';body=`<p class="t-body">${t('extended_gain_warning')}</p>`;actions+=actionButton('confirm-extended','i_understand','solid')}
+ if(type==='guidance'){title='background_battery_guidance';body=`<p class="t-body">${t('background_battery_guidance_details')}</p><div class="card">${toggle('reviewed','i_understand')}</div>`;actions=actionButton('close','done','solid')}
+ if(type==='extra'){title='volume_booster_preview_title';body=`<p class="t-body">${t('volume_booster_preview_body')}</p><div class="preview-box"><p class="row-title">${t('booster_level')}</p>${levels(dialogLevel,'preview-level')}</div><button class="outlined" data-action="preview-audio" data-od-id="preview-audio">${t('play_preview')}</button><p id="preview-message" class="t-small muted" role="status"></p>`;actions+=actionButton('confirm-extra','enable_booster','solid')}
+ if(type==='permission'){body=`<div class="permission"><span class="tile">${icon('mic')}</span><p class="t-body"><strong>Allow Shrobon to record audio?</strong></p><div class="permission-actions"><button class="text-button" data-action="allow-mic" data-od-id="allow-microphone">While using the app</button><button class="text-button" data-action="allow-mic" data-od-id="allow-microphone-once">Only this time</button><button class="text-button" data-action="deny-mic" data-od-id="deny-microphone">Don't allow</button></div></div>`;actions=''}
+ if(type==='notification-permission'){body='<p class="t-body">Allow Shrobon to send you notifications?</p>';actions='<button class="text-button" data-action="deny-notifications" data-od-id="deny-notifications">Don\'t allow</button><button class="text-button" data-action="allow-notifications" data-od-id="allow-notifications">Allow</button>'}
+ viewport.inert=true;overlay.hidden=false;overlay.innerHTML=`<section class="dialog ${sheet?'sheet':''}" role="dialog" aria-modal="true" aria-label="${title?t(title):type==='permission'?'Microphone permission':'Notification permission'}" tabindex="-1" data-od-id="dialog-${type}">${title?`<h2 class="${type==='extended'?'warn':''}">${t(title)}</h2>`:''}<div class="dialog-body">${body}</div>${actions?`<div class="dialog-actions">${actions}</div>`:''}</section>`;overlay.querySelector('.dialog').focus({preventScroll:true})}
+
+// Hearing session
+function startHearing(){clearTimeout(startTimer);statusError='';if(!simulatedOutputAvailable){session='ERROR';statusError=text('headphones_required');render();return}if(!permission){showDialog('permission');return}session='STARTING';log('Session STARTING (simulated)');render();startTimer=setTimeout(()=>{session='ACTIVE';log('Session ACTIVE; local DSP state simulated');render()},850)}
+function hearing(){if(['ACTIVE','STARTING'].includes(session)){clearTimeout(startTimer);session='OFF';statusError='';log('Session OFF');render()}else startHearing()}
+function updateValue(key,value){let e=viewport.querySelector(`input[data-key="${key}"]`);let min=e?Number(e.min):0,max=e?Number(e.max):100;value=Math.max(min,Math.min(max,value));if(key==='balance'&&Math.abs(value)<=5)value=0;settings[key]=Number(value.toFixed(2));save();
+ document.querySelectorAll(`[data-value="${key}"]`).forEach(n=>n.textContent=displayValue(key));
+ document.querySelectorAll(`input[data-key="${key}"]`).forEach(n=>{const [lo,hi]=fillVars(key,Number(n.min),Number(n.max));n.value=settings[key];n.style.setProperty('--lo',lo+'%');n.style.setProperty('--hi',hi+'%');n.setAttribute('aria-valuetext',displayValue(key))});
+ viewport.querySelectorAll(`[data-action="step"][data-key="${key}"]`).forEach(n=>n.disabled=Number(n.dataset.delta)<0?value<=min:value>=max)}
+
+// Actions
+async function handleAction(action,button){const key=button?.dataset.key;
+ if(['settings','licenses','privacy','diagnostic_console'].includes(action)){navigate(action);return}
+ if(['mic','output','theme','text','language','guidance','reset'].includes(action)){showDialog(action);return}
+ switch(action){
+ case 'back':back();break;
+ case 'theme-toggle':{const toDark=!dark();endSky();settings.theme=toDark?'dark':'light';save();render();playSky(toDark);break}
+ case 'hearing':hearing();break;
+ case 'expand':expanded=!expanded;render();break;
+ case 'expand-tuning':tuningOpen=!tuningOpen;render();break;
+ case 'step':updateValue(key,settings[key]+Number(button.dataset.delta));break;
+ case 'toggle':if((key==='extra'||key==='extended')&&!settings[key]){dialogLevel=1;showDialog(key);break}settings[key]=!settings[key];if(key==='extra'||key==='extended'){settings.level=Math.min(settings.level,settings.extended?7:5);settings.volume=Math.min(settings.volume,maxVolume())}save();if(key==='reviewed')showDialog('guidance');else render();break;
+ case 'select':settings[key]=key==='text'?Number(button.dataset.value):button.dataset.value;save();closeDialog();render();if(['mic','output'].includes(key)){log(`Selected ${key}: ${settings[key]} (simulated device)`);if(session==='ACTIVE')startHearing();if(settings[key].includes('bluetooth')&&!settings.bluetoothAcknowledged)showDialog('bluetooth')}break;
+ case 'level':settings.level=Number(button.dataset.level);settings.volume=Math.min(settings.volume,maxVolume());save();render();break;
+ case 'preview-level':dialogLevel=Number(button.dataset.level);showDialog('extra');break;
+ case 'preview-audio':document.getElementById('preview-message').textContent=text('preview_unavailable');log('Speech preview unavailable in HTML simulation');break;
+ case 'confirm-extra':settings.extra=true;settings.level=dialogLevel;save();closeDialog();render();break;
+ case 'confirm-extended':settings.extended=true;save();closeDialog();render();break;
+ case 'confirm-reset':settings={...DEFAULTS};save();closeDialog();render();log('Settings reset');break;
+ case 'reset-home-tuning':Object.assign(settings,{noise:85,gain:3,voice:1.5});save();render();break;
+ case 'reset-speech-tuning':Object.assign(settings,{noise:85,presence:3.5,frequency:2400,lowmid:0,lowfreq:350,outputgain:0});save();render();break;
+ case 'close':closeDialog();break;
+ case 'allow-mic':permission=true;closeDialog();if(!notificationsGranted)showDialog('notification-permission');else startHearing();break;
+ case 'deny-mic':closeDialog();session='ERROR';statusError=text('microphone_permission_required');log('Microphone permission denied (simulated)');render();break;
+ case 'allow-notifications':case 'deny-notifications':notificationsGranted=true;closeDialog();startHearing();break;
+ case 'clear-logs':logs=[];logSnapshot=[];render();showToast('Logs cleared');break;
+ case 'copy-logs':{const value=['Shrobon diagnostic info','HTML simulation; no microphone audio captured.',...logSnapshot].join('\n');try{if(navigator.clipboard?.writeText)await navigator.clipboard.writeText(value);else throw Error('Clipboard unavailable');showToast(text('diagnostic_logs_copied'))}catch{showToast('Clipboard unavailable in this preview.')}break}
+ }
+}
+
+// Events
+phone.addEventListener('click',event=>{const button=event.target.closest('[data-action]');if(button&&!button.disabled){if(settings.haptic&&navigator.vibrate)navigator.vibrate(12);handleAction(button.dataset.action,button)}else if(event.target===overlay)closeDialog()});
+phone.addEventListener('input',event=>{if(event.target.matches('input[type="range"]'))updateValue(event.target.dataset.key,Number(event.target.value))});
+phone.addEventListener('change',event=>{if(event.target.matches('input[type="range"]')){log(`${event.target.dataset.key}=${event.target.value}`);if(event.target.dataset.key==='volume')render()}});
+document.addEventListener('keydown',event=>{if(event.key==='Escape'){event.preventDefault();back()}if(event.key==='Tab'&&dialogType){const items=Array.from(overlay.querySelectorAll('button:not(:disabled),input'));if(!items.length){event.preventDefault();return}const first=items[0],last=items[items.length-1];if(event.shiftKey&&(document.activeElement===first||document.activeElement===overlay.querySelector('.dialog'))){event.preventDefault();last.focus()}else if(!event.shiftKey&&document.activeElement===last){event.preventDefault();first.focus()}}});
+window.addEventListener('popstate',event=>{navigate(event.state?.shrobon||'home',false)});
+themeMedia.addEventListener('change',()=>{if(settings.theme==='system')render()});
+history.replaceState({shrobon:'home'},'',location.pathname+location.search);
+render();
+</script>
+</body>
+</html>

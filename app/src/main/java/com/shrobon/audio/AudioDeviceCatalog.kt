@@ -69,6 +69,8 @@ data class AudioDeviceOption(
 data class AudioDeviceSnapshot(
     val inputs: List<AudioDeviceOption> = emptyList(),
     val outputs: List<AudioDeviceOption> = emptyList(),
+    val inputRoutes: List<AudioDeviceOption> = inputs,
+    val outputRoutes: List<AudioDeviceOption> = outputs,
 ) {
     fun inputForKey(key: String?): AudioDeviceOption? =
         key?.let { selected -> optionsForKey(inputs, selected, AudioDeviceDirection.Input) }
@@ -77,10 +79,10 @@ data class AudioDeviceSnapshot(
         key?.let { selected -> optionsForKey(outputs, selected, AudioDeviceDirection.Output) }
 
     fun inputForId(id: Int?): AudioDeviceOption? =
-        id?.let { routed -> inputs.firstOrNull { it.id == routed } }
+        id?.let { routed -> inputRoutes.firstOrNull { it.id == routed } }
 
     fun outputForId(id: Int?): AudioDeviceOption? =
-        id?.let { routed -> outputs.firstOrNull { it.id == routed } }
+        id?.let { routed -> outputRoutes.firstOrNull { it.id == routed } }
 }
 
 class AudioDeviceCatalog(context: Context) : Closeable {
@@ -137,13 +139,16 @@ class AudioDeviceCatalog(context: Context) : Closeable {
             .filter(AudioDeviceInfo::isSource)
             .sortedWith(audioDeviceComparator(AudioDeviceDirection.Input))
             .map { it.toOption(AudioDeviceDirection.Input, batteryPercentage(it)) }
-            .distinctBy(AudioDeviceOption::kind)
         val outputs = audioManager.getDevices(AudioManager.GET_DEVICES_OUTPUTS)
             .filter(AudioDeviceInfo::isSink)
             .sortedWith(audioDeviceComparator(AudioDeviceDirection.Output))
             .map { it.toOption(AudioDeviceDirection.Output, batteryPercentage(it)) }
-            .distinctBy(AudioDeviceOption::kind)
-        return AudioDeviceSnapshot(inputs = inputs, outputs = outputs)
+        return AudioDeviceSnapshot(
+            inputs = inputs.distinctBy(AudioDeviceOption::kind),
+            outputs = outputs.distinctBy(AudioDeviceOption::kind),
+            inputRoutes = inputs,
+            outputRoutes = outputs,
+        )
     }
 
     @SuppressLint("MissingPermission")
