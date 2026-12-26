@@ -1,5 +1,10 @@
 # Shrobon update logs
 
+## 2026-12-26 | README wording | 1.0.1 (28)
+
+- Removed the opening slogan from the Nira section. Applied the documentation patch increment. The published 1.0.0 release is unchanged.
+- `gradlew.bat assembleDebug` passed. No runtime changes or device tests.
+
 ## 2026-12-26 | Shrobon 1.0.0 (27)
 
 - First stable release. Advanced the major version for the 1.0 milestone. The intermediate 0.18.2 (26) screenshot build was never published.

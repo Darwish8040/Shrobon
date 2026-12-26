@@ -15,8 +15,6 @@ Shrobon uses your phone’s microphone to pick up a conversation, reduce backgro
 
 ## Nira
 
-**The voice across the table should be louder than the room.**
-
 Nira is Shrobon’s flagship custom noise cancellation model, built for low-latency listening and rich, natural speech. It softens the clatter of a busy café and brings quieter words forward as the conversation changes. You choose how much of the world around you stays in the mix.
 
 All of it runs on your phone, even in airplane mode.
