@@ -20,7 +20,7 @@ int main(int argc, char **argv) {
     for (float x : output)
       assert(std::isfinite(x) && std::abs(x) < 1e-9F);
     assert(meta.abi_version == 1 && meta.delay_samples == 828);
-    assert(std::abs(meta.attenuation_limit_db - 34.2F) < 0.001F);
+    assert(std::abs(meta.attenuation_limit_db - 34.8F) < 0.001F);
   }
   shrobon::HearingDspProcessor dsp;
   dsp.configure(48000);
@@ -30,8 +30,7 @@ int main(int argc, char **argv) {
     for (int i = 0; i < 768; ++i)
       input[i] = 0.0001F * std::sin((frame * 768 + i) * 0.07F);
     assert(engine.process(input.data(), output.data(), meta));
-    // Speech evidence must never lower suppression and expose residual noise.
-    assert(std::abs(meta.attenuation_limit_db - 34.2F) < 0.001F);
+    assert(std::abs(meta.attenuation_limit_db - 34.8F) < 0.001F);
     for (float x : output) {
       const float y = shrobon::limitSample(
           dsp.processAfterEnhancement(x, frame % 2 == 0, 2, meta.activity));
@@ -67,8 +66,6 @@ int main(int argc, char **argv) {
     for (float x : output)
       assert(x == 0);
   }
-  // Timing instrumentation overhead is desktop-only; no audio or payload
-  // logging.
   volatile int64_t count = 0;
   const auto start = std::chrono::steady_clock::now();
   for (int i = 0; i < 100000; ++i) {

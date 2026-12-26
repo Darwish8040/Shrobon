@@ -43,13 +43,13 @@
     <string name="hearing_paused_call">通话期间暂停</string>
     <string name="hearing_paused_mic_conflict">麦克风不可用。请检查所选设备和其他应用。</string>
     <string name="hearing_paused_thermal">手机降温期间暂停</string>
-    <string name="hearing_device_disconnected">听力辅助已停止 — 音频设备已断开。</string>
+    <string name="hearing_device_disconnected">听力辅助已停止: 音频设备已断开。</string>
     <string name="hearing_audio_error">无法启动助听功能</string>
     <string name="microphone_permission_required">助听功能需要麦克风权限</string>
     <string name="hearing_notification_channel">助听功能</string>
     <string name="hearing_notification_channel_description">实时麦克风助听功能</string>
-    <string name="hearing_notification_on">Shrobon — 听力辅助已开启</string>
-    <string name="hearing_notification_paused">Shrobon — 听力辅助已暂停</string>
+    <string name="hearing_notification_on">Shrobon: 听力辅助已开启</string>
+    <string name="hearing_notification_paused">Shrobon: 听力辅助已暂停</string>
     <string name="settings_hearing">听力</string>
     <string name="settings_audio">音频设备</string>
     <string name="settings_accessibility">无障碍</string>
@@ -116,11 +116,9 @@
     <string name="reset_settings_title">重置设置？</string>
     <string name="reset_all_settings_confirmation">将所有 Shrobon 偏好设置恢复为默认值？此操作无法撤销。</string>
     <string name="local_processing_footer">音频处理完全在您的手机本地完成。</string>
-    <string name="settings_credit_footer">由 Mahmud Darwish 在孟加拉国制造。</string>
+    <string name="settings_credit_footer">由 Darwish 开发</string>
     <string name="developer">开发者</string>
     <string name="country">国家/地区</string>
-    <string name="developer_country">孟加拉国</string>
-    <string name="made_in_bangladesh">孟加拉国制造</string>
     <string name="licenses_intro">Shrobon 使用开源软件组件。</string>
     <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · GTCRN · ONNX Runtime</string>
     <string name="apache_license_notice">这些组件按各自的开源许可证提供。</string>
@@ -134,7 +132,7 @@
     <string name="bluetooth_audio">蓝牙音频</string>
     <string name="hearing_device">助听设备</string>
     <string name="other_audio_output">其他音频输出</string>
-    <string name="named_audio_device">%1$s — %2$s</string>
+    <string name="named_audio_device">%1$s: %2$s</string>
     <string name="selected_device_unavailable">音频设备不可用</string>
     <string name="device_unavailable_prompt">选择其他输出设备以启动听力辅助。</string>
     <string name="choose_device">选择</string>
@@ -217,4 +215,8 @@
     <string name="tuning_output_summary">相对于当前默认值调整语音处理后的音量。增益过高也会放大噪声，并可能触发限幅器压平峰值。</string>
     <string name="tuning_db">%1$+.1f dB</string>
     <string name="tuning_hz">%1$d Hz</string>
+    <string name="noise_cancellation_model">降噪模型</string>
+    <string name="nira_requirements">Nira 需要搭载 Android 10 或更高版本的 ARM64 设备。</string>
+    <string name="model_quality">高音质</string>
+    <string name="model_fast">快速</string>
 </resources>

@@ -9,6 +9,7 @@
 #include "SpeechClaritySwitch.h"
 #include "DspMailbox.h"
 #include "GtcrnProcessor.h"
+#include "NiraProcessor.h"
 #include <chrono>
 
 #include <algorithm>
@@ -41,7 +42,7 @@ constexpr char kSpeechEnhancementAsset[] =
     "gtcrn_502ebfab.onnx";
 constexpr int32_t kSpeechEnhancementSampleRate = 48000;
 constexpr int32_t kSpeechEnhancementFrameSize = 768;
-constexpr int64_t kMaximumModelBytes = 16LL * 1024LL * 1024LL;
+constexpr int64_t kMaximumModelBytes = 32LL * 1024LL * 1024LL;
 
 JavaVM *gJavaVm = nullptr;
 
@@ -51,14 +52,17 @@ public:
         release();
     }
 
-    bool configure(AAssetManager *assetManager, int32_t sampleRate) {
+    bool configure(JNIEnv *env, AAssetManager *assetManager, int32_t sampleRate, int32_t model) {
         release();
+        mUseNira = model == 1;
+        mFrameSize = mUseNira ? NiraProcessor::Hop : kSpeechEnhancementFrameSize;
+        if (model < 0 || model > 1 || (mUseNira && !NiraProcessor::supported())) return false;
         if (assetManager == nullptr || sampleRate != kSpeechEnhancementSampleRate) {
             return false;
         }
         AAsset *asset = AAssetManager_open(
             assetManager,
-            kSpeechEnhancementAsset,
+            mUseNira ? "nira_quality.onnx" : kSpeechEnhancementAsset,
             AASSET_MODE_BUFFER
         );
         if (asset == nullptr) return false;
@@ -83,7 +87,10 @@ public:
             release();
             return false;
         }
-        if (!mModel.configure(mModelBytes.data(), mModelBytes.size())) {
+        const bool configured = mUseNira
+            ? mNira.configure(env, mModelBytes.data(), mModelBytes.size())
+            : mModel.configure(mModelBytes.data(), mModelBytes.size());
+        if (!configured) {
             release();
             return false;
         }
@@ -93,6 +100,7 @@ public:
     }
 
     void release() {
+        mNira.release();
         mModel.release();
         mModelBytes.clear();
         mModelBytes.shrink_to_fit();
@@ -109,13 +117,17 @@ public:
 
         mInputFrame[static_cast<size_t>(mInputCount++)] =
             std::clamp(safeInput, -1.0F, 1.0F);
-        if (mInputCount == kSpeechEnhancementFrameSize) {
+        if (mInputCount == mFrameSize) {
             const auto started = std::chrono::steady_clock::now();
-            const bool processed = mModel.process(mInputFrame.data(), mOutputFrame.data(), mMetadata);
+            const bool processed = mUseNira
+                ? mNira.process(mInputFrame.data(), mOutputFrame.data(), mMetadata)
+                : mModel.process(mInputFrame.data(), mOutputFrame.data(), mMetadata);
             const auto micros = std::chrono::duration_cast<std::chrono::microseconds>(
                 std::chrono::steady_clock::now() - started).count();
-            mFrameMicros = static_cast<uint32_t>(std::min<int64_t>(micros, UINT32_MAX));
-            if (micros > 16000) ++mDeadlineOverruns;
+            mFrameMicros = mUseNira ? mNira.frameMicros()
+                : static_cast<uint32_t>(std::min<int64_t>(micros, UINT32_MAX));
+            if (mUseNira) mDeadlineOverruns += mNira.takeOverruns();
+            else if (micros > 16000) ++mDeadlineOverruns;
             mInputCount = 0;
             mOutputIndex = 0;
             if (!processed || mMetadata.abi_version != 1) {
@@ -125,19 +137,26 @@ public:
                 return 0.0F;
             }
         }
-        if (mOutputIndex >= kSpeechEnhancementFrameSize) return 0.0F;
+        if (mOutputIndex >= mFrameSize) return 0.0F;
         const float enhanced = mOutputFrame[static_cast<size_t>(mOutputIndex++)];
         return std::isfinite(enhanced) ? enhanced : 0.0F;
     }
 
     bool available() const { return mAvailable; }
+    bool isNira() const { return mUseNira; }
+    uint32_t niraProcessedFrames() const { return mUseNira ? mNira.processedFrames() : 0; }
+    uint32_t niraExpiredFrames() const { return mUseNira ? mNira.expiredFrames() : 0; }
     void resetForSwitch() {
-        mModel.resetStreamingState();
+        if (mUseNira) mNira.resetStreamingState();
+        else mModel.resetStreamingState();
         resetStreamingState();
     }
 
     float activity() const { return mMetadata.activity; }
-    void setSuppression(float preference) { mModel.setSuppression(preference); }
+    void setSuppression(float preference) {
+        if (mUseNira) mNira.setSuppression(preference);
+        else mModel.setSuppression(preference);
+    }
     uint32_t takeDeadlineOverruns() { const auto v = mDeadlineOverruns; mDeadlineOverruns = 0; return v; }
     uint32_t frameMicros() const { return mFrameMicros; }
 
@@ -152,7 +171,7 @@ private:
         mInputFrame.fill(0.0F);
         mOutputFrame.fill(0.0F);
         mInputCount = 0;
-        mOutputIndex = kSpeechEnhancementFrameSize;
+        mOutputIndex = mFrameSize;
         mMetadata = {};
         mFrameMicros = mDeadlineOverruns = 0;
     }
@@ -161,6 +180,9 @@ private:
     uint32_t mFrameMicros = 0, mDeadlineOverruns = 0;
     std::vector<unsigned char> mModelBytes;
     GtcrnProcessor mModel;
+    NiraProcessor mNira;
+    bool mUseNira = false;
+    int32_t mFrameSize = kSpeechEnhancementFrameSize;
     std::array<float, kSpeechEnhancementFrameSize> mInputFrame{};
     std::array<float, kSpeechEnhancementFrameSize> mOutputFrame{};
     int32_t mInputCount = 0;
@@ -177,7 +199,7 @@ public:
           mAssetManager(AAssetManager_fromJava(env, assetManager)),
           mCallback(env->NewGlobalRef(callback)) {
         jclass callbackClass = env->GetObjectClass(callback);
-        mErrorMethod = env->GetMethodID(callbackClass, "onNativeAudioError", "(I)V");
+        mErrorMethod = env->GetMethodID(callbackClass, "onNativeAudioError", "(IJ)V");
         env->DeleteLocalRef(callbackClass);
     }
 
@@ -197,6 +219,7 @@ public:
     }
 
     jint startEngine(
+        JNIEnv *env,
         float hearingGain,
         bool speechEqualizerEnabled,
         float boosterGain,
@@ -215,10 +238,14 @@ public:
         int32_t defaultFramesPerBurst,
         int32_t inputDeviceId,
         int32_t outputDeviceId,
-        bool communicationRoute
+        bool communicationRoute,
+        int32_t speechEnhancementModel,
+        bool forceCompatibilityMode,
+        int64_t streamGeneration
     ) {
         std::lock_guard<std::mutex> lock(mStreamMutex);
         closeStreamsLocked();
+        mStreamGeneration.store(streamGeneration, std::memory_order_release);
 
         if (defaultSampleRate > 0) {
             oboe::DefaultStreamValues::SampleRate = defaultSampleRate;
@@ -254,17 +281,16 @@ public:
         mCommunicationRoute = communicationRoute;
 
         const bool hasRequestedRoute = inputDeviceId > 0 || outputDeviceId > 0;
-        oboe::Result result = openStreamsLocked(mCommunicationRoute, true);
+        oboe::Result result = openStreamsLocked(mCommunicationRoute || forceCompatibilityMode, true);
         bool routeFallback = false;
         if (result != oboe::Result::OK) {
             closeStreamsLocked();
-            // A prepared communication route can reject explicit device IDs.
-            // The service verifies the actual headset IDs before enabling gain.
+            // Verify the actual headset IDs before enabling gain on a fallback route.
             result = openStreamsLocked(true, !mCommunicationRoute);
         }
         if (result != oboe::Result::OK && hasRequestedRoute && !mCommunicationRoute) {
             closeStreamsLocked();
-            result = openStreamsLocked(false, false);
+            result = openStreamsLocked(forceCompatibilityMode, false);
             routeFallback = true;
             if (result != oboe::Result::OK) {
                 closeStreamsLocked();
@@ -293,8 +319,10 @@ public:
         mDspProcessor.setTuning(distantVoiceBoost, speechClarityBoost);
         mDspProcessor.setSpeechTuning(presenceGainDb, presenceFrequencyHz, lowMidCutDb, lowMidFrequencyHz, outputGainDb);
         const bool enhancementAvailable = mSpeechEnhancer.configure(
+            env,
             mAssetManager,
-            mSampleRate
+            mSampleRate,
+            speechEnhancementModel
         );
         mClaritySwitch.reset(speechEqualizerEnabled, mSampleRate);
         if (!enhancementAvailable && speechEqualizerEnabled) {
@@ -302,6 +330,7 @@ public:
             return kStartEnhancementError;
         }
 
+        mErrorStream.store(mOutputStream.get(), std::memory_order_release);
         result = oboe::FullDuplexStream::start();
         if (result != oboe::Result::OK) {
             closeStreamsLocked();
@@ -364,7 +393,12 @@ public:
         return mEnhancementFailureDetected.exchange(false, std::memory_order_acq_rel);
     }
 
-    std::array<jlong, 9> diagnostics() {
+    int64_t inputFramesRead() {
+        std::lock_guard<std::mutex> lock(mStreamMutex);
+        return mInputStream ? mInputStream->getFramesRead() : 0;
+    }
+
+    std::array<jlong, 12> diagnostics() {
         std::lock_guard<std::mutex> lock(mStreamMutex);
         const auto xruns = [](const std::shared_ptr<oboe::AudioStream>& stream) -> jlong {
             if (!stream) return -1;
@@ -373,7 +407,9 @@ public:
         };
         return {mMissingInputFrames.load(), xruns(mInputStream), xruns(mOutputStream),
                 mModelFailures.load(), mFeedbackMutes.load(), mInferenceOverruns.load(),
-                mCallbackOverruns.load(), mLastInferenceMicros.load(), mLastCallbackMicros.load()};
+                mCallbackOverruns.load(), mLastInferenceMicros.load(), mLastCallbackMicros.load(),
+                mSpeechEnhancer.niraProcessedFrames(), mSpeechEnhancer.niraExpiredFrames(),
+                mInputStream ? mInputStream->getFramesRead() : 0};
     }
 
     oboe::DataCallbackResult onBothStreamsReady(
@@ -420,7 +456,9 @@ public:
             const float enhanced = mClaritySwitch.process(
                 inputSample, speechEqualizerEnabled,
                 [this](float sample) {
-                    return mSpeechEnhancer.process(mDspProcessor.conditionInput(sample));
+                    return mSpeechEnhancer.process(mSpeechEnhancer.isNira()
+                        ? std::clamp(sample, -1.0F, 1.0F)
+                        : mDspProcessor.conditionInput(sample));
                 },
                 [this]() {
                     mSpeechEnhancer.resetForSwitch();
@@ -435,7 +473,7 @@ public:
                 mEnhancementFailureDetected.store(true, std::memory_order_release);
                 mFadeFrame = 0;
             }
-            const float processed = mDspProcessor.processAfterEnhancement(
+            const float processed = mSpeechEnhancer.isNira() ? enhanced * boosterGain : mDspProcessor.processAfterEnhancement(
                 enhanced,
                 mClaritySwitch.enabled(),
                 boosterGain,
@@ -508,11 +546,13 @@ public:
 
     void onErrorBeforeClose(oboe::AudioStream *, oboe::Result) override {}
 
-    void onErrorAfterClose(oboe::AudioStream *, oboe::Result error) override {
+    void onErrorAfterClose(oboe::AudioStream *stream, oboe::Result error) override {
+        const auto generation = mStreamGeneration.load(std::memory_order_acquire);
+        if (mErrorStream.load(std::memory_order_acquire) != stream) return;
         if (mExpectedClose.load(std::memory_order_acquire)) return;
         notifyError(error == oboe::Result::ErrorDisconnected
             ? kNativeDisconnected
-            : kNativeFatalError);
+            : kNativeFatalError, generation);
     }
 
 private:
@@ -634,6 +674,7 @@ private:
 
     void closeStreamsLocked() {
         mExpectedClose.store(true, std::memory_order_release);
+        mErrorStream.store(nullptr, std::memory_order_release);
         if (mRunning) {
             oboe::FullDuplexStream::stop();
             mRunning = false;
@@ -661,13 +702,13 @@ private:
         mDspProcessor.reset();
     }
 
-    void notifyError(jint errorCode) {
+    void notifyError(jint errorCode, int64_t generation) {
         std::lock_guard<std::mutex> lock(mCallbackMutex);
         if (mCallback == nullptr || mErrorMethod == nullptr || gJavaVm == nullptr) return;
 
         JNIEnv *env = getEnvironment();
         if (env != nullptr) {
-            env->CallVoidMethod(mCallback, mErrorMethod, errorCode);
+            env->CallVoidMethod(mCallback, mErrorMethod, errorCode, static_cast<jlong>(generation));
             if (env->ExceptionCheck()) env->ExceptionClear();
         }
         detachEnvironmentIfNeeded();
@@ -708,6 +749,8 @@ private:
     std::atomic<bool> mFeedbackDetected{false};
     std::atomic<bool> mEnhancementFailureDetected{false};
     std::atomic<bool> mExpectedClose{true};
+    std::atomic<oboe::AudioStream *> mErrorStream{nullptr};
+    std::atomic<int64_t> mStreamGeneration{0};
     int64_t mFadeFrame = 0;
     int64_t mFadeFrameCount = 1;
     int64_t mFeedbackRiskFrames = 0;
@@ -734,7 +777,7 @@ ShrobonAudioEngine *engineFromHandle(jlong handle) {
     return reinterpret_cast<ShrobonAudioEngine *>(handle);
 }
 
-}  // namespace
+}
 
 extern "C" JNIEXPORT jint JNICALL JNI_OnLoad(JavaVM *vm, void *) {
     gJavaVm = vm;
@@ -758,7 +801,7 @@ Java_com_shrobon_audio_NativeAudioEngine_nativeDestroy(JNIEnv *, jobject, jlong 
 
 extern "C" JNIEXPORT jint JNICALL
 Java_com_shrobon_audio_NativeAudioEngine_nativeStart(
-    JNIEnv *,
+    JNIEnv *env,
     jobject,
     jlong handle,
     jfloat hearingGain,
@@ -779,12 +822,16 @@ Java_com_shrobon_audio_NativeAudioEngine_nativeStart(
     jint defaultFramesPerBurst,
     jint inputDeviceId,
     jint outputDeviceId,
-    jboolean communicationRoute
+    jboolean communicationRoute,
+    jint speechEnhancementModel,
+    jboolean forceCompatibilityMode,
+    jlong streamGeneration
 ) {
     auto *engine = engineFromHandle(handle);
     return engine == nullptr
         ? kStartStreamError
         : engine->startEngine(
+            env,
             hearingGain,
             speechEqualizerEnabled == JNI_TRUE,
             boosterGain,
@@ -803,9 +850,133 @@ Java_com_shrobon_audio_NativeAudioEngine_nativeStart(
             defaultFramesPerBurst,
             inputDeviceId,
             outputDeviceId,
-            communicationRoute == JNI_TRUE
+            communicationRoute == JNI_TRUE,
+            speechEnhancementModel,
+            forceCompatibilityMode == JNI_TRUE,
+            streamGeneration
         );
 }
+
+extern "C" JNIEXPORT jboolean JNICALL
+Java_com_shrobon_audio_NativeAudioEngine_00024Companion_isNiraSupported(JNIEnv *, jobject) {
+    return NiraProcessor::supported() ? JNI_TRUE : JNI_FALSE;
+}
+
+#ifndef NDEBUG
+extern "C" JNIEXPORT jfloatArray JNICALL
+Java_com_shrobon_audio_NiraRecordingEvaluationTest_processFixture(
+    JNIEnv *env, jobject, jobject assets, jfloatArray recording, jfloat strength
+) {
+    auto manager = AAssetManager_fromJava(env, assets);
+    auto asset = AAssetManager_open(manager, "nira_quality.onnx", AASSET_MODE_BUFFER);
+    if (asset == nullptr || recording == nullptr) return nullptr;
+    const auto length = AAsset_getLength64(asset);
+    std::vector<uint8_t> bytes(static_cast<size_t>(length));
+    const auto read = AAsset_read(asset, bytes.data(), bytes.size());
+    AAsset_close(asset);
+    NiraProcessor processor;
+    if (read != length || !processor.configure(env, bytes.data(), bytes.size())) return nullptr;
+    const auto samples = env->GetArrayLength(recording);
+    if (samples <= 0 || samples > 48000 * 180 || !std::isfinite(strength)) return nullptr;
+    std::vector<float> input(static_cast<size_t>(samples));
+    env->GetFloatArrayRegion(recording, 0, samples, input.data());
+    if (env->ExceptionCheck()) return nullptr;
+    const size_t paddedSamples = ((input.size() + NiraProcessor::Hop - 1) / NiraProcessor::Hop + 50) * NiraProcessor::Hop;
+    input.resize(paddedSamples, 0.0F);
+    std::vector<float> output(paddedSamples);
+    for (size_t offset = 0; offset < paddedSamples; offset += NiraProcessor::Hop) {
+        if (!processor.processSynchronouslyForTesting(input.data() + offset, output.data() + offset,
+                                                       std::clamp(strength, 0.0F, 100.0F))) return nullptr;
+    }
+    auto result = env->NewFloatArray(static_cast<jsize>(paddedSamples));
+    if (result) env->SetFloatArrayRegion(result, 0, static_cast<jsize>(paddedSamples), output.data());
+    return result;
+}
+
+extern "C" JNIEXPORT jfloatArray JNICALL
+Java_com_shrobon_audio_NiraModelTest_noiseProbe(JNIEnv *env, jobject, jobject assets) {
+    std::array<float, 7> result{};
+    auto manager = AAssetManager_fromJava(env, assets);
+    auto asset = AAssetManager_open(manager, "nira_quality.onnx", AASSET_MODE_BUFFER);
+    if (asset != nullptr) {
+        const auto length = AAsset_getLength64(asset);
+        std::vector<uint8_t> bytes(static_cast<size_t>(length));
+        const auto read = AAsset_read(asset, bytes.data(), bytes.size());
+        AAsset_close(asset);
+        for (int trial = 0; trial < 3 && read == length; ++trial) {
+            NiraProcessor processor;
+            if (!processor.configure(env, bytes.data(), bytes.size())) break;
+            std::array<float, NiraProcessor::Hop> input{}, output{};
+            HearingDspProcessor previousPlayback;
+            previousPlayback.configure(48000);
+            previousPlayback.setTuning(3.0F, 1.5F);
+            uint32_t random = 0x53A17U;
+            double inputEnergy = 0.0, outputEnergy = 0.0, previousPlaybackEnergy = 0.0;
+            const float strength = trial == 0 ? 0.0F : trial == 1 ? 85.0F : 100.0F;
+            for (int frame = 0; frame < 300; ++frame) {
+                for (float &sample : input) {
+                    random = random * 1664525U + 1013904223U;
+                    sample = (static_cast<float>(random >> 8U) / 8388608.0F - 1.0F) * 0.05F;
+                }
+                if (!processor.processSynchronouslyForTesting(input.data(), output.data(), strength)) break;
+                result[trial * 2] += 1.0F;
+                for (size_t sample = 0; sample < input.size(); ++sample) {
+                    const float previous = previousPlayback.processAfterEnhancement(output[sample], true, 3.0F, 1.0F);
+                    if (frame >= 100) {
+                        inputEnergy += input[sample] * input[sample];
+                        outputEnergy += output[sample] * output[sample];
+                        previousPlaybackEnergy += previous * previous;
+                    }
+                }
+            }
+            result[trial * 2 + 1] = inputEnergy > 0.0 ? static_cast<float>(std::sqrt(outputEnergy / inputEnergy)) : -1.0F;
+            if (trial == 1 && inputEnergy > 0.0) result[6] = static_cast<float>(std::sqrt(previousPlaybackEnergy / inputEnergy));
+        }
+    }
+    auto values = env->NewFloatArray(static_cast<jsize>(result.size()));
+    if (values) env->SetFloatArrayRegion(values, 0, static_cast<jsize>(result.size()), result.data());
+    return values;
+}
+
+extern "C" JNIEXPORT jfloatArray JNICALL
+Java_com_shrobon_audio_NiraModelTest_probe(JNIEnv *env, jobject, jobject assets) {
+    auto manager = AAssetManager_fromJava(env, assets);
+    auto asset = AAssetManager_open(manager, "nira_quality.onnx", AASSET_MODE_BUFFER);
+    std::array<float, 5> result{};
+    if (asset != nullptr) {
+        const auto length = AAsset_getLength64(asset);
+        std::vector<uint8_t> bytes(static_cast<size_t>(length));
+        const auto read = AAsset_read(asset, bytes.data(), bytes.size());
+        AAsset_close(asset);
+        NiraProcessor processor;
+        if (read == length && processor.configure(env, bytes.data(), bytes.size())) {
+            std::array<float, NiraProcessor::Hop> input{}, output{};
+            ShrobonDfMetadata metadata{};
+            for (int frame = 0; frame < 80; ++frame) {
+                for (int sample = 0; sample < NiraProcessor::Hop; ++sample) {
+                    const float time = static_cast<float>(frame * NiraProcessor::Hop + sample) / 48000.0F;
+                    input[sample] = 0.1F * std::sin(2.0F * 3.14159265F * 190.0F * time);
+                }
+                if (frame == 30) processor.setSuppression(0.5F);
+                if (frame == 40) processor.stallWorkerForTesting(100);
+                if (frame == 50) processor.resetStreamingState();
+                if (!processor.process(input.data(), output.data(), metadata)) break;
+                result[0] += 1.0F;
+                for (const float sample : output) {
+                    if (!std::isfinite(sample)) result[1] += 1.0F;
+                    result[2] += sample * sample;
+                }
+                result[3] = static_cast<float>(processor.frameMicros());
+                std::this_thread::sleep_for(std::chrono::milliseconds(frame >= 40 && frame < 46 ? 10 : 60));
+            }
+            result[4] = static_cast<float>(processor.expiredFramesForTesting());
+        }
+    }
+    auto values = env->NewFloatArray(static_cast<jsize>(result.size()));
+    if (values) env->SetFloatArrayRegion(values, 0, static_cast<jsize>(result.size()), result.data());
+    return values;
+}
+#endif
 
 extern "C" JNIEXPORT void JNICALL
 Java_com_shrobon_audio_NativeAudioEngine_nativeStop(JNIEnv *, jobject, jlong handle) {
@@ -882,6 +1053,12 @@ Java_com_shrobon_audio_NativeAudioEngine_nativeGetOutputDeviceId(
 ) {
     auto *engine = engineFromHandle(handle);
     return engine == nullptr ? 0 : engine->outputDeviceId();
+}
+
+extern "C" JNIEXPORT jlong JNICALL
+Java_com_shrobon_audio_NativeAudioEngine_nativeGetInputFramesRead(JNIEnv *, jobject, jlong handle) {
+    auto *engine = engineFromHandle(handle);
+    return engine == nullptr ? 0 : engine->inputFramesRead();
 }
 
 extern "C" JNIEXPORT jfloat JNICALL

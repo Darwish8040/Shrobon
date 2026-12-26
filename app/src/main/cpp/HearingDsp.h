@@ -234,4 +234,4 @@ private:
   float mEnvelope = 0, mCompressorEnvelope = 0, mOptionalMix = 0;
   float mVoiceGain = 1, mMaximumVoiceGain = 3.0F, mVoiceTarget = 0.045F;
 };
-} // namespace shrobon
+}

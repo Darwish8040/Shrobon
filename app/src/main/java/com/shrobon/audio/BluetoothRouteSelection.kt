@@ -26,8 +26,7 @@ internal object BluetoothRouteSelection {
         requestedOutputIsMedia: Boolean,
     ): Int? {
         val pairedOutputId = match(input, outputs) ?: return null
-        // A2DP is playback-only; headset capture must use the selected microphone's
-        // paired call output. Cross-profile names and addresses need not match.
+        // Headset capture requires its paired call output. A2DP is playback-only.
         if (requestedOutputIsMedia) return pairedOutputId
         return pairedOutputId.takeIf { match(requestedOutput, outputs) == it }
     }

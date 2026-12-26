@@ -7,14 +7,12 @@ namespace shrobon {
 struct DspSettings {
   float hearingGain = 0, enabled = 1, booster = 1, left = 1, right = 1,
         balance = 0;
-  float suppression = 0.85F, maximumVoiceGain = 3.0F, voiceTarget = 1.5F;
+  float suppression = 0.90F, maximumVoiceGain = 3.0F, voiceTarget = 1.5F;
   float presenceGainDb = 3.5F, presenceFrequencyHz = 2400, lowMidCutDb = 0,
         lowMidFrequencyHz = 350, outputGainDb = 0;
 };
 
-// One serialized control producer; one audio consumer. Every payload access is
-// atomic. A contended snapshot keeps the previous block's settings, with no
-// retry or wait.
+// One serialized producer and one audio consumer. The consumer must never wait.
 class DspMailbox {
 public:
   void publish(const DspSettings &s) {
@@ -46,4 +44,4 @@ private:
   std::atomic<uint32_t> mSequence{0};
   std::array<std::atomic<float>, 14> mValues{};
 };
-} // namespace shrobon
+}

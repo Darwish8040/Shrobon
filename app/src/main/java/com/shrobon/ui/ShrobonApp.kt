@@ -44,7 +44,8 @@ fun ShrobonApp(modifier: Modifier = Modifier) {
     val applicationContext = LocalContext.current.applicationContext
     val repository = remember(applicationContext) { SettingsRepository(applicationContext) }
     val audioDeviceCatalog = remember(applicationContext) { AudioDeviceCatalog(applicationContext) }
-    val settings by repository.settings.collectAsState(initial = AppSettings())
+    val initialSettings = remember(repository) { AppSettings(speechEnhancementModel = repository.defaultModel) }
+    val settings by repository.settings.collectAsState(initial = initialSettings)
     val audioDevices by audioDeviceCatalog.devices.collectAsState()
     val hearingSession by HearingSession.snapshot.collectAsState()
     val scope = rememberCoroutineScope()
@@ -152,8 +153,9 @@ fun ShrobonApp(modifier: Modifier = Modifier) {
     }
 
     LaunchedEffect(
-        settings.hearingVolume,
+        settings.playbackVolume,
         settings.automaticSpeechEnhancement,
+        settings.speechEnhancementModel,
         settings.volumeBooster,
         settings.volumeBoosterLevel,
         settings.extendedGain,
@@ -254,6 +256,9 @@ fun ShrobonApp(modifier: Modifier = Modifier) {
                         audioDevices = selectableAudioDevices,
                         onHearingVolumeChange = { value ->
                             scope.launch { repository.setHearingVolume(value) }
+                        },
+                        onSpeechEnhancementModelChange = { value ->
+                            scope.launch { repository.setSpeechEnhancementModel(value) }
                         },
                         onHearingEnabledChange = { enabled ->
                             if (enabled) startHearing()
@@ -420,6 +425,8 @@ private suspend fun SettingsRepository.apply(event: SettingsEvent) {
         )
         is SettingsEvent.SpeechEnhancementChanged ->
             setAutomaticSpeechEnhancement(event.value)
+        is SettingsEvent.SpeechEnhancementModelChanged ->
+            setSpeechEnhancementModel(event.value)
         is SettingsEvent.VolumeBoosterChanged -> setVolumeBooster(event.value)
         is SettingsEvent.VolumeBoosterLevelChanged -> setVolumeBoosterLevel(event.value)
         is SettingsEvent.ExtendedGainChanged -> setExtendedGain(event.value)
@@ -453,8 +460,9 @@ private fun startHearingServiceIfRouteAvailable(
 }
 
 private fun AppSettings.toDspConfiguration() = com.shrobon.audio.DspConfiguration.fromControls(
-    hearingVolume = hearingVolume,
+    hearingVolume = playbackVolume,
     speechEqualizerEnabled = automaticSpeechEnhancement,
+    speechEnhancementModel = speechEnhancementModel,
     volumeBoosterEnabled = volumeBooster,
     volumeBoosterLevel = volumeBoosterLevel,
     extendedGainEnabled = extendedGain,

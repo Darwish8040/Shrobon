@@ -19,7 +19,6 @@ import androidx.compose.ui.graphics.drawscope.Stroke
 import androidx.compose.ui.graphics.drawscope.clipPath
 import androidx.compose.ui.graphics.ClipOp
 import androidx.compose.ui.graphics.Path
-import androidx.compose.ui.geometry.Rect
 import androidx.compose.ui.semantics.LiveRegionMode
 import androidx.compose.ui.semantics.liveRegion
 import androidx.compose.foundation.BorderStroke
@@ -42,6 +41,8 @@ import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.rememberLazyListState
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.ExperimentalLayoutApi
+import androidx.compose.foundation.layout.FlowRow
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -53,6 +54,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.selection.toggleable
 import androidx.compose.foundation.shape.CircleShape
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.KeyboardArrowDown
@@ -73,6 +75,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableFloatStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -82,6 +85,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.ColorFilter
+import androidx.compose.ui.graphics.addOutline
 import androidx.compose.ui.graphics.graphicsLayer
 import androidx.compose.ui.hapticfeedback.HapticFeedbackType
 import androidx.compose.ui.layout.ContentScale
@@ -99,6 +103,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
 import com.shrobon.R
+import com.shrobon.ui.components.ShrobonLabelValue
 import com.shrobon.audio.AudioDeviceDirection
 import com.shrobon.audio.AudioDeviceOption
 import com.shrobon.audio.AudioDeviceSnapshot
@@ -107,6 +112,7 @@ import com.shrobon.audio.HearingSessionError
 import com.shrobon.audio.HearingSessionSnapshot
 import com.shrobon.audio.HearingSessionState
 import com.shrobon.data.AppSettings
+import com.shrobon.data.SpeechEnhancementModel
 import com.shrobon.data.ThemePreference
 import com.shrobon.ui.components.ShrobonBatteryIndicator
 import com.shrobon.ui.components.ShrobonCard
@@ -135,6 +141,7 @@ fun HomeScreen(
     hearingSession: HearingSessionSnapshot = HearingSessionSnapshot(),
     audioDevices: AudioDeviceSnapshot = AudioDeviceSnapshot(),
     onHearingVolumeChange: (Int) -> Unit = {},
+    onSpeechEnhancementModelChange: (SpeechEnhancementModel) -> Unit = {},
     onHearingEnabledChange: (Boolean) -> Unit = {},
     onSpeechEnhancementChange: (Boolean) -> Unit = {},
     onNoiseSuppressionLevelChange: (Int) -> Unit = {},
@@ -151,7 +158,10 @@ fun HomeScreen(
 ) {
     var devicePicker by rememberSaveable { mutableStateOf<AudioDeviceDirection?>(null) }
     val hapticFeedback = LocalHapticFeedback.current
-    val maximumVolume = AudioSafetyPolicy.maximumHearingVolume(
+    val audioTuningAllowed by rememberUpdatedState(
+        settings.speechEnhancementModel != SpeechEnhancementModel.Nira,
+    )
+    val maximumVolume = if (settings.speechEnhancementModel == SpeechEnhancementModel.Nira) 300 else AudioSafetyPolicy.maximumHearingVolume(
         boosterEnabled = settings.volumeBooster,
         boosterLevel = settings.volumeBoosterLevel,
         extendedGainEnabled = settings.extendedGain,
@@ -178,22 +188,25 @@ fun HomeScreen(
         onDecreaseVolume = {
             performHapticIfEnabled()
             onHearingVolumeChange(
-                (settings.hearingVolume - VolumeStep).coerceAtLeast(MinimumVolume),
+                (settings.playbackVolume - VolumeStep).coerceAtLeast(MinimumVolume),
             )
         },
         onIncreaseVolume = {
             performHapticIfEnabled()
             onHearingVolumeChange(
-                (settings.hearingVolume + VolumeStep).coerceAtMost(maximumVolume),
+                (settings.playbackVolume + VolumeStep).coerceAtMost(maximumVolume),
             )
         },
+        onSpeechEnhancementModelChange = onSpeechEnhancementModelChange,
         onSpeechEnhancementChange = {
-            performHapticIfEnabled()
-            onSpeechEnhancementChange(it)
+            if (audioTuningAllowed) {
+                performHapticIfEnabled()
+                onSpeechEnhancementChange(it)
+            }
         },
         onNoiseSuppressionLevelChange = onNoiseSuppressionLevelChange,
-        onDistantVoiceBoostChange = onDistantVoiceBoostChange,
-        onSpeechClarityBoostChange = onSpeechClarityBoostChange,
+        onDistantVoiceBoostChange = { if (audioTuningAllowed) onDistantVoiceBoostChange(it) },
+        onSpeechClarityBoostChange = { if (audioTuningAllowed) onSpeechClarityBoostChange(it) },
         onMicrophoneClick = {
             if (audioDevices.inputs.any(AudioDeviceOption::isBluetooth)) {
                 onBluetoothBatteryPermissionRequest()
@@ -243,6 +256,7 @@ private fun HomeScreenContent(
     onVolumeChange: (Int) -> Unit,
     onDecreaseVolume: () -> Unit,
     onIncreaseVolume: () -> Unit,
+    onSpeechEnhancementModelChange: (SpeechEnhancementModel) -> Unit = {},
     onSpeechEnhancementChange: (Boolean) -> Unit,
     onNoiseSuppressionLevelChange: (Int) -> Unit,
     onDistantVoiceBoostChange: (Int) -> Unit,
@@ -254,6 +268,7 @@ private fun HomeScreenContent(
     onSettingsClick: (() -> Unit)?,
     modifier: Modifier = Modifier,
 ) {
+    val isNira = settings.speechEnhancementModel == SpeechEnhancementModel.Nira
     val isSystemDark = isSystemInDarkTheme()
     val isDark = when (settings.theme) {
         ThemePreference.System -> isSystemDark
@@ -303,7 +318,7 @@ private fun HomeScreenContent(
             val screenWidth = maxWidth
             val artWidth = screenWidth * 1.04f
             val artHeight = artWidth * (1000f / 1080f)
-            val imageTop = topInset + 16.dp + headerHeight + 12.dp + 60.dp - screenWidth * .492f
+            val imageTop = topInset + 16.dp + headerHeight + 12.dp + 20.dp - screenWidth * .492f
             if (!settings.highContrast) {
                 Box(
                     Modifier.align(Alignment.TopCenter).requiredWidth(artWidth)
@@ -390,13 +405,13 @@ private fun HomeScreenContent(
                     )
                 }
                 item(key = "hearing") {
-                    Box(modifier = Modifier.fillMaxWidth().heightIn(min = 302.dp), contentAlignment = Alignment.BottomCenter) {
+                    Box(modifier = Modifier.fillMaxWidth().heightIn(min = 262.dp), contentAlignment = Alignment.BottomCenter) {
                         HearingAssistanceControl(
                             state = hearingSession.state,
                             onEnabledChange = onHearingEnabledChange,
                             reduceMotion = reduceMotion,
                             isDarkTheme = LocalShrobonDarkTheme.current,
-                            modifier = Modifier.padding(top = 60.dp, bottom = 6.dp),
+                            modifier = Modifier.padding(top = 20.dp, bottom = 6.dp),
                         )
                     }
                 }
@@ -405,17 +420,25 @@ private fun HomeScreenContent(
                 }
                 item(key = "volume") {
                     VolumeSection(
-                        volume = settings.hearingVolume,
-                        maximumVolume = AudioSafetyPolicy.maximumHearingVolume(
-                            boosterEnabled = settings.volumeBooster,
-                            boosterLevel = settings.volumeBoosterLevel,
-                            extendedGainEnabled = settings.extendedGain,
-                        ),
-                        isExtraVolume = settings.hearingVolume > 100,
-                        onVolumeChange = onVolumeChange,
-                        onDecrease = onDecreaseVolume,
-                        onIncrease = onIncreaseVolume,
-                    )
+                            volume = settings.playbackVolume,
+                            maximumVolume = if (isNira) 300 else AudioSafetyPolicy.maximumHearingVolume(
+                                boosterEnabled = settings.volumeBooster,
+                                boosterLevel = settings.volumeBoosterLevel,
+                                extendedGainEnabled = settings.extendedGain,
+                            ),
+                            isExtraVolume = settings.playbackVolume > 100,
+                            onVolumeChange = onVolumeChange,
+                            onDecrease = onDecreaseVolume,
+                            onIncrease = onIncreaseVolume,
+                        )
+                }
+                item(key = "model") {
+                    ShrobonCard(modifier = Modifier.fillMaxWidth()) {
+                        SpeechEnhancementModelPreference(
+                            selectedModel = settings.speechEnhancementModel,
+                            onModelSelected = onSpeechEnhancementModelChange,
+                        )
+                    }
                 }
                 item(key = "devices") {
                     AudioDevicesSection(
@@ -426,21 +449,34 @@ private fun HomeScreenContent(
                         onOutputClick = onOutputClick,
                     )
                 }
-                item(key = "clarity") {
-                    SpeechClaritySection(
-                        enabled = settings.automaticSpeechEnhancement,
-                        onCheckedChange = onSpeechEnhancementChange,
-                    )
+                if (!isNira) {
+                    item(key = "clarity") {
+                        SpeechClaritySection(
+                            enabled = settings.automaticSpeechEnhancement,
+                            onCheckedChange = onSpeechEnhancementChange,
+                        )
+                    }
                 }
                 item(key = "preferences") {
-                    AdvancedNoiseCancellationSection(
-                        noiseSuppressionLevel = settings.noiseSuppressionLevel,
-                        distantVoiceBoost = settings.distantVoiceBoost,
-                        speechClarityBoost = settings.speechClarityBoost,
-                        onNoiseSuppressionLevelChange = onNoiseSuppressionLevelChange,
-                        onDistantVoiceBoostChange = onDistantVoiceBoostChange,
-                        onSpeechClarityBoostChange = onSpeechClarityBoostChange,
-                    )
+                    if (isNira) {
+                        ShrobonCard(modifier = Modifier.fillMaxWidth()) {
+                            Column(modifier = Modifier.fillMaxWidth().padding(18.dp)) {
+                                NoiseCancellationSlider(
+                                    noiseSuppressionLevel = settings.noiseSuppressionLevel,
+                                    onNoiseSuppressionLevelChange = onNoiseSuppressionLevelChange,
+                                )
+                            }
+                        }
+                    } else {
+                        AdvancedNoiseCancellationSection(
+                            noiseSuppressionLevel = settings.noiseSuppressionLevel,
+                            distantVoiceBoost = settings.distantVoiceBoost,
+                            speechClarityBoost = settings.speechClarityBoost,
+                            onNoiseSuppressionLevelChange = onNoiseSuppressionLevelChange,
+                            onDistantVoiceBoostChange = onDistantVoiceBoostChange,
+                            onSpeechClarityBoostChange = onSpeechClarityBoostChange,
+                        )
+                    }
                 }
                 item(key = "privacy") {
                     Row(
@@ -460,6 +496,7 @@ private fun HomeScreenContent(
 }
 
 // Header
+@OptIn(ExperimentalLayoutApi::class)
 @Composable
 private fun Header(
     isDarkTheme: Boolean,
@@ -471,9 +508,10 @@ private fun Header(
     val visualDark = LocalShrobonDarkTheme.current
     val chipColor = if (com.shrobon.ui.theme.LocalShrobonHighContrast.current) colors.bg
         else colors.surface.copy(alpha = .72f)
-    Row(modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
-        verticalAlignment = Alignment.CenterVertically) {
-        Column(Modifier.weight(1f)) {
+    FlowRow(modifier = modifier.fillMaxWidth().heightIn(min = 56.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalArrangement = Arrangement.spacedBy(8.dp)) {
+        Column {
             Text(localizedStringResource(R.string.app_name), color = colors.fg,
                 style = MaterialTheme.typography.headlineLarge, fontWeight = FontWeight.ExtraBold)
         }
@@ -540,7 +578,7 @@ private fun HearingAssistanceControl(
 
     val showRipples = state.isPassingAudio && !reduceMotion
     val fontScale = LocalDensity.current.fontScale
-    val diameter = (224f * (fontScale / 1.3f).coerceAtLeast(1f)).dp
+    val preferredDiameter = (224f * (fontScale / 1.3f).coerceAtLeast(1f)).dp
 
     val ringColor = when {
         state == HearingSessionState.ERROR -> colors.error
@@ -582,11 +620,17 @@ private fun HearingAssistanceControl(
     val controlLabel = localizedStringResource(R.string.hearing_assistance)
     val earDrawable = if (isEnabled) R.drawable.ic_ear_on else R.drawable.ic_ear_off
 
+    BoxWithConstraints(modifier = modifier, contentAlignment = Alignment.Center) {
+    val diameter = preferredDiameter.coerceAtMost(maxWidth)
+    val controlDensity = LocalDensity.current
+    var controlHeight by remember { mutableStateOf(diameter) }
+    val controlShape = if (preferredDiameter > maxWidth || controlHeight > diameter + 1.dp) RoundedCornerShape(36.dp) else CircleShape
     Box(
-        modifier = modifier.size(diameter),
+        modifier = Modifier.width(diameter).heightIn(min = diameter)
+            .onSizeChanged { controlHeight = with(controlDensity) { it.height.toDp() } },
         contentAlignment = Alignment.Center,
     ) {
-        if (showRipples) {
+        if (showRipples && controlShape == CircleShape) {
             val animation = rememberInfiniteTransition(label = "listening ripples")
             val progress by animation.animateFloat(0f, 1f,
                 infiniteRepeatable(tween(2700, easing = LinearEasing), RepeatMode.Restart), label = "ripple progress")
@@ -604,17 +648,17 @@ private fun HearingAssistanceControl(
         Spacer(
             Modifier.matchParentSize()
                 .drawWithCache {
-                    val interior = Path().apply { addOval(Rect(Offset.Zero, size)) }
+                    val interior = Path().apply { addOutline(controlShape.createOutline(size, layoutDirection, this@drawWithCache)) }
                     onDrawWithContent {
                         clipPath(interior, ClipOp.Difference) { this@onDrawWithContent.drawContent() }
                     }
                 }
-                .shadow(16.dp, CircleShape, clip = false),
+                .shadow(16.dp, controlShape, clip = false),
         )
         Surface(
             modifier = Modifier
-                .size(diameter)
-                .border(BorderStroke(3.dp, ringColor), CircleShape)
+                .width(diameter).heightIn(min = diameter)
+                .border(BorderStroke(3.dp, ringColor), controlShape)
                 .toggleable(
                     value = isEnabled,
                     role = Role.Switch,
@@ -624,7 +668,7 @@ private fun HearingAssistanceControl(
                     contentDescription = controlLabel
                     stateDescription = stateText
                 },
-            shape = CircleShape,
+            shape = controlShape,
             color = containerColor.copy(alpha = if (highContrast) 1f else .82f),
             contentColor = contentColor,
         ) {
@@ -672,6 +716,7 @@ private fun HearingAssistanceControl(
                 drawArc(colors.accent, rotation, 150f, false, style = Stroke(3.dp.toPx()))
             }
         }
+    }
     }
 }
 
@@ -809,19 +854,14 @@ private fun VolumeSection(
         border = BorderStroke(1.dp, MaterialTheme.colorScheme.outlineVariant)) {
     Column(modifier = Modifier.fillMaxWidth().padding(18.dp),
         horizontalAlignment = Alignment.CenterHorizontally) {
-        Row(Modifier.fillMaxWidth(), horizontalArrangement = Arrangement.spacedBy(12.dp),
-            verticalAlignment = Alignment.CenterVertically) {
-            Text(text = volumeLabel, color = MaterialTheme.colorScheme.onSurface,
-            style = MaterialTheme.typography.titleLarge, fontWeight = FontWeight.Bold,
-            modifier = Modifier.weight(1f))
-        Text(
-            text = valueString,
-            color = MaterialTheme.colorScheme.primary,
-            fontWeight = FontWeight.ExtraBold,
-            style = MaterialTheme.typography.displaySmall,
-            textAlign = TextAlign.Center,
+        ShrobonLabelValue(
+            title = volumeLabel,
+            value = valueString,
+            titleColor = MaterialTheme.colorScheme.onSurface,
+            valueColor = MaterialTheme.colorScheme.primary,
+            titleStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
+            valueStyle = MaterialTheme.typography.displaySmall.copy(fontWeight = FontWeight.ExtraBold),
         )
-        }
         if (isExtraVolume) {
             Spacer(modifier = Modifier.height(2.dp))
             Text(
@@ -971,6 +1011,8 @@ private fun HomeDeviceRow(
     val extraColors = LocalShrobonColors.current
     val valueColor = if (isUnavailable) extraColors.warning else MaterialTheme.colorScheme.onSurface
 
+    BoxWithConstraints(Modifier.fillMaxWidth()) {
+    val compact = maxWidth / LocalDensity.current.fontScale < 340.dp
     Row(
         modifier = Modifier
             .fillMaxWidth()
@@ -995,9 +1037,13 @@ private fun HomeDeviceRow(
                 fontWeight = FontWeight.Bold,
                 style = MaterialTheme.typography.bodyLarge,
             )
+            if (compact && batteryPercentage != null) {
+                Spacer(modifier = Modifier.height(ShrobonSpacing.small))
+                ShrobonBatteryIndicator(batteryPercentage)
+            }
         }
         Spacer(modifier = Modifier.width(ShrobonSpacing.small))
-        if (batteryPercentage != null) {
+        if (!compact && batteryPercentage != null) {
             ShrobonBatteryIndicator(batteryPercentage)
             Spacer(modifier = Modifier.width(ShrobonSpacing.small))
         }
@@ -1006,6 +1052,7 @@ private fun HomeDeviceRow(
             contentDescription = null,
             tint = MaterialTheme.colorScheme.onSurfaceVariant,
         )
+    }
     }
 }
 
@@ -1042,7 +1089,6 @@ private fun AdvancedNoiseCancellationSection(
     var localDistantBoost by remember(distantVoiceBoost) { mutableFloatStateOf(distantVoiceBoost.toFloat()) }
     var localClarity by remember(speechClarityBoost) { mutableFloatStateOf(speechClarityBoost.toFloat()) }
 
-    // 0.5s grace period debounce sync
     LaunchedEffect(localSuppression) {
         delay(500L)
         if (localSuppression.roundToInt() != noiseSuppressionLevel) {
@@ -1105,7 +1151,7 @@ private fun AdvancedNoiseCancellationSection(
                 ) {
                     ShrobonDivider()
 
-                    // 1. Noise Suppression Level
+                    // Noise suppression
                     TuningSliderRow(
                         title = localizedStringResource(R.string.noise_suppression_floor),
                         valueDisplay = "${localSuppression.roundToInt()}%",
@@ -1120,7 +1166,7 @@ private fun AdvancedNoiseCancellationSection(
 
                     ShrobonDivider()
 
-                    // 2. Distant Voice Sensitivity
+                    // Distant voice sensitivity
                     val distantBoostDisplay = String.format(Locale.US, "%.1fx", localDistantBoost / 100f)
                     TuningSliderRow(
                         title = localizedStringResource(R.string.distant_voice_sensitivity),
@@ -1136,7 +1182,7 @@ private fun AdvancedNoiseCancellationSection(
 
                     ShrobonDivider()
 
-                    // 4. Speech Clarity Boost
+                    // Speech clarity boost
                     val clarityDisplay = String.format(Locale.US, "%.1f", localClarity / 10f)
                     TuningSliderRow(
                         title = localizedStringResource(R.string.speech_clarity_boost),
@@ -1152,7 +1198,7 @@ private fun AdvancedNoiseCancellationSection(
 
                     ShrobonDivider()
 
-                    // Reset to default settings button
+                    // Reset defaults
                     OutlinedButton(
                         onClick = {
                             localSuppression = 85f
@@ -1182,6 +1228,24 @@ private fun AdvancedNoiseCancellationSection(
 }
 
 @Composable
+internal fun NoiseCancellationSlider(
+    noiseSuppressionLevel: Int,
+    onNoiseSuppressionLevelChange: (Int) -> Unit,
+) {
+    TuningSliderRow(
+        title = localizedStringResource(R.string.noise_suppression_floor),
+        valueDisplay = localizedStringResource(R.string.hearing_volume_percent, noiseSuppressionLevel),
+        value = noiseSuppressionLevel.toFloat(),
+        valueRange = 0f..100f,
+        steps = 19,
+        onValueChange = { raw ->
+            val stepped = ((raw / 5).roundToInt() * 5).coerceIn(0, 100)
+            if (stepped != noiseSuppressionLevel) onNoiseSuppressionLevelChange(stepped)
+        },
+    )
+}
+
+@Composable
 internal fun TuningSliderRow(
     title: String,
     valueDisplay: String,
@@ -1192,25 +1256,14 @@ internal fun TuningSliderRow(
     onValueChangeFinished: (() -> Unit)? = null,
 ) {
     Column(modifier = Modifier.fillMaxWidth()) {
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = title,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Medium,
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = valueDisplay,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.titleSmall,
-            )
-        }
+        ShrobonLabelValue(
+            title = title,
+            value = valueDisplay,
+            titleColor = MaterialTheme.colorScheme.onSurface,
+            valueColor = MaterialTheme.colorScheme.primary,
+            titleStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+            valueStyle = MaterialTheme.typography.titleSmall.copy(fontWeight = FontWeight.Bold),
+        )
 
         ShrobonSlider(
             value = value,

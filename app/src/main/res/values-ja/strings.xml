@@ -44,13 +44,13 @@
     <string name="hearing_paused_call">通話中のため一時停止中</string>
     <string name="hearing_paused_mic_conflict">マイクを使用できません。選択したデバイスと他のアプリを確認してください。</string>
     <string name="hearing_paused_thermal">端末温度が下がるまで一時停止中</string>
-    <string name="hearing_device_disconnected">聴覚サポート停止 — オーディオ機器が切断されました。</string>
+    <string name="hearing_device_disconnected">聴覚サポート停止: オーディオ機器が切断されました。</string>
     <string name="hearing_audio_error">聴覚サポートを開始できませんでした</string>
     <string name="microphone_permission_required">聴覚サポートにはマイクの権限が必要です</string>
     <string name="hearing_notification_channel">聴覚サポート</string>
     <string name="hearing_notification_channel_description">リアルタイムマイク聴覚サポート</string>
-    <string name="hearing_notification_on">Shrobon — 聴覚サポート動作中</string>
-    <string name="hearing_notification_paused">Shrobon — 聴覚サポート一時停止中</string>
+    <string name="hearing_notification_on">Shrobon: 聴覚サポート動作中</string>
+    <string name="hearing_notification_paused">Shrobon: 聴覚サポート一時停止中</string>
 
     <string name="settings_hearing">聴覚設定</string>
     <string name="settings_audio">オーディオ機器</string>
@@ -137,11 +137,9 @@
     <string name="reset_settings_title">設定をリセットしますか？</string>
     <string name="reset_all_settings_confirmation">すべての設定を初期値に戻します。この操作は取り消せません。</string>
     <string name="local_processing_footer">音声処理はすべて端末内で完結します。</string>
-    <string name="settings_credit_footer">開発：Mahmud Darwish</string>
+    <string name="settings_credit_footer">開発：Darwish</string>
     <string name="developer">開発者</string>
     <string name="country">国</string>
-    <string name="developer_country">バングラデシュ</string>
-    <string name="made_in_bangladesh">バングラデシュ製</string>
     <string name="licenses_intro">Shrobonはオープンソースソフトウェアを使用しています。</string>
     <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · GTCRN · ONNX Runtime</string>
     <string name="apache_license_notice">各コンポーネントはそれぞれのオープンソースライセンスに基づいて提供されています。</string>
@@ -155,7 +153,7 @@
     <string name="bluetooth_audio">Bluetoothオーディオ</string>
     <string name="hearing_device">補聴機器</string>
     <string name="other_audio_output">その他の音声出力</string>
-    <string name="named_audio_device">%1$s — %2$s</string>
+    <string name="named_audio_device">%1$s: %2$s</string>
     <string name="selected_device_unavailable">オーディオ利用不可</string>
     <string name="device_unavailable_prompt">イヤホンを接続して続行してください。</string>
     <string name="choose_device">選択</string>
@@ -225,4 +223,8 @@
     <string name="tuning_output_summary">現在の既定値を基準に音声処理後の音量を調整します。上げるとノイズも増え、リミッターでピークが平坦になる場合があります。</string>
     <string name="tuning_db">%1$+.1f dB</string>
     <string name="tuning_hz">%1$d Hz</string>
+    <string name="noise_cancellation_model">ノイズ除去モデル</string>
+    <string name="nira_requirements">Nira には Android 10 以降の ARM64 デバイスが必要です。</string>
+    <string name="model_quality">高品質</string>
+    <string name="model_fast">高速</string>
 </resources>

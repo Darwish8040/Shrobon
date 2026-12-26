@@ -2,7 +2,7 @@ package com.shrobon.ui.theme
 
 import androidx.compose.ui.unit.dp
 
-// Consistent 4dp-based spacing scale for layout rhythm and touch targets
+// Spacing scale
 object ShrobonSpacing {
     val micro = 2.dp
     val extraSmall = 4.dp
@@ -22,7 +22,7 @@ object ShrobonSpacing {
     val iconTile = 44.dp
     val headerChip = 52.dp
 
-    // Row heights for accessibility
+    // Row heights
     val singleLineRowHeight = 72.dp
     val twoLineRowHeight = 72.dp
     val multiLineRowHeight = 104.dp

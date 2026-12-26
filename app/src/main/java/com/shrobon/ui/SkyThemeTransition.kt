@@ -61,7 +61,6 @@ internal object SkyFrames {
     fun cap(frame: Int) = 0xFF000000 or caps[frame.coerceIn(0, 30)]
 }
 
-// The TextureView owns the video frame until the replacement still has drawn.
 @Composable
 internal fun SkyTransitionVideo(
     target: Boolean?,

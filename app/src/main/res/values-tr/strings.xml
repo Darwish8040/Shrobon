@@ -43,13 +43,13 @@
     <string name="hearing_paused_call">Arama sırasında duraklatıldı</string>
     <string name="hearing_paused_mic_conflict">Mikrofon kullanılamıyor. Seçili cihazı ve diğer uygulamaları kontrol edin.</string>
     <string name="hearing_paused_thermal">Telefon soğuyana kadar duraklatıldı</string>
-    <string name="hearing_device_disconnected">İşitme desteği durduruldu — ses cihazı bağlantısı kesildi.</string>
+    <string name="hearing_device_disconnected">İşitme desteği durduruldu: ses cihazı bağlantısı kesildi.</string>
     <string name="hearing_audio_error">İşitme yardımı başlatılamadı</string>
     <string name="microphone_permission_required">İşitme yardımı için mikrofon erişimi gereklidir</string>
     <string name="hearing_notification_channel">İşitme desteği</string>
     <string name="hearing_notification_channel_description">Gerçek zamanlı mikrofon işitme yardımı</string>
-    <string name="hearing_notification_on">Shrobon — İşitme açık</string>
-    <string name="hearing_notification_paused">Shrobon — İşitme duraklatıldı</string>
+    <string name="hearing_notification_on">Shrobon: İşitme açık</string>
+    <string name="hearing_notification_paused">Shrobon: İşitme duraklatıldı</string>
     <string name="settings_hearing">İşitme</string>
     <string name="settings_audio">Ses cihazları</string>
     <string name="settings_accessibility">Erişilebilirlik</string>
@@ -116,11 +116,9 @@
     <string name="reset_settings_title">Ayarlar sıfırlansın mı?</string>
     <string name="reset_all_settings_confirmation">Tüm Shrobon tercihleri varsayılan değerlere sıfırlansın mı? Bu işlem geri alınamaz.</string>
     <string name="local_processing_footer">Ses işleme telefonunuzda yerel olarak yapılır.</string>
-    <string name="settings_credit_footer">Bangladeş\'te Mahmud Darwish tarafından yapılmıştır.</string>
+    <string name="settings_credit_footer">Darwish tarafından geliştirildi.</string>
     <string name="developer">Geliştirici</string>
     <string name="country">Ülke</string>
-    <string name="developer_country">Bangladeş</string>
-    <string name="made_in_bangladesh">Bangladeş\'te yapılmıştır</string>
     <string name="licenses_intro">Shrobon açık kaynaklı yazılımlar kullanır.</string>
     <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · GTCRN · ONNX Runtime</string>
     <string name="apache_license_notice">Bu bileşenler ilgili açık kaynak lisansları kapsamında sağlanmaktadır.</string>
@@ -134,7 +132,7 @@
     <string name="bluetooth_audio">Bluetooth ses</string>
     <string name="hearing_device">İşitme cihazı</string>
     <string name="other_audio_output">Diğer ses çıkışı</string>
-    <string name="named_audio_device">%1$s — %2$s</string>
+    <string name="named_audio_device">%1$s: %2$s</string>
     <string name="selected_device_unavailable">Ses cihazı kullanılamıyor</string>
     <string name="device_unavailable_prompt">İşitme desteğini başlatmak için başka bir çıkış cihazı seçin.</string>
     <string name="choose_device">Seç</string>
@@ -219,4 +217,8 @@
     <string name="tuning_output_summary">İşleme sonrası ses düzeyini mevcut varsayılana göre ayarlar. Yüksek kazanç gürültüyü de artırır ve sınırlayıcıda tepe noktalarını düzleştirebilir.</string>
     <string name="tuning_db">%1$+.1f dB</string>
     <string name="tuning_hz">%1$d Hz</string>
+    <string name="noise_cancellation_model">Gürültü giderme modeli</string>
+    <string name="nira_requirements">Nira, Android 10 veya sonraki bir sürümü çalıştıran ARM64 cihaz gerektirir.</string>
+    <string name="model_quality">Kalite</string>
+    <string name="model_fast">Hızlı</string>
 </resources>

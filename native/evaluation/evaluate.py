@@ -48,7 +48,6 @@ def user_file(path):
             'windows':rows,'peaks':{k:float(abs(y).max()) for k,y in ys.items()}}
     (WORK/'user-analysis.json').write_text(json.dumps(report,indent=2))
     for mode,y in ys.items():
-        # Same fixed gain for every file for a useful absolute-level comparison.
         sf.write(WORK/('user-'+mode+'-playback.wav'),y,SR,subtype='PCM_24')
     print(json.dumps({k:v for k,v in report.items() if k not in ('windows','timing')},indent=2))
 
@@ -67,7 +66,6 @@ def corpus(split, selected=None):
             rng=np.random.default_rng(8040)
             speech=np.pad(voice,(SR,SR))
             if scenario=='reverberant':
-                # Reproducible synthetic room impulse response: reflections plus exponential tail.
                 ir=np.zeros(SR//2);ir[0]=1
                 for t,a in [(0.013,.5),(.027,-.35),(.047,.25),(.089,.2)]:ir[int(t*SR)]=a
                 tail=rng.normal(0,.008,len(ir))*np.exp(-np.arange(len(ir))/SR*14)
@@ -85,18 +83,15 @@ def corpus(split, selected=None):
             ys,timing=process(name,mix)
             clean=speech.astype('float32');sf.write(WORK/(name+'-reference.wav'),clean,SR,subtype='PCM_24')
             sf.write(WORK/(name+'-input.wav'),mix,SR,subtype='PCM_24')
-            # Relative energy mask is reference-only, never used by the runtime.
             energy=np.sqrt(np.mean(np.pad(clean,(0,(-len(clean))%480)).reshape(-1,480)**2,axis=1))
             active=energy>max(energy)*.03
             edges=active & (~np.roll(active,1)|~np.roll(active,-1))
-            # Include 30 ms around starts/ends to avoid measuring one arbitrary sample.
             edges=np.convolve(edges.astype(int),np.ones(3,dtype=int),mode='same')>0
             mask=np.repeat(edges,480)[:len(clean)] & (abs(clean)>1e-9)
             norm=clean[SR:-SR]
             for mode,y in ys.items():
                 score=stoi(norm,y[SR:-SR],SR,extended=False)
                 extended=stoi(norm,y[SR:-SR],SR,extended=True)
-                # Least-squares reference projection measures retained coherent speech, not just louder noise.
                 projected=float(np.dot(clean[mask].astype(float),y[mask])/max(np.dot(clean[mask].astype(float),clean[mask]),1e-15))
                 records.append({'fixture':fixture['id'],'language':fixture['language'],'scenario':scenario,'mode':mode,
                     'stoi':float(score),'estoi':float(extended),'edge_projection_db':db(abs(projected)),

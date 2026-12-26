@@ -8,7 +8,6 @@ RES = ROOT / "app/src/main/res"
 source = Image.open(ROOT / "shrobon-icon.png").convert("RGBA")
 background = source.getpixel((source.width // 2, 0))
 
-# Keep the complete mark inside the adaptive icon's circular safe zone.
 foreground = source.copy()
 pixels = foreground.load()
 for y in range(foreground.height):

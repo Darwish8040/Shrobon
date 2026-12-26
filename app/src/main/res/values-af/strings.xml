@@ -44,13 +44,13 @@
     <string name="hearing_paused_call">Gepouseer tydens \'n oproep</string>
     <string name="hearing_paused_mic_conflict">Mikrofoon nie beskikbaar nie. Gaan die gekose toestel en ander programme na.</string>
     <string name="hearing_paused_thermal">Gepouseer terwyl die foon afkoel</string>
-    <string name="hearing_device_disconnected">Gehoorondersteuning gestop — oudiotoestel ontkoppel.</string>
+    <string name="hearing_device_disconnected">Gehoorondersteuning gestop: oudiotoestel ontkoppel.</string>
     <string name="hearing_audio_error">Gehoorondersteuning kon nie begin nie</string>
     <string name="microphone_permission_required">Mikrofoontoegang word vereis vir gehoorondersteuning</string>
     <string name="hearing_notification_channel">Gehoorondersteuning</string>
     <string name="hearing_notification_channel_description">Intydse mikrofoongehoorondersteuning</string>
-    <string name="hearing_notification_on">Shrobon — Gehoor is aan</string>
-    <string name="hearing_notification_paused">Shrobon — Gehoor is gepouseer</string>
+    <string name="hearing_notification_on">Shrobon: Gehoor is aan</string>
+    <string name="hearing_notification_paused">Shrobon: Gehoor is gepouseer</string>
 
     <string name="settings_hearing">Gehoor</string>
     <string name="settings_audio">Oudiotoestelle</string>
@@ -137,11 +137,9 @@
     <string name="reset_settings_title">Herstel instellings?</string>
     <string name="reset_all_settings_confirmation">Herstel Shrobon-instellings na verstekwaardes. Dit kan nie ongedaan gemaak word nie.</string>
     <string name="local_processing_footer">Klankverwerking bly op jou foon.</string>
-    <string name="settings_credit_footer">Gemaak deur Mahmud Darwish</string>
+    <string name="settings_credit_footer">Gemaak deur Darwish</string>
     <string name="developer">Ontwikkelaar</string>
     <string name="country">Land</string>
-    <string name="developer_country">Bangladesj</string>
-    <string name="made_in_bangladesh">Gemaak in Bangladesj</string>
     <string name="licenses_intro">Shrobon gebruik oopbronsagteware.</string>
     <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · GTCRN · ONNX Runtime</string>
     <string name="apache_license_notice">Hierdie komponente word onder hul onderskeie oopbronlisensies verskaf.</string>
@@ -155,7 +153,7 @@
     <string name="bluetooth_audio">Bluetooth-oudio</string>
     <string name="hearing_device">Gehoorapparaat</string>
     <string name="other_audio_output">Ander oudio-uitset</string>
-    <string name="named_audio_device">%1$s — %2$s</string>
+    <string name="named_audio_device">%1$s: %2$s</string>
     <string name="selected_device_unavailable">Oudio onbeskikbaar</string>
     <string name="device_unavailable_prompt">Koppel jou oorfone om voort te gaan.</string>
     <string name="choose_device">Kies</string>
@@ -225,4 +223,8 @@
     <string name="tuning_output_summary">Verstel hardheid ná spraakverwerking relatief tot die huidige verstek. Meer versterking verhoog ook ruis en kan pieke by die begrenser afplat.</string>
     <string name="tuning_db">%1$+.1f dB</string>
     <string name="tuning_hz">%1$d Hz</string>
+    <string name="noise_cancellation_model">Ruisonderdrukkingsmodel</string>
+    <string name="nira_requirements">Nira vereis Android 10 of later op ’n ARM64-toestel.</string>
+    <string name="model_quality">Gehalte</string>
+    <string name="model_fast">Vinnig</string>
 </resources>

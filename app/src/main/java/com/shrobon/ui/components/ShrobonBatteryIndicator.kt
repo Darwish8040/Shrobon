@@ -4,6 +4,8 @@ import androidx.compose.foundation.Canvas
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.size
+import androidx.compose.foundation.layout.sizeIn
+import androidx.compose.foundation.layout.padding
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -25,7 +27,7 @@ import androidx.compose.ui.unit.sp
 import com.shrobon.R
 import com.shrobon.ui.localizedStringResource
 
-// Accessible battery level indicator with pixel-perfect centered text
+// Battery indicator
 @Composable
 fun ShrobonBatteryIndicator(
     batteryPercentage: Int,
@@ -40,9 +42,9 @@ fun ShrobonBatteryIndicator(
         modifier = modifier.semantics { contentDescription = description },
         verticalAlignment = Alignment.CenterVertically,
     ) {
-        // Battery Body container (Text centered precisely inside main body)
+        // Battery body
         Box(
-            modifier = Modifier.size(width = 50.dp, height = 24.dp),
+            modifier = Modifier.sizeIn(minWidth = 50.dp, minHeight = 24.dp),
             contentAlignment = Alignment.Center,
         ) {
             Canvas(modifier = Modifier.matchParentSize()) {
@@ -69,6 +71,7 @@ fun ShrobonBatteryIndicator(
 
             Text(
                 text = "$level%",
+                modifier = Modifier.padding(horizontal = 6.dp, vertical = 3.dp),
                 color = MaterialTheme.colorScheme.onSurface,
                 fontSize = 11.sp,
                 fontWeight = FontWeight.Bold,
@@ -83,7 +86,7 @@ fun ShrobonBatteryIndicator(
             )
         }
 
-        // Battery Terminal Cap
+        // Battery terminal
         Canvas(
             modifier = Modifier.size(width = 3.dp, height = 8.dp),
         ) {

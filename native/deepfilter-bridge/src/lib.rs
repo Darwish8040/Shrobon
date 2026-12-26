@@ -175,7 +175,6 @@ mod tests {
                 assert!((18.0..=36.0).contains(&metadata.attenuation_limit_db));
                 assert!(output.iter().all(|x| x.is_finite()));
             }
-            // The former upstream shortcut returned exact zeros after six low-power frames.
             assert!(output.iter().any(|x| x.abs() > 1e-10));
             input.fill(0.0);
             for _ in 0..100 {

@@ -23,6 +23,7 @@ import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.selection.selectable
+import androidx.compose.foundation.selection.selectableGroup
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Build
@@ -41,11 +42,13 @@ import androidx.compose.material3.TextButton
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.CompositionLocalProvider
 import androidx.compose.runtime.DisposableEffect
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.collectAsState
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberUpdatedState
 import androidx.compose.runtime.saveable.rememberSaveable
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -70,6 +73,8 @@ import com.shrobon.audio.AudioSafetyPolicy
 import com.shrobon.audio.HearingVolumePreview
 import com.shrobon.data.AppSettings
 import com.shrobon.data.LanguagePreference
+import com.shrobon.data.SpeechEnhancementModel
+import com.shrobon.data.SpeechTuningControl
 import com.shrobon.data.TextSizePreference
 import com.shrobon.data.ThemePreference
 import com.shrobon.data.WarningAcknowledgement
@@ -100,6 +105,7 @@ sealed interface SettingsEvent {
     data class LanguageChanged(val value: LanguagePreference) : SettingsEvent
     data class WarningAcknowledged(val value: Boolean) : SettingsEvent
     data class SpeechEnhancementChanged(val value: Boolean) : SettingsEvent
+    data class SpeechEnhancementModelChanged(val value: SpeechEnhancementModel) : SettingsEvent
     data class VolumeBoosterChanged(val value: Boolean) : SettingsEvent
     data class VolumeBoosterLevelChanged(val value: Int) : SettingsEvent
     data class ExtendedGainChanged(val value: Boolean) : SettingsEvent
@@ -137,6 +143,8 @@ fun SettingsScreen(
     val context = LocalContext.current
     val extraColors = LocalShrobonExtraColors.current
     val inspectionMode = LocalInspectionMode.current
+    val isNira = settings.speechEnhancementModel == SpeechEnhancementModel.Nira
+    val niraSelected by rememberUpdatedState(isNira)
     val previewPlayer = remember(context, inspectionMode) {
         if (inspectionMode) null else HearingVolumePreview(context)
     }
@@ -151,7 +159,7 @@ fun SettingsScreen(
     } else {
         null
     }
-    val maximumHearingVolume = AudioSafetyPolicy.maximumHearingVolume(
+    val maximumHearingVolume = if (isNira) 300 else AudioSafetyPolicy.maximumHearingVolume(
         boosterEnabled = settings.volumeBooster,
         boosterLevel = settings.volumeBoosterLevel,
         extendedGainEnabled = settings.extendedGain,
@@ -161,7 +169,29 @@ fun SettingsScreen(
         onDispose { previewPlayer?.close() }
     }
 
+    LaunchedEffect(isNira) {
+        if (isNira) {
+            previewPlayer?.stopPreview()
+            showBoosterPreview = false
+            showExtendedGainWarning = false
+        }
+    }
+
     fun dispatch(event: SettingsEvent) {
+        val changesAudioTuning = when (event) {
+            is SettingsEvent.BalanceChanged,
+            is SettingsEvent.LeftVolumeChanged,
+            is SettingsEvent.RightVolumeChanged,
+            is SettingsEvent.AdvancedModeChanged,
+            is SettingsEvent.SpeechEnhancementChanged,
+            is SettingsEvent.VolumeBoosterChanged,
+            is SettingsEvent.VolumeBoosterLevelChanged,
+            is SettingsEvent.ExtendedGainChanged,
+            SettingsEvent.ResetSpeechTuning -> true
+            is SettingsEvent.SpeechTuningChanged -> event.control != SpeechTuningControl.Suppression
+            else -> false
+        }
+        if (niraSelected && changesAudioTuning) return
         val shouldHaptic = settings.hapticFeedback ||
             event == SettingsEvent.HapticFeedbackChanged(true)
         if (shouldHaptic) {
@@ -193,51 +223,69 @@ fun SettingsScreen(
                 )
             }
 
-            // 1. Hearing Section (Section 9)
+            // Hearing
             item {
                 ShrobonSection(title = localizedStringResource(R.string.settings_hearing), iconResource = R.drawable.ic_ear_on) {
                     ShrobonSliderRow(
                         title = localizedStringResource(R.string.hearing_volume),
-                        value = settings.hearingVolume,
+                        value = settings.playbackVolume,
                         valueRange = 0f..maximumHearingVolume.toFloat(),
                         valueLabel = localizedStringResource(
                             R.string.hearing_volume_percent,
-                            settings.hearingVolume,
+                            settings.playbackVolume,
                         ),
                         step = 5,
                         onValueChange = { dispatch(SettingsEvent.HearingVolumeChanged(it)) },
                         onDecrease = {
                             dispatch(
                                 SettingsEvent.HearingVolumeChanged(
-                                    (settings.hearingVolume - 5).coerceAtLeast(0),
+                                    (settings.playbackVolume - 5).coerceAtLeast(0),
                                 ),
                             )
                         },
                         onIncrease = {
                             dispatch(
                                 SettingsEvent.HearingVolumeChanged(
-                                    (settings.hearingVolume + 5).coerceAtMost(maximumHearingVolume),
+                                    (settings.playbackVolume + 5).coerceAtMost(maximumHearingVolume),
                                 ),
                             )
                         },
                     )
                     ShrobonDivider()
-                    ShrobonBalanceSliderRow(
-                        balance = settings.balance,
-                        onBalanceChange = { dispatch(SettingsEvent.BalanceChanged(it)) },
-                    )
+                    if (isNira) {
+                        Column(modifier = Modifier.padding(ShrobonSpacing.medium)) {
+                            NoiseCancellationSlider(
+                                noiseSuppressionLevel = settings.noiseSuppressionLevel,
+                                onNoiseSuppressionLevelChange = {
+                                    dispatch(SettingsEvent.SpeechTuningChanged(SpeechTuningControl.Suppression, it))
+                                },
+                            )
+                        }
+                    } else {
+                        ShrobonBalanceSliderRow(
+                            balance = settings.balance,
+                            onBalanceChange = { dispatch(SettingsEvent.BalanceChanged(it)) },
+                        )
+                        ShrobonDivider()
+                        ShrobonToggleRow(
+                            title = localizedStringResource(R.string.automatic_speech_enhancement),
+                            checked = settings.automaticSpeechEnhancement,
+                            onCheckedChange = {
+                                dispatch(SettingsEvent.SpeechEnhancementChanged(it))
+                            },
+                        )
+                    }
                     ShrobonDivider()
-                    ShrobonToggleRow(
-                        title = localizedStringResource(R.string.automatic_speech_enhancement),
-                        checked = settings.automaticSpeechEnhancement,
-                        onCheckedChange = {
-                            dispatch(SettingsEvent.SpeechEnhancementChanged(it))
+                    SpeechEnhancementModelPreference(
+                        selectedModel = settings.speechEnhancementModel,
+                        onModelSelected = {
+                            dispatch(SettingsEvent.SpeechEnhancementModelChanged(it))
                         },
                     )
                 }
             }
 
-            // 3. Audio Devices Section (Section 11)
+            // Audio devices
             item {
                 ShrobonSection(title = localizedStringResource(R.string.settings_audio), iconResource = R.drawable.ic_headphones) {
                     ShrobonPreferenceRow(
@@ -281,36 +329,40 @@ fun SettingsScreen(
                             null
                         },
                     )
-                    ShrobonDivider()
-                    ShrobonToggleRow(
-                        title = localizedStringResource(R.string.volume_booster),
-                        checked = settings.volumeBooster,
-                        onCheckedChange = { enabled ->
-                            if (enabled) {
-                                boosterPreviewLevel = AudioSafetyPolicy.InitialBoosterLevel
-                                previewFailed = false
-                                showBoosterPreview = true
-                            } else {
-                                dispatch(SettingsEvent.VolumeBoosterChanged(false))
-                            }
-                        },
-                    )
-                    if (settings.volumeBooster) {
+                    if (!isNira) {
                         ShrobonDivider()
-                        ShrobonSegmentedChoiceRow(
-                            title = localizedStringResource(R.string.booster_level),
-                            selectedLevel = settings.volumeBoosterLevel,
-                            maxLevel = AudioSafetyPolicy.maximumBoosterLevel(settings.extendedGain),
-                            onLevelSelected = { level ->
-                                dispatch(SettingsEvent.VolumeBoosterLevelChanged(level))
+                        ShrobonToggleRow(
+                            title = localizedStringResource(R.string.volume_booster),
+                            checked = settings.volumeBooster,
+                            onCheckedChange = { enabled ->
+                                if (enabled) {
+                                    boosterPreviewLevel = AudioSafetyPolicy.InitialBoosterLevel
+                                    previewFailed = false
+                                    showBoosterPreview = true
+                                } else {
+                                    dispatch(SettingsEvent.VolumeBoosterChanged(false))
+                                }
                             },
                         )
+                        if (settings.volumeBooster) {
+                            ShrobonDivider()
+                            ShrobonSegmentedChoiceRow(
+                                title = localizedStringResource(R.string.booster_level),
+                                selectedLevel = settings.volumeBoosterLevel,
+                                maxLevel = AudioSafetyPolicy.maximumBoosterLevel(settings.extendedGain),
+                                onLevelSelected = { level ->
+                                    dispatch(SettingsEvent.VolumeBoosterLevelChanged(level))
+                                },
+                            )
+                        }
                     }
                 }
             }
 
-            item {
-                AdvancedSpeechTuningSection(settings, ::dispatch)
+            if (!isNira) {
+                item {
+                    AdvancedSpeechTuningSection(settings, ::dispatch)
+                }
             }
 
             // Accessibility
@@ -348,7 +400,7 @@ fun SettingsScreen(
                 }
             }
 
-            // 4. App Behavior Section (Section 12)
+            // App behavior
             item {
                 ShrobonSection(title = localizedStringResource(R.string.settings_behavior), icon = Icons.Default.Settings) {
                     ShrobonToggleRow(
@@ -364,8 +416,8 @@ fun SettingsScreen(
                 }
             }
 
-            // 5. Advanced Section (Section 13)
-            item {
+            // Advanced
+            if (!isNira) item {
                 ShrobonSection(title = localizedStringResource(R.string.settings_advanced), icon = Icons.Default.Build) {
                     ShrobonToggleRow(
                         title = localizedStringResource(R.string.enable_advanced_settings),
@@ -444,7 +496,7 @@ fun SettingsScreen(
                 }
             }
 
-            // 6. About Section (Section 14 - Clean labels without redundant summaries)
+            // About
             item {
                 ShrobonSection(title = localizedStringResource(R.string.settings_about), icon = Icons.Default.Info) {
                     ShrobonPreferenceRow(
@@ -470,7 +522,7 @@ fun SettingsScreen(
                 }
             }
 
-            // 7. Footer (Clean concise credit)
+            // Footer
             item {
                 Column(
                     modifier = Modifier
@@ -540,7 +592,7 @@ fun SettingsScreen(
         )
     }
 
-    if (showBoosterPreview) {
+    if (showBoosterPreview && !isNira) {
         val previewSentence = localizedStringResource(R.string.preview_speech_sentence)
         BoosterPreviewDialog(
             level = boosterPreviewLevel,
@@ -575,7 +627,7 @@ fun SettingsScreen(
         )
     }
 
-    if (showExtendedGainWarning) {
+    if (showExtendedGainWarning && !isNira) {
         ExtendedGainWarningDialog(
             onConfirm = {
                 dispatch(SettingsEvent.ExtendedGainChanged(true))
@@ -586,7 +638,7 @@ fun SettingsScreen(
     }
 }
 
-// 6. Detailed & Descriptive Open Source Licenses Screen
+// Open source licenses
 @Composable
 fun LicensesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     InformationScreen(
@@ -616,7 +668,7 @@ fun LicensesScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
         )
 
         LicenseComponentItem(
-            name = "GTCRN & ONNX Runtime",
+            name = "GTCRN, Nira & ONNX Runtime",
             license = "MIT",
             description = localizedStringResource(R.string.license_df_desc),
         )
@@ -697,7 +749,7 @@ private fun LicenseComponentItem(
     }
 }
 
-// 6. Detailed & Descriptive Privacy Screen
+// Privacy
 @Composable
 fun PrivacyScreen(onBack: () -> Unit, modifier: Modifier = Modifier) {
     InformationScreen(
@@ -813,6 +865,7 @@ private data class SelectionOption(
     val selected: Boolean,
     val event: SettingsEvent,
     val previewScale: Float? = null,
+    val enabled: Boolean = true,
 )
 
 @Composable
@@ -827,6 +880,7 @@ private fun SelectionDialog(
         SelectionDialog.TextSize -> localizedStringResource(R.string.text_size)
         SelectionDialog.Language -> localizedStringResource(R.string.language)
     }
+    val cancelLabel = localizedStringResource(R.string.cancel)
     val options = when (dialog) {
         SelectionDialog.Theme -> ThemePreference.entries.map {
             SelectionOption(themeLabel(it), settings.theme == it, SettingsEvent.ThemeChanged(it))
@@ -857,7 +911,7 @@ private fun SelectionDialog(
             )
         },
         text = {
-            LazyColumn {
+            LazyColumn(modifier = Modifier.selectableGroup()) {
                 items(options) { option ->
                     Row(
                         modifier = Modifier
@@ -865,13 +919,18 @@ private fun SelectionDialog(
                             .heightIn(min = 64.dp)
                             .selectable(
                                 selected = option.selected,
+                                enabled = option.enabled,
                                 role = Role.RadioButton,
                                 onClick = { onSelect(option.event) },
                             )
                             .padding(horizontal = ShrobonSpacing.small, vertical = ShrobonSpacing.small),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
-                        RadioButton(selected = option.selected, onClick = null)
+                        RadioButton(
+                            selected = option.selected,
+                            onClick = null,
+                            enabled = option.enabled,
+                        )
                         Spacer(modifier = Modifier.width(ShrobonSpacing.medium))
                         if (option.previewScale != null) {
                             val baseDensity = LocalDensity.current
@@ -889,12 +948,13 @@ private fun SelectionDialog(
                                 }
                             }
                         } else {
-                            Text(
-                                text = option.label,
-                                modifier = Modifier.weight(1f),
-                                style = MaterialTheme.typography.bodyLarge,
-                                color = MaterialTheme.colorScheme.onSurface,
-                            )
+                            Column(modifier = Modifier.weight(1f)) {
+                                Text(
+                                    text = option.label,
+                                    style = MaterialTheme.typography.bodyLarge,
+                                    color = MaterialTheme.colorScheme.onSurface,
+                                )
+                            }
                         }
                     }
                 }
@@ -907,7 +967,7 @@ private fun SelectionDialog(
                 modifier = Modifier.heightIn(min = ShrobonSpacing.compactTouchTarget),
             ) {
                 Text(
-                    text = localizedStringResource(R.string.cancel),
+                    text = cancelLabel,
                     style = MaterialTheme.typography.labelLarge,
                 )
             }
@@ -915,7 +975,7 @@ private fun SelectionDialog(
     )
 }
 
-// 20. Extra Volume Safety Dialog with Segmented Levels & Large Preview Button
+// Extra volume safety dialog
 @Composable
 private fun BoosterPreviewDialog(
     level: Int,
@@ -1005,7 +1065,7 @@ private fun BoosterPreviewDialog(
     )
 }
 
-// 21. Higher Boost Warning Dialog
+// Higher boost warning
 @Composable
 private fun ExtendedGainWarningDialog(
     onConfirm: () -> Unit,
@@ -1055,7 +1115,7 @@ private fun ExtendedGainWarningDialog(
     )
 }
 
-// 22. Guidance Dialog
+// Guidance dialog
 @Composable
 private fun GuidanceDialog(
     acknowledged: Boolean,
@@ -1100,7 +1160,7 @@ private fun GuidanceDialog(
     )
 }
 
-// 22. Reset Confirmation Dialog
+// Reset confirmation
 @Composable
 private fun ResetConfirmationDialog(onConfirm: () -> Unit, onDismiss: () -> Unit) {
     AlertDialog(

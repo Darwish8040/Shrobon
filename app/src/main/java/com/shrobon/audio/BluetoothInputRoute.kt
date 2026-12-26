@@ -11,7 +11,7 @@ import com.shrobon.diagnostics.DiagnosticLog
 import java.util.concurrent.ScheduledExecutorService
 import java.util.concurrent.TimeUnit
 
-/** Owned by the audio control executor; route setup never blocks audio callbacks. */
+// Route setup must stay off the audio callback.
 @Suppress("DEPRECATION")
 class BluetoothInputRoute(
     private val context: Context,
@@ -97,6 +97,11 @@ class BluetoothInputRoute(
     private fun prepareRoute(inputId: Int, outputId: Int, ready: (Route?) -> Unit) {
         val input = manager.getDevices(AudioManager.GET_DEVICES_INPUTS)
             .firstOrNull { it.id == inputId }
+        if (inputId != 0 && input == null) {
+            DiagnosticLog.info("audio-route", "selected input disappeared before preparation input=$inputId")
+            ready(null)
+            return
+        }
         if (input == null || !isBluetoothInput(input.type)) {
             ready(Route(inputId, outputId, false))
             return
@@ -126,7 +131,6 @@ class BluetoothInputRoute(
         }
         DiagnosticLog.info("bluetooth-route", "using microphone-paired output=${selected.id} " +
             "requestedOutput=$outputId mediaProfile=${requestedOutput?.type == AudioDeviceInfo.TYPE_BLUETOOTH_A2DP}")
-        // Do not take over an ongoing call or another application's communication session.
         if (manager.mode != AudioManager.MODE_NORMAL) {
             DiagnosticLog.info("bluetooth-route", "communication mode already in use")
             ready(null)

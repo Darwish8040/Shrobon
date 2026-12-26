@@ -34,7 +34,6 @@ int main() {
   assert(std::isfinite(dsp.processAfterEnhancement(nan, true, nan, nan)));
   dsp.reset();
   assert(dsp.voiceGain() == 1);
-  // Switching does not reset the high-pass or replay any input.
   float previous = dsp.processAfterEnhancement(0.002F, true, 1, 1);
   for (int i = 1; i < 48000; ++i) {
     const float out = dsp.processAfterEnhancement(0.002F, i < 24000, 1, 1);
@@ -44,11 +43,8 @@ int main() {
   dsp.reset();
   for (int i = 0; i < 48000; ++i)
     assert(dsp.processAfterEnhancement(0, true, 1, 0) == 0);
-  // A quiet onset remains nonzero without an amplitude gate.
   assert(dsp.processAfterEnhancement(1e-7F, true, 1, 0) > 0);
 
-  // Output makeup remains available with clarity off; zero volume and the
-  // final per-ear limit remain authoritative.
   dsp.reset();
   float boosted = 0;
   for (int i = 0; i < 48000; ++i)
@@ -67,7 +63,6 @@ int main() {
     }
   }
 
-  // The off state passes every microphone sample unchanged without invoking the model.
   SpeechClaritySwitch clarity;
   clarity.reset(false, 48000);
   int inferences = 0, resets = 0;
@@ -97,7 +92,6 @@ int main() {
   assert(callsAfterDisable == inferences);
   assert(clarity.process(nan, false, enhance, resetState) == 0.0F);
 
-  // The two EQ bands have the requested gain at their selected centers.
   for (float center : {200.0F, 350.0F, 500.0F, 2000.0F, 2400.0F, 4000.0F}) {
     for (float db : {-6.0F, 0.0F, 3.5F, 6.0F}) {
       Biquad filter;
@@ -111,7 +105,6 @@ int main() {
       assert(std::abs(10 * std::log10(outputEnergy / inputEnergy) - db) < 0.025);
     }
   }
-  // The actual post-model path applies both user bands before the limiter.
   for (bool presence : {true, false}) {
     HearingDspProcessor flat, tuned;
     flat.configure(48000); tuned.configure(48000);
@@ -126,7 +119,6 @@ int main() {
     }
     assert(std::abs(10 * std::log10(tunedEnergy / flatEnergy) - (presence ? 6 : -6)) < 0.03);
   }
-  // EQ adjustments cannot color the settled clarity-off path.
   HearingDspProcessor bypassA, bypassB;
   bypassA.configure(48000); bypassB.configure(48000);
   bypassB.setSpeechTuning(6, 4000, 6, 200, 0);
@@ -135,7 +127,6 @@ int main() {
     assert(bypassA.processAfterEnhancement(x, false, 1, 0) ==
            bypassB.processAfterEnhancement(x, false, 1, 0));
   }
-  // Output trim changes continuously and settles to the requested dB ratio.
   HearingDspProcessor trim;
   trim.configure(48000);
   float prior = trim.processAfterEnhancement(0.005F, false, 1, 0);
@@ -153,7 +144,6 @@ int main() {
     prior = out;
   }
   assert(std::abs(prior / 0.01F - std::pow(10.0F, -12.0F/20)) < 0.001F);
-  // Rapid band retargeting must keep filter history and stay stable.
   for (int rate : {8000, 16000, 44100, 48000, 96000}) {
     HearingDspProcessor live;
     live.configure(rate);

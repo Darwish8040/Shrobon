@@ -17,14 +17,20 @@ import kotlinx.coroutines.flow.Flow
 import kotlinx.coroutines.flow.catch
 import kotlinx.coroutines.flow.map
 import com.shrobon.audio.AudioSafetyPolicy
+import com.shrobon.audio.NativeAudioEngine
 
 private val Context.settingsDataStore: DataStore<Preferences> by preferencesDataStore(
     name = "shrobon_settings",
     produceMigrations = { listOf(AutomaticEnhancementMigration) },
 )
 
-class SettingsRepository internal constructor(private val dataStore: DataStore<Preferences>) {
-    constructor(context: Context) : this(context.applicationContext.settingsDataStore)
+class SettingsRepository internal constructor(
+    private val dataStore: DataStore<Preferences>,
+    private val niraSupported: Boolean = true,
+) {
+    constructor(context: Context) : this(context.applicationContext.settingsDataStore, NativeAudioEngine.isNiraSupported())
+
+    val defaultModel: SpeechEnhancementModel = SpeechEnhancementModel.defaultForSupport(niraSupported)
 
     val settings: Flow<AppSettings> = dataStore.data
         .catch { exception ->
@@ -40,8 +46,12 @@ class SettingsRepository internal constructor(private val dataStore: DataStore<P
 
     suspend fun setHearingVolume(value: Int) {
         dataStore.edit { preferences ->
-            preferences[Keys.HearingVolume] = sanitizeHearingVolume(value, preferences)
-            saveCurrentOutputProfile(preferences)
+            if (toAppSettings(preferences).speechEnhancementModel == SpeechEnhancementModel.Nira) {
+                preferences[Keys.NiraHearingVolume] = value.coerceIn(0, AudioSafetyPolicy.ExtendedMaximumVolume)
+            } else {
+                preferences[Keys.HearingVolume] = sanitizeHearingVolume(value, preferences)
+                saveCurrentOutputProfile(preferences)
+            }
         }
     }
 
@@ -139,6 +149,9 @@ class SettingsRepository internal constructor(private val dataStore: DataStore<P
 
     suspend fun setAutomaticSpeechEnhancement(value: Boolean) =
         set(Keys.AutomaticSpeechEnhancement, value)
+
+    suspend fun setSpeechEnhancementModel(value: SpeechEnhancementModel) =
+        set(Keys.SpeechEnhancementModel, value.name)
 
     suspend fun setNoiseSuppressionLevel(value: Int) =
         set(Keys.NoiseSuppressionLevel, value.coerceIn(0, 100))
@@ -242,7 +255,12 @@ class SettingsRepository internal constructor(private val dataStore: DataStore<P
             devicePreferences = preferences[Keys.DevicePreferences].orEmpty(),
             warningAcknowledgements = preferences[Keys.WarningAcknowledgements].orEmpty(),
             automaticSpeechEnhancement = preferences[Keys.AutomaticSpeechEnhancement] ?: true,
-            noiseSuppressionLevel = (preferences[Keys.NoiseSuppressionLevel] ?: 85).coerceIn(0, 100),
+            speechEnhancementModel = preferences.enumValue(
+                Keys.SpeechEnhancementModel,
+                defaultModel,
+            ).let { if (it == SpeechEnhancementModel.Nira && !niraSupported) SpeechEnhancementModel.Gtcrn else it },
+            niraHearingVolume = (preferences[Keys.NiraHearingVolume] ?: 300).coerceIn(0, AudioSafetyPolicy.ExtendedMaximumVolume),
+            noiseSuppressionLevel = (preferences[Keys.NoiseSuppressionLevel] ?: 90).coerceIn(0, 100),
             distantVoiceBoost = (preferences[Keys.DistantVoiceBoost] ?: 300).coerceIn(100, 400),
             speechClarityBoost = (preferences[Keys.SpeechClarityBoost] ?: 15).coerceIn(10, 20),
             presenceGainDb = SpeechTuningControl.PresenceGain.read(preferences),
@@ -363,6 +381,7 @@ class SettingsRepository internal constructor(private val dataStore: DataStore<P
         val TextSize = stringPreferencesKey("text_size")
         val HighContrast = booleanPreferencesKey("high_contrast")
         val HearingVolume = intPreferencesKey("hearing_volume")
+        val NiraHearingVolume = intPreferencesKey("nira_hearing_volume")
         val HapticFeedback = booleanPreferencesKey("haptic_feedback")
         val Balance = intPreferencesKey("balance")
         val LeftVolume = intPreferencesKey("left_volume")
@@ -374,6 +393,7 @@ class SettingsRepository internal constructor(private val dataStore: DataStore<P
         val DevicePreferences = stringSetPreferencesKey("device_preferences")
         val WarningAcknowledgements = stringSetPreferencesKey("warning_acknowledgements")
         val AutomaticSpeechEnhancement = booleanPreferencesKey("automatic_speech_enhancement")
+        val SpeechEnhancementModel = stringPreferencesKey("speech_enhancement_model")
         val NoiseSuppressionLevel = intPreferencesKey("noise_suppression_level")
         val DistantVoiceBoost = intPreferencesKey("distant_voice_boost")
         val SpeechClarityBoost = intPreferencesKey("speech_clarity_boost")

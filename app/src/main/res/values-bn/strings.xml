@@ -43,13 +43,13 @@
     <string name="hearing_paused_call">কল চলাকালে বিরত আছে</string>
     <string name="hearing_paused_mic_conflict">মাইক্রোফোন পাওয়া যাচ্ছে না। নির্বাচিত ডিভাইস ও অন্য অ্যাপগুলো দেখুন।</string>
     <string name="hearing_paused_thermal">ফোন ঠান্ডা হওয়া পর্যন্ত বিরত আছে</string>
-    <string name="hearing_device_disconnected">শ্রবণ সহায়তা বন্ধ হয়েছে — অডিও ডিভাইস সংযোগ বিচ্ছিন্ন।</string>
+    <string name="hearing_device_disconnected">শ্রবণ সহায়তা বন্ধ হয়েছে: অডিও ডিভাইস সংযোগ বিচ্ছিন্ন।</string>
     <string name="hearing_audio_error">শ্রবণ সহায়তা চালু করা যায়নি</string>
     <string name="microphone_permission_required">শ্রবণ সহায়তার জন্য মাইক্রোফোন অনুমতি প্রয়োজন</string>
     <string name="hearing_notification_channel">শ্রবণ সহায়তা</string>
     <string name="hearing_notification_channel_description">রিয়েলটাইম মাইক্রোফোন শ্রবণ সহায়তা</string>
-    <string name="hearing_notification_on">Shrobon — শ্রবণ চালু আছে</string>
-    <string name="hearing_notification_paused">Shrobon — শ্রবণ বিরত আছে</string>
+    <string name="hearing_notification_on">Shrobon: শ্রবণ চালু আছে</string>
+    <string name="hearing_notification_paused">Shrobon: শ্রবণ বিরত আছে</string>
     <string name="settings_hearing">শ্রবণ</string>
     <string name="settings_audio">অডিও ডিভাইস</string>
     <string name="settings_accessibility">অ্যাক্সেসিবিলিটি</string>
@@ -116,11 +116,9 @@
     <string name="reset_settings_title">সেটিংস রিসেট করবেন?</string>
     <string name="reset_all_settings_confirmation">Shrobon-এর সব পছন্দ ডিফল্ট মানে রিসেট করবেন? এটি পূর্বাবস্থায় ফেরানো যাবে না।</string>
     <string name="local_processing_footer">অডিও প্রসেসিং আপনার ফোনেই থাকে।</string>
-    <string name="settings_credit_footer">মাহমুদ দরবেশ কর্তৃক বাংলাদেশে নির্মিত।</string>
+    <string name="settings_credit_footer">নির্মাতা Darwish</string>
     <string name="developer">ডেভেলপার</string>
     <string name="country">দেশ</string>
-    <string name="developer_country">বাংলাদেশ</string>
-    <string name="made_in_bangladesh">বাংলাদেশে তৈরি</string>
     <string name="licenses_intro">Shrobon ওপেন-সোর্স সফটওয়্যার ব্যবহার করে।</string>
     <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · GTCRN · ONNX Runtime</string>
     <string name="apache_license_notice">এই উপাদানগুলো তাদের নিজ নিজ ওপেন-সোর্স লাইসেন্সের অধীনে দেওয়া হয়েছে। পূর্ণ নোটিশ প্রকল্পের লাইসেন্স ফাইলে রয়েছে।</string>
@@ -134,7 +132,7 @@
     <string name="bluetooth_audio">Bluetooth অডিও</string>
     <string name="hearing_device">শ্রবণ ডিভাইস</string>
     <string name="other_audio_output">অন্য অডিও আউটপুট</string>
-    <string name="named_audio_device">%1$s — %2$s</string>
+    <string name="named_audio_device">%1$s: %2$s</string>
     <string name="selected_device_unavailable">অডিও ডিভাইস অনুপলব্ধ</string>
     <string name="device_unavailable_prompt">শ্রবণ সহায়তা শুরু করতে অন্য একটি আউটপুট ডিভাইস নির্বাচন করুন।</string>
     <string name="choose_device">বাছাই করুন</string>
@@ -219,4 +217,8 @@
     <string name="tuning_output_summary">বর্তমান ডিফল্টের তুলনায় প্রক্রিয়াকরণের পর শব্দের জোর বদলায়। বেশি গেইনে নয়েজও বাড়ে এবং লিমিটার শব্দের চূড়া সমতল করতে পারে।</string>
     <string name="tuning_db">%1$+.1f dB</string>
     <string name="tuning_hz">%1$d Hz</string>
+    <string name="noise_cancellation_model">শব্দ দমন মডেল</string>
+    <string name="nira_requirements">Nira ব্যবহার করতে ARM64 ডিভাইসে Android 10 বা পরবর্তী সংস্করণ প্রয়োজন।</string>
+    <string name="model_quality">উচ্চমান</string>
+    <string name="model_fast">দ্রুত</string>
 </resources>

@@ -1166,13 +1166,13 @@ Keep confirmation dialog.
 Current footer:
 
 > Processing happens locally on your phone.  
-> Made by Mahmud Darwish, Made in Bangladesh
+> Made by Darwish
 
 Recommended:
 
 **Audio processing stays on your phone.**
 
-**Made in Bangladesh by Mahmud Darwish.**
+**Made by Darwish.**
 
 Center aligned.
 
@@ -1524,7 +1524,7 @@ Reset settings                                        >
 
 
 Audio processing stays on your phone.
-Made in Bangladesh by Mahmud Darwish.
+Made by Darwish.
 ```
 
 ---
@@ -1751,31 +1751,3 @@ The redesign is successful when:
 - the app builds successfully
 - existing tests continue to pass
 - safety flows remain intact
-
----
-
-# 34. Coding-Agent Instruction
-
-Use this specification as the source of truth for the redesign.
-
-Before editing:
-
-1. Inspect the existing Compose implementation.
-2. Map each recommendation to the current components.
-3. Identify changes that can be centralized in theme/components.
-4. Preserve working behavior.
-5. Do not modify audio logic unless required for UI state wiring.
-
-Then implement in small reviewable passes.
-
-After each pass:
-
-1. Build the app.
-2. Run unit tests.
-3. Render or run the affected screens.
-4. Compare against this specification.
-5. Fix clipping at Large and Extra Large text sizes.
-6. Check both light and dark themes.
-7. Run the relevant anti-slop/design skill again.
-
-Do not claim completion based only on code changes. Verify the rendered UI.

@@ -35,4 +35,4 @@ private:
   bool mEnabled = true;
   float mGain = 1.0F, mFadeOutStep = 1.0F, mFadeInStep = 1.0F;
 };
-} // namespace shrobon
+}

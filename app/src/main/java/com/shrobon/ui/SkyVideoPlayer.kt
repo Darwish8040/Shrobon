@@ -11,7 +11,6 @@ import android.view.Surface
 import com.shrobon.R
 import java.util.concurrent.atomic.AtomicInteger
 
-// All MediaPlayer calls and listeners share one looper; UI callbacks carry a generation.
 internal class SkyVideoPlayer(
     private val context: Context,
     private val texture: SurfaceTexture,

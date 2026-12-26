@@ -26,7 +26,7 @@ class AutomaticEnhancementMigrationTest {
     @Test fun freshAndResetDefaultsRemainAutomatic() {
         val migrated = AutomaticEnhancementMigration.apply(preferencesOf())
         assertEquals(15, migrated[intPreferencesKey("speech_clarity_boost")])
-        assertEquals(85, migrated[intPreferencesKey("noise_suppression_level")])
+        assertEquals(90, migrated[intPreferencesKey("noise_suppression_level")])
         assertEquals(true, AppSettings().automaticSpeechEnhancement)
     }
 }

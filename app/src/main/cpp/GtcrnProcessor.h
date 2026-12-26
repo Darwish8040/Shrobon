@@ -18,8 +18,6 @@
 #endif
 
 namespace shrobon {
-// Fixed storage around ONNX Runtime. Runtime-internal allocations are audited
-// separately.
 class GtcrnProcessor {
 public:
   static constexpr int Hop = 768;
@@ -73,8 +71,6 @@ public:
     for (int i = 0; i < 256; ++i)
       mTwiddle[i] = std::polar(1.0F, -2 * Pi * i / 512);
     mReady = true;
-    // Allocate runtime workspaces before audio starts, then clear recurrent
-    // caches.
     for (int i = 0; i < 4; ++i)
       if (!infer())
         return false;
@@ -139,7 +135,7 @@ public:
     mHold = 16;
   }
   void setSuppression(float value) {
-    mPreference = std::isfinite(value) ? std::clamp(value, 0.0F, 1.0F) : 0.85F;
+    mPreference = std::isfinite(value) ? std::clamp(value, 0.0F, 1.0F) : 0.90F;
   }
   bool process(const float *input, float *output, ShrobonDfMetadata &metadata) {
     metadata = {};
@@ -190,7 +186,6 @@ public:
       mHold = 16;
     else
       mHold = std::max(0, mHold - 1);
-    // Speech must not open a path for keyboard clicks or other removed noise.
     const float target = 24 + 12 * mPreference;
     mCap += (target - mCap) * 0.148F;
     const float rate = inputPower < mNoisePower
@@ -320,9 +315,9 @@ private:
   std::array<std::complex<float>, 512> mSpectrum{};
   std::array<std::complex<float>, 256> mTwiddle{};
   Resampler mDown, mUp;
-  float mNoisePower = 1e-6F, mPreviousPower = 1e-6F, mCap = 34.2F,
-        mPreference = 0.85F;
+  float mNoisePower = 1e-6F, mPreviousPower = 1e-6F, mCap = 34.8F,
+        mPreference = 0.90F;
   int mHold = 16;
   bool mReady = false;
 };
-} // namespace shrobon
+}

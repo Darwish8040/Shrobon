@@ -1,11 +1,67 @@
 package com.shrobon.audio
 
+import com.shrobon.data.SpeechEnhancementModel
 import org.junit.Assert.assertEquals
 import org.junit.Assert.assertFalse
 import org.junit.Assert.assertTrue
 import org.junit.Test
 
 class DspConfigurationTest {
+    @Test
+    fun niraUsesRequestedVolumeAndIgnoresOtherSavedTuning() {
+        val nira = DspConfiguration.fromControls(
+            hearingVolume = 300, speechEqualizerEnabled = false,
+            volumeBoosterEnabled = true, volumeBoosterLevel = 5,
+            extendedGainEnabled = true, leftVolume = 10, rightVolume = 30, balance = 90,
+            noiseSuppressionLevel = 92, distantVoiceBoost = 400, speechClarityBoost = 20,
+            presenceGainDb = 60, presenceFrequencyHz = 4000, lowMidCutDb = 60,
+            lowMidFrequencyHz = 500, outputGainDb = 60,
+            speechEnhancementModel = SpeechEnhancementModel.Nira,
+        )
+        assertEquals(0.92f, nira.noiseSuppressionLevel, 0.001f)
+        assertTrue(nira.speechEqualizerEnabled)
+        assertTrue(nira.volumeBoosterEnabled)
+        assertEquals(1f, nira.hearingGain)
+        assertEquals(3f, nira.boosterGain)
+        assertEquals(1f, nira.leftGain)
+        assertEquals(1f, nira.rightGain)
+        assertEquals(0f, nira.balance)
+        assertEquals(1f, nira.distantVoiceBoost)
+        assertEquals(1f, nira.speechClarityBoost)
+        assertEquals(0f, nira.presenceGainDb)
+        assertEquals(0f, nira.lowMidCutDb)
+        assertEquals(0f, nira.outputGainDb)
+        assertEquals(nira, nira.sanitized())
+        val muted = nira.copy(outputMutedForSafety = true).sanitized()
+        assertEquals(0f, muted.hearingGain)
+        assertFalse(muted.volumeBoosterEnabled)
+        assertEquals(1f, muted.boosterGain)
+        assertEquals(0f, muted.sanitized().hearingGain)
+        assertEquals(1f, nira.copy(volumeBoosterEnabled = false, boosterGain = Float.NaN).sanitized().boosterGain)
+        assertEquals(0.90f, nira.copy(noiseSuppressionLevel = Float.NaN).sanitized().noiseSuppressionLevel)
+        assertEquals(0f, nira.copy(noiseSuppressionLevel = -1f).sanitized().noiseSuppressionLevel)
+        assertEquals(1f, nira.copy(noiseSuppressionLevel = 2f).sanitized().noiseSuppressionLevel)
+    }
+
+    @Test
+    fun niraVolumeCoversMuteThroughThreeHundredPercentWithoutOtherBoosts() {
+        for (volume in listOf(-1, 0, 25, 75, 100, 150, 300, 400)) {
+            val config = DspConfiguration.fromControls(
+                hearingVolume = volume, speechEqualizerEnabled = false,
+                volumeBoosterEnabled = false, volumeBoosterLevel = 1,
+                extendedGainEnabled = false, leftVolume = 10, rightVolume = 20, balance = 90,
+                speechEnhancementModel = SpeechEnhancementModel.Nira,
+            )
+            assertEquals(volume.coerceIn(0, 300) / 100f, config.hearingGain * config.boosterGain, 0.001f)
+            assertEquals(0.90f, config.noiseSuppressionLevel, 0.001f)
+            assertEquals(config, config.sanitized())
+            assertEquals(0f, config.copy(outputMutedForSafety = true).sanitized().hearingGain)
+            assertEquals(1f, config.leftGain)
+            assertEquals(1f, config.rightGain)
+            assertEquals(0f, config.balance)
+        }
+    }
+
     @Test
     fun controlsMapToBoundedNativeGains() {
         val configuration = DspConfiguration.fromControls(
@@ -74,7 +130,7 @@ class DspConfigurationTest {
         assertFalse(configuration.speechEqualizerEnabled)
         assertTrue(configuration.volumeBoosterEnabled)
         assertEquals(1f, configuration.boosterGain)
-        assertEquals(0.85f, configuration.noiseSuppressionLevel, 0.001f)
+        assertEquals(0.90f, configuration.noiseSuppressionLevel, 0.001f)
         assertEquals(3.0f, configuration.distantVoiceBoost, 0.001f)
         assertEquals(1.5f, configuration.speechClarityBoost, 0.001f)
     }

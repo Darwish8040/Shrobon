@@ -44,13 +44,13 @@
     <string name="hearing_paused_call">通話期間暫停</string>
     <string name="hearing_paused_mic_conflict">麥克風無法使用。請檢查所選裝置和其他應用程式。</string>
     <string name="hearing_paused_thermal">手機冷卻期間暫停</string>
-    <string name="hearing_device_disconnected">聽力輔助已停止 — 音訊裝置已中斷連線。</string>
+    <string name="hearing_device_disconnected">聽力輔助已停止: 音訊裝置已中斷連線。</string>
     <string name="hearing_audio_error">無法啟動聽力輔助</string>
     <string name="microphone_permission_required">使用聽力輔助需要麥克風存取權限</string>
     <string name="hearing_notification_channel">聽力輔助</string>
     <string name="hearing_notification_channel_description">即時麥克風聽力輔助</string>
-    <string name="hearing_notification_on">Shrobon — 聽力輔助已開啟</string>
-    <string name="hearing_notification_paused">Shrobon — 聽力輔助已暫停</string>
+    <string name="hearing_notification_on">Shrobon: 聽力輔助已開啟</string>
+    <string name="hearing_notification_paused">Shrobon: 聽力輔助已暫停</string>
 
     <string name="settings_hearing">聽力</string>
     <string name="settings_audio">音訊裝置</string>
@@ -137,11 +137,9 @@
     <string name="reset_settings_title">重設設定？</string>
     <string name="reset_all_settings_confirmation">將 Shrobon 設定還原為預設值。此操作無法復原。</string>
     <string name="local_processing_footer">音訊處理完全保留在您的手機上。</string>
-    <string name="settings_credit_footer">由 Mahmud Darwish 開發</string>
+    <string name="settings_credit_footer">由 Darwish 開發</string>
     <string name="developer">開發者</string>
     <string name="country">國家</string>
-    <string name="developer_country">孟加拉</string>
-    <string name="made_in_bangladesh">孟加拉製造</string>
     <string name="licenses_intro">Shrobon 使用了開放原始碼軟體。</string>
     <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · GTCRN · ONNX Runtime</string>
     <string name="apache_license_notice">這些組件皆在各自的開放原始碼授權下提供。完整的聲明包含在專案授權檔案中。</string>
@@ -155,7 +153,7 @@
     <string name="bluetooth_audio">藍牙音訊</string>
     <string name="hearing_device">助聽裝置</string>
     <string name="other_audio_output">其他音訊輸出</string>
-    <string name="named_audio_device">%1$s — %2$s</string>
+    <string name="named_audio_device">%1$s: %2$s</string>
     <string name="selected_device_unavailable">音訊無法使用</string>
     <string name="device_unavailable_prompt">請連接耳機以繼續。</string>
     <string name="choose_device">選擇</string>
@@ -224,4 +222,8 @@
     <string name="tuning_output_summary">相對於目前預設值調整語音處理後的音量。增益過高也會放大雜訊，並可能觸發限幅器壓平峰值。</string>
     <string name="tuning_db">%1$+.1f dB</string>
     <string name="tuning_hz">%1$d Hz</string>
+    <string name="noise_cancellation_model">降噪模型</string>
+    <string name="nira_requirements">Nira 需要搭載 Android 10 或更新版本的 ARM64 裝置。</string>
+    <string name="model_quality">高音質</string>
+    <string name="model_fast">快速</string>
 </resources>

@@ -44,13 +44,13 @@
     <string name="hearing_paused_call">Приостановлено во время звонка</string>
     <string name="hearing_paused_mic_conflict">Микрофон недоступен. Проверьте выбранное устройство и другие приложения.</string>
     <string name="hearing_paused_thermal">Приостановлено для охлаждения устройства</string>
-    <string name="hearing_device_disconnected">Слуховой помощник остановлен — устройство отключено.</string>
+    <string name="hearing_device_disconnected">Слуховой помощник остановлен: устройство отключено.</string>
     <string name="hearing_audio_error">Не удалось запустить усиление слуха</string>
     <string name="microphone_permission_required">Требуется доступ к микрофону для усиления слуха</string>
     <string name="hearing_notification_channel">Слуховой помощник</string>
     <string name="hearing_notification_channel_description">Усиление слуха в реальном времени</string>
-    <string name="hearing_notification_on">Shrobon — Усиление слуха включено</string>
-    <string name="hearing_notification_paused">Shrobon — Усиление слуха на паузе</string>
+    <string name="hearing_notification_on">Shrobon: Усиление слуха включено</string>
+    <string name="hearing_notification_paused">Shrobon: Усиление слуха на паузе</string>
 
     <string name="settings_hearing">Слух</string>
     <string name="settings_audio">Аудиоустройства</string>
@@ -137,11 +137,9 @@
     <string name="reset_settings_title">Сбросить настройки?</string>
     <string name="reset_all_settings_confirmation">Восстановить настройки по умолчанию. Это действие необратимо.</string>
     <string name="local_processing_footer">Обработка звука происходит только на вашем устройстве.</string>
-    <string name="settings_credit_footer">Разработано: Mahmud Darwish</string>
+    <string name="settings_credit_footer">Разработано: Darwish</string>
     <string name="developer">Разработчик</string>
     <string name="country">Страна</string>
-    <string name="developer_country">Бангладеш</string>
-    <string name="made_in_bangladesh">Сделано в Бангладеш</string>
     <string name="licenses_intro">Shrobon использует программное обеспечение с открытым исходным кодом.</string>
     <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · GTCRN · ONNX Runtime</string>
     <string name="apache_license_notice">Компоненты распространяются по соответствующим открытым лицензиям.</string>
@@ -155,7 +153,7 @@
     <string name="bluetooth_audio">Bluetooth-аудио</string>
     <string name="hearing_device">Слуховой аппарат</string>
     <string name="other_audio_output">Другой аудиовыход</string>
-    <string name="named_audio_device">%1$s — %2$s</string>
+    <string name="named_audio_device">%1$s: %2$s</string>
     <string name="selected_device_unavailable">Аудио недоступно</string>
     <string name="device_unavailable_prompt">Подключите наушники для продолжения.</string>
     <string name="choose_device">Выбрать</string>
@@ -225,4 +223,8 @@
     <string name="tuning_output_summary">Меняет громкость после обработки относительно текущего значения по умолчанию. Большее усиление повышает шум и может сглаживать пики на лимитере.</string>
     <string name="tuning_db">%1$+.1f dB</string>
     <string name="tuning_hz">%1$d Hz</string>
+    <string name="noise_cancellation_model">Модель шумоподавления</string>
+    <string name="nira_requirements">Для Nira требуется устройство ARM64 с Android 10 или новее.</string>
+    <string name="model_quality">Качество</string>
+    <string name="model_fast">Быстро</string>
 </resources>

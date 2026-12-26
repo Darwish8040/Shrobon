@@ -41,7 +41,6 @@ class BluetoothRouteSelectionTest {
     }
 
     @Test fun mediaOutputIdentityDoesNotRejectTheSelectedMicrophonesCallRoute() {
-        // IDs/profile topology come from the vivo log; names/addresses are synthetic.
         val microphone = endpoint(7381, "call-address", "Call headset")
         val callOutput = endpoint(7378, "call-address", "Call headset")
         val mediaOutput = endpoint(7387, "media-address", "Music headset")

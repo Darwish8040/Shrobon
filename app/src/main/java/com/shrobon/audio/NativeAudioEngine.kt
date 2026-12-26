@@ -8,6 +8,7 @@ class NativeAudioEngine(
     assetManager: AssetManager,
 ) : AutoCloseable {
     private var nativeHandle: Long = nativeCreate(this, assetManager)
+    private val streamGate = ServiceCommandGate()
 
     @Synchronized
     fun start(
@@ -17,8 +18,10 @@ class NativeAudioEngine(
         inputDeviceId: Int,
         outputDeviceId: Int,
         communicationRoute: Boolean = false,
+        forceCompatibilityMode: Boolean = false,
     ): StartResult {
         val safe = configuration.sanitized()
+        val generation = streamGate.next()
         val code = nativeStart(
             nativeHandle,
             safe.hearingGain,
@@ -40,8 +43,12 @@ class NativeAudioEngine(
             inputDeviceId,
             outputDeviceId,
             communicationRoute,
+            safe.speechEnhancementModel.nativeId,
+            forceCompatibilityMode,
+            generation,
         )
-        DiagnosticLog.info("native-audio", "start result=$code communication=$communicationRoute " +
+        DiagnosticLog.info("native-audio", "start result=$code communication=$communicationRoute compatibility=$forceCompatibilityMode " +
+            "model=${safe.speechEnhancementModel} " +
             "requestedInput=$inputDeviceId requestedOutput=$outputDeviceId " +
             "actualInput=${inputDeviceId()} actualOutput=${outputDeviceId()}")
         return when (code) {
@@ -55,6 +62,7 @@ class NativeAudioEngine(
 
     @Synchronized
     fun stop() {
+        streamGate.next()
         if (nativeHandle != 0L) nativeStop(nativeHandle)
     }
 
@@ -100,6 +108,9 @@ class NativeAudioEngine(
     }
 
     @Synchronized
+    fun inputFramesRead(): Long = if (nativeHandle == 0L) 0L else nativeGetInputFramesRead(nativeHandle)
+
+    @Synchronized
     fun consumeFeedbackDetected(): Boolean = nativeHandle != 0L &&
         nativeConsumeFeedbackDetected(nativeHandle)
 
@@ -112,20 +123,25 @@ class NativeAudioEngine(
 
     @Synchronized
     override fun close() {
+        streamGate.next()
         val handle = nativeHandle
         nativeHandle = 0L
         if (handle != 0L) nativeDestroy(handle)
     }
 
     @Suppress("unused")
-    private fun onNativeAudioError(code: Int) {
+    private fun onNativeAudioError(code: Int, generation: Long) {
         listener.onNativeAudioError(
             if (code == NativeDisconnected) NativeError.Disconnected else NativeError.Fatal,
+            generation,
         )
     }
 
+    @Synchronized
+    fun isCurrentStream(generation: Long): Boolean = nativeHandle != 0L && streamGate.isCurrent(generation)
+
     interface Listener {
-        fun onNativeAudioError(error: NativeError)
+        fun onNativeAudioError(error: NativeError, generation: Long)
     }
 
     enum class StartResult {
@@ -167,6 +183,9 @@ class NativeAudioEngine(
         inputDeviceId: Int,
         outputDeviceId: Int,
         communicationRoute: Boolean,
+        speechEnhancementModel: Int,
+        forceCompatibilityMode: Boolean,
+        generation: Long,
     ): Int
     private external fun nativeStop(handle: Long)
     private external fun nativeSetDspConfiguration(
@@ -188,13 +207,16 @@ class NativeAudioEngine(
     )
     private external fun nativeGetSampleRate(handle: Long): Int
     private external fun nativeGetInputDeviceId(handle: Long): Int
+    private external fun nativeGetInputFramesRead(handle: Long): Long
     private external fun nativeGetOutputDeviceId(handle: Long): Int
     private external fun nativeGetDiagnostics(handle: Long): LongArray
     private external fun nativeGetInputLevel(handle: Long): Float
     private external fun nativeConsumeFeedbackDetected(handle: Long): Boolean
     private external fun nativeConsumeEnhancementFailureDetected(handle: Long): Boolean
 
-    private companion object {
+    companion object {
+        external fun isNiraSupported(): Boolean
+
         const val StartActive = 0
         const val StartRouteFallback = 2
         const val StartInputError = -2

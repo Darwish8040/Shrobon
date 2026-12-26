@@ -1,3 +1,0 @@
-# Routes
-
-- `ACTIVITY` `/MainActivity` `[inferred]`

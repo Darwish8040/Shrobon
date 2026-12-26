@@ -16,7 +16,7 @@ data class AppSettings(
     val devicePreferences: Set<String> = emptySet(),
     val warningAcknowledgements: Set<String> = emptySet(),
     val automaticSpeechEnhancement: Boolean = true,
-    val noiseSuppressionLevel: Int = 85,
+    val noiseSuppressionLevel: Int = 90,
     val distantVoiceBoost: Int = 300,
     val speechClarityBoost: Int = 15,
     val presenceGainDb: Int = 35,
@@ -28,7 +28,26 @@ data class AppSettings(
     val volumeBoosterLevel: Int = 1,
     val extendedGain: Boolean = false,
     val startWhenDeviceConnects: Boolean = false,
-)
+    val speechEnhancementModel: SpeechEnhancementModel = SpeechEnhancementModel.Nira,
+    val niraHearingVolume: Int = 300,
+) {
+    val playbackVolume: Int
+        get() = if (speechEnhancementModel == SpeechEnhancementModel.Nira) niraHearingVolume.coerceIn(0, 300) else hearingVolume
+}
+
+enum class SpeechEnhancementModel(val nativeId: Int) {
+    Gtcrn(0),
+    Nira(1),
+    ;
+
+    companion object {
+        fun defaultForSupport(niraSupported: Boolean): SpeechEnhancementModel =
+            if (niraSupported) Nira else Gtcrn
+
+        fun fromNativeId(nativeId: Int): SpeechEnhancementModel =
+            entries.firstOrNull { it.nativeId == nativeId } ?: Gtcrn
+    }
+}
 
 enum class ThemePreference {
     System,

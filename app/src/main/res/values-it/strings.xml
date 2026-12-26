@@ -43,13 +43,13 @@
     <string name="hearing_paused_call">In pausa durante una chiamata</string>
     <string name="hearing_paused_mic_conflict">Microfono non disponibile. Controlla il dispositivo selezionato e le altre app.</string>
     <string name="hearing_paused_thermal">In pausa mentre il telefono si raffredda</string>
-    <string name="hearing_device_disconnected">Assistenza uditiva interrotta — dispositivo audio disconnesso.</string>
+    <string name="hearing_device_disconnected">Assistenza uditiva interrotta: dispositivo audio disconnesso.</string>
     <string name="hearing_audio_error">Impossibile avviare l’assistenza uditiva</string>
     <string name="microphone_permission_required">L’accesso al microfono è necessario per l’assistenza uditiva</string>
     <string name="hearing_notification_channel">Assistenza uditiva</string>
     <string name="hearing_notification_channel_description">Assistenza uditiva tramite microfono in tempo reale</string>
-    <string name="hearing_notification_on">Shrobon — Udito attivo</string>
-    <string name="hearing_notification_paused">Shrobon — Udito in pausa</string>
+    <string name="hearing_notification_on">Shrobon: Udito attivo</string>
+    <string name="hearing_notification_paused">Shrobon: Udito in pausa</string>
     <string name="settings_hearing">Udito</string>
     <string name="settings_audio">Dispositivi audio</string>
     <string name="settings_accessibility">Accessibilità</string>
@@ -116,11 +116,9 @@
     <string name="reset_settings_title">Ripristinare le impostazioni?</string>
     <string name="reset_all_settings_confirmation">Ripristinare tutte le preferenze di Shrobon ai valori predefiniti? L\'operazione non è reversibile.</string>
     <string name="local_processing_footer">L\'elaborazione audio avviene sul tuo telefono.</string>
-    <string name="settings_credit_footer">Creato in Bangladesh da Mahmud Darwish.</string>
+    <string name="settings_credit_footer">Sviluppato da Darwish</string>
     <string name="developer">Sviluppatore</string>
     <string name="country">Paese</string>
-    <string name="developer_country">Bangladesh</string>
-    <string name="made_in_bangladesh">Prodotto in Bangladesh</string>
     <string name="licenses_intro">Shrobon utilizza software open-source.</string>
     <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · GTCRN · ONNX Runtime</string>
     <string name="apache_license_notice">Questi componenti sono forniti secondo le rispettive licenze open-source.</string>
@@ -134,7 +132,7 @@
     <string name="bluetooth_audio">Audio Bluetooth</string>
     <string name="hearing_device">Apparecchio acustico</string>
     <string name="other_audio_output">Altra uscita audio</string>
-    <string name="named_audio_device">%1$s — %2$s</string>
+    <string name="named_audio_device">%1$s: %2$s</string>
     <string name="selected_device_unavailable">Dispositivo audio non disponibile</string>
     <string name="device_unavailable_prompt">Scegli un altro dispositivo di uscita per avviare l\'assistenza uditiva.</string>
     <string name="choose_device">Scegli</string>
@@ -219,4 +217,8 @@
     <string name="tuning_output_summary">Regola il volume dopo il trattamento vocale rispetto al valore predefinito attuale. Un guadagno maggiore aumenta anche il rumore e può appiattire i picchi al limitatore.</string>
     <string name="tuning_db">%1$+.1f dB</string>
     <string name="tuning_hz">%1$d Hz</string>
+    <string name="noise_cancellation_model">Modello di cancellazione del rumore</string>
+    <string name="nira_requirements">Nira richiede Android 10 o versioni successive su un dispositivo ARM64.</string>
+    <string name="model_quality">Qualità</string>
+    <string name="model_fast">Rapido</string>
 </resources>

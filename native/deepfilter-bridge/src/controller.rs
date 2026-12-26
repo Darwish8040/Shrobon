@@ -26,7 +26,6 @@ impl SuppressionController {
         let snr_db = if snr_db.is_finite() { snr_db.clamp(-15.0, 35.0) } else { -15.0 };
         let relative = 10.0 * (power.max(1e-12) / self.noise_power.max(1e-12)).log10();
         let rising = power > self.previous_power * 1.8 && relative > 3.0;
-        // SNR is evidence, not a calibrated probability; low level alone never gates audio.
         let confidence = ((snr_db + 5.0) / 20.0).clamp(0.0, 1.0);
         let active = confidence >= 0.2 || rising;
         if active { self.hold_frames = (250.0 / self.frame_ms).ceil() as u32; }
@@ -34,7 +33,6 @@ impl SuppressionController {
         let protected = self.hold_frames > 0 || snr_db > -10.0 || rising;
         let target = if protected { 18.0 + 2.0 * self.preference }
                      else { 24.0 + 6.0 * self.preference };
-        // Next-frame causal limit: restore protection quickly, deepen suppression slowly.
         let cap_rate: f32 = if target < self.cap_db { 0.65 } else { 0.02 };
         self.cap_db += (target - self.cap_db) * (1.0 - (1.0 - cap_rate).powf(self.frame_ms / 10.0));
         let rate: f32 = if power < self.noise_power { 0.08 }

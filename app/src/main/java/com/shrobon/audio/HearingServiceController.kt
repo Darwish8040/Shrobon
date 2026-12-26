@@ -63,5 +63,6 @@ object HearingServiceController {
             .putExtra(HearingService.ExtraLowMidCutDb, safe.lowMidCutDb)
             .putExtra(HearingService.ExtraLowMidFrequencyHz, safe.lowMidFrequencyHz)
             .putExtra(HearingService.ExtraOutputGainDb, safe.outputGainDb)
+            .putExtra(HearingService.ExtraSpeechEnhancementModel, safe.speechEnhancementModel.nativeId)
     }
 }

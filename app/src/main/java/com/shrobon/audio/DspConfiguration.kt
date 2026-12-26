@@ -1,5 +1,7 @@
 package com.shrobon.audio
 
+import com.shrobon.data.SpeechEnhancementModel
+
 data class DspConfiguration(
     val hearingGain: Float,
     val speechEqualizerEnabled: Boolean,
@@ -8,7 +10,7 @@ data class DspConfiguration(
     val leftGain: Float,
     val rightGain: Float,
     val balance: Float,
-    val noiseSuppressionLevel: Float = 0.85f,
+    val noiseSuppressionLevel: Float = 0.90f,
     val distantVoiceBoost: Float = 3.0f,
     val speechClarityBoost: Float = 1.5f,
     val presenceGainDb: Float = 3.5f,
@@ -16,19 +18,40 @@ data class DspConfiguration(
     val lowMidCutDb: Float = 0f,
     val lowMidFrequencyHz: Float = 350f,
     val outputGainDb: Float = 0f,
+    val speechEnhancementModel: SpeechEnhancementModel = SpeechEnhancementModel.Gtcrn,
+    val outputMutedForSafety: Boolean = false,
 ) {
     fun sanitized(): DspConfiguration {
         val safeBoosterGain = boosterGain
             .takeIf(Float::isFinite)
             ?.coerceIn(1f, AudioSafetyPolicy.boosterGain(true, Int.MAX_VALUE, true))
             ?: 1f
+        if (speechEnhancementModel == SpeechEnhancementModel.Nira) {
+            return copy(
+                hearingGain = if (outputMutedForSafety) 0f else hearingGain.takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: 0f,
+                speechEqualizerEnabled = true,
+                volumeBoosterEnabled = volumeBoosterEnabled && !outputMutedForSafety,
+                boosterGain = if (volumeBoosterEnabled && !outputMutedForSafety) safeBoosterGain else 1f,
+                leftGain = 1f,
+                rightGain = 1f,
+                balance = 0f,
+                noiseSuppressionLevel = noiseSuppressionLevel.takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: 0.90f,
+                distantVoiceBoost = 1f,
+                speechClarityBoost = 1f,
+                presenceGainDb = 0f,
+                presenceFrequencyHz = 2400f,
+                lowMidCutDb = 0f,
+                lowMidFrequencyHz = 350f,
+                outputGainDb = 0f,
+            )
+        }
         return copy(
-            hearingGain = hearingGain.takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: 0f,
+            hearingGain = if (outputMutedForSafety) 0f else hearingGain.takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: 0f,
             boosterGain = if (volumeBoosterEnabled) safeBoosterGain else 1f,
             leftGain = leftGain.takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: 0f,
             rightGain = rightGain.takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: 0f,
             balance = balance.takeIf(Float::isFinite)?.coerceIn(-1f, 1f) ?: 0f,
-            noiseSuppressionLevel = noiseSuppressionLevel.takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: 0.85f,
+            noiseSuppressionLevel = noiseSuppressionLevel.takeIf(Float::isFinite)?.coerceIn(0f, 1f) ?: 0.90f,
             distantVoiceBoost = distantVoiceBoost.takeIf(Float::isFinite)?.coerceIn(1f, 4f) ?: 3f,
             speechClarityBoost = speechClarityBoost.takeIf(Float::isFinite)?.coerceIn(1f, 2f) ?: 1.5f,
             presenceGainDb = presenceGainDb.takeIf(Float::isFinite)?.coerceIn(0f, 6f) ?: 3.5f,
@@ -49,7 +72,7 @@ data class DspConfiguration(
             leftVolume: Int,
             rightVolume: Int,
             balance: Int,
-            noiseSuppressionLevel: Int = 85,
+            noiseSuppressionLevel: Int = 90,
             distantVoiceBoost: Int = 300,
             speechClarityBoost: Int = 15,
             presenceGainDb: Int = 35,
@@ -57,11 +80,14 @@ data class DspConfiguration(
             lowMidCutDb: Int = 0,
             lowMidFrequencyHz: Int = 350,
             outputGainDb: Int = 0,
+            speechEnhancementModel: SpeechEnhancementModel = SpeechEnhancementModel.Gtcrn,
         ) = DspConfiguration(
             hearingGain = AudioSafetyPolicy.volumeToGain(hearingVolume),
             speechEqualizerEnabled = speechEqualizerEnabled,
-            volumeBoosterEnabled = volumeBoosterEnabled,
-            boosterGain = AudioSafetyPolicy.hearingVolumeBoosterGain(
+            volumeBoosterEnabled = if (speechEnhancementModel == SpeechEnhancementModel.Nira) hearingVolume > 100 else volumeBoosterEnabled,
+            boosterGain = if (speechEnhancementModel == SpeechEnhancementModel.Nira) {
+                (hearingVolume.coerceIn(0, AudioSafetyPolicy.ExtendedMaximumVolume) / 100f).coerceAtLeast(1f)
+            } else AudioSafetyPolicy.hearingVolumeBoosterGain(
                 volume = hearingVolume,
                 boosterEnabled = volumeBoosterEnabled,
                 boosterLevel = volumeBoosterLevel,
@@ -78,6 +104,7 @@ data class DspConfiguration(
             lowMidCutDb = lowMidCutDb.coerceIn(0, 60) / 10f,
             lowMidFrequencyHz = lowMidFrequencyHz.coerceIn(200, 500).toFloat(),
             outputGainDb = outputGainDb.coerceIn(-120, 60) / 10f,
+            speechEnhancementModel = speechEnhancementModel,
         ).sanitized()
     }
 }

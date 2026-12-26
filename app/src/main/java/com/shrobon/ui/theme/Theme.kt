@@ -16,7 +16,6 @@ import androidx.core.view.WindowCompat
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.lerp
 
-// The dusk progress is driven by the sky transition playback position.
 val LocalShrobonColors = compositionLocalOf { ShrobonLightColors }
 val LocalShrobonDarkTheme = compositionLocalOf { false }
 val LocalShrobonHighContrast = compositionLocalOf { false }
@@ -115,7 +114,6 @@ fun ShrobonTheme(
         ShrobonThemeMode.Light -> false
         ShrobonThemeMode.Dark -> true
     }
-    // High contrast always wins over transition and uses the endpoint palette.
     val colors = remember(highContrast, darkTheme, transitionDusk) {
         when {
             highContrast && darkTheme -> ShrobonHighContrastDarkColors

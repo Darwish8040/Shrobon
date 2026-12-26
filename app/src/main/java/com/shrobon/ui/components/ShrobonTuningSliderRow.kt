@@ -5,14 +5,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.semantics
 import androidx.compose.ui.semantics.stateDescription
 import androidx.compose.ui.text.font.FontWeight
-import androidx.compose.ui.unit.dp
 import com.shrobon.ui.theme.ShrobonSpacing
 
 @Composable
@@ -29,24 +27,15 @@ fun ShrobonTuningSliderRow(
         modifier = Modifier
             .fillMaxWidth(),
     ) {
-        androidx.compose.foundation.layout.Row(
+        ShrobonLabelValue(
+            title = title,
+            value = valueDisplay,
+            titleStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Medium),
+            valueStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+            titleColor = MaterialTheme.colorScheme.onSurface,
+            valueColor = MaterialTheme.colorScheme.primary,
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = androidx.compose.foundation.layout.Arrangement.SpaceBetween,
-        ) {
-            Text(
-                text = title,
-                color = MaterialTheme.colorScheme.onSurface,
-                fontWeight = FontWeight.Medium,
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f),
-            )
-            Text(
-                text = valueDisplay,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.bodyLarge,
-            )
-        }
+        )
         Spacer(modifier = Modifier.height(ShrobonSpacing.small))
         ShrobonSlider(
             value = value,

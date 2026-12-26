@@ -44,13 +44,13 @@
     <string name="hearing_paused_call">Paused during a call</string>
     <string name="hearing_paused_mic_conflict">Microphone unavailable. Check the selected device and other apps.</string>
     <string name="hearing_paused_thermal">Paused while the phone cools down</string>
-    <string name="hearing_device_disconnected">Hearing assistance stopped — audio device disconnected.</string>
+    <string name="hearing_device_disconnected">Hearing assistance stopped: audio device disconnected.</string>
     <string name="hearing_audio_error">Hearing assistance could not start</string>
     <string name="microphone_permission_required">Microphone access is required for hearing assistance</string>
     <string name="hearing_notification_channel">Hearing assistance</string>
     <string name="hearing_notification_channel_description">Real-time microphone hearing assistance</string>
-    <string name="hearing_notification_on">Shrobon — Hearing is on</string>
-    <string name="hearing_notification_paused">Shrobon — Hearing is paused</string>
+    <string name="hearing_notification_on">Shrobon: Hearing is on</string>
+    <string name="hearing_notification_paused">Shrobon: Hearing is paused</string>
 
     <string name="settings_hearing">Hearing</string>
     <string name="settings_audio">Audio devices</string>
@@ -138,11 +138,9 @@
     <string name="reset_settings_title">Reset settings?</string>
     <string name="reset_all_settings_confirmation">Restore Shrobon settings to their defaults. This cannot be undone.</string>
     <string name="local_processing_footer">Audio processing stays on your phone.</string>
-    <string name="settings_credit_footer">Made by Mahmud Darwish</string>
+    <string name="settings_credit_footer">Made by Darwish</string>
     <string name="developer">Developer</string>
     <string name="country">Country</string>
-    <string name="developer_country">Bangladesh</string>
-    <string name="made_in_bangladesh">Made in Bangladesh</string>
     <string name="licenses_intro">Shrobon uses open-source software.</string>
     <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · GTCRN · ONNX Runtime</string>
     <string name="apache_license_notice">These components are provided under their respective open-source licences. Full notices are included in the project licence files.</string>
@@ -156,7 +154,7 @@
     <string name="bluetooth_audio">Bluetooth audio</string>
     <string name="hearing_device">Hearing device</string>
     <string name="other_audio_output">Other audio output</string>
-    <string name="named_audio_device">%1$s — %2$s</string>
+    <string name="named_audio_device">%1$s: %2$s</string>
     <string name="selected_device_unavailable">Audio unavailable</string>
     <string name="device_unavailable_prompt">Connect your earphones to continue.</string>
     <string name="choose_device">Choose</string>
@@ -225,4 +223,8 @@
     <string name="tuning_output_summary">Adjusts loudness after speech processing, relative to the current default. Higher gain also raises noise and may flatten peaks at the limiter.</string>
     <string name="tuning_db">%1$+.1f dB</string>
     <string name="tuning_hz">%1$d Hz</string>
+    <string name="noise_cancellation_model">Noise cancellation model</string>
+    <string name="nira_requirements">Nira requires Android 10 or later on an ARM64 device.</string>
+    <string name="model_quality">Quality</string>
+    <string name="model_fast">Fast</string>
 </resources>

@@ -78,7 +78,7 @@ val ShrobonHighContrastDarkColors = ShrobonDarkColors.copy(
     coralInk = Color(0xFFFFC7B5),
 )
 
-// Material aliases retained for existing consumers.
+// Material aliases
 internal val PrimaryLight = AccentLight
 internal val OnPrimaryLight = OnAccentLight
 internal val PrimaryContainerLight = AccentSoftLight

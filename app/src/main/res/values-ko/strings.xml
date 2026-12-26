@@ -44,13 +44,13 @@
     <string name="hearing_paused_call">통화 중 일시중지됨</string>
     <string name="hearing_paused_mic_conflict">마이크를 사용할 수 없습니다. 선택한 기기와 다른 앱을 확인하세요.</string>
     <string name="hearing_paused_thermal">휴대전화가 식을 때까지 일시중지됨</string>
-    <string name="hearing_device_disconnected">청각 지원 중지됨 — 오디오 장치 연결 끊김.</string>
+    <string name="hearing_device_disconnected">청각 지원 중지됨: 오디오 장치 연결 끊김.</string>
     <string name="hearing_audio_error">청각 지원을 시작할 수 없습니다</string>
     <string name="microphone_permission_required">청각 지원을 사용하려면 마이크 권한이 필요합니다</string>
     <string name="hearing_notification_channel">청각 지원</string>
     <string name="hearing_notification_channel_description">실시간 마이크 청각 지원</string>
-    <string name="hearing_notification_on">Shrobon — 청각 지원 켜짐</string>
-    <string name="hearing_notification_paused">Shrobon — 청각 지원 일시중지됨</string>
+    <string name="hearing_notification_on">Shrobon: 청각 지원 켜짐</string>
+    <string name="hearing_notification_paused">Shrobon: 청각 지원 일시중지됨</string>
 
     <string name="settings_hearing">청각 설정</string>
     <string name="settings_audio">오디오 장치</string>
@@ -137,11 +137,9 @@
     <string name="reset_settings_title">설정을 재설정하시겠습니까?</string>
     <string name="reset_all_settings_confirmation">Shrobon 설정을 기본값으로 복원합니다. 이 작업은 취소할 수 없습니다.</string>
     <string name="local_processing_footer">모든 오디오 처리는 기기 내에서만 수행됩니다.</string>
-    <string name="settings_credit_footer">개발: Mahmud Darwish</string>
+    <string name="settings_credit_footer">개발: Darwish</string>
     <string name="developer">개발자</string>
     <string name="country">국가</string>
-    <string name="developer_country">방글라데시</string>
-    <string name="made_in_bangladesh">방글라데시 제작</string>
     <string name="licenses_intro">Shrobon은 오픈소스 소프트웨어를 사용합니다.</string>
     <string name="licenses_components">AndroidX · Jetpack Compose · Material 3 · Navigation Compose · Preferences DataStore · Oboe · GTCRN · ONNX Runtime</string>
     <string name="apache_license_notice">해당 구성요소는 각 오픈소스 라이선스에 따라 제공됩니다.</string>
@@ -155,7 +153,7 @@
     <string name="bluetooth_audio">블루투스 오디오</string>
     <string name="hearing_device">청각 보조 장치</string>
     <string name="other_audio_output">기타 오디오 출력</string>
-    <string name="named_audio_device">%1$s — %2$s</string>
+    <string name="named_audio_device">%1$s: %2$s</string>
     <string name="selected_device_unavailable">오디오 사용 불가</string>
     <string name="device_unavailable_prompt">이어폰을 연결하여 계속하세요.</string>
     <string name="choose_device">선택</string>
@@ -225,4 +223,8 @@
     <string name="tuning_output_summary">현재 기본값을 기준으로 음성 처리 후 음량을 조절합니다. 게인을 높이면 소음도 커지며 리미터에서 피크가 평탄해질 수 있습니다.</string>
     <string name="tuning_db">%1$+.1f dB</string>
     <string name="tuning_hz">%1$d Hz</string>
+    <string name="noise_cancellation_model">소음 제거 모델</string>
+    <string name="nira_requirements">Nira는 Android 10 이상을 실행하는 ARM64 기기가 필요합니다.</string>
+    <string name="model_quality">고품질</string>
+    <string name="model_fast">빠름</string>
 </resources>

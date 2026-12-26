@@ -20,7 +20,7 @@ internal object AutomaticEnhancementMigration : DataMigration<Preferences> {
     internal fun apply(currentData: Preferences): Preferences = currentData.toMutablePreferences().apply {
         remove(gate)
         if ((this[version] ?: 0) < 1) {
-            this[suppression] = (this[suppression] ?: 85).coerceIn(0, 100)
+            this[suppression] = (this[suppression] ?: 90).coerceIn(0, 100)
             this[boost] = this[boost]?.let { (it.coerceIn(100, 300) * 2).coerceIn(100, 400) } ?: 300
             this[clarity] = this[clarity]?.let { 10 + ((it.coerceIn(10, 80) - 10) / 7f).roundToInt() } ?: 15
         }

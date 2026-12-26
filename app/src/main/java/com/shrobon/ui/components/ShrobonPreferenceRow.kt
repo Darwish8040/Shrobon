@@ -5,6 +5,7 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
+import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
@@ -34,6 +35,7 @@ import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.vector.ImageVector
+import androidx.compose.ui.platform.LocalDensity
 import androidx.compose.ui.semantics.Role
 import androidx.compose.ui.semantics.contentDescription
 import androidx.compose.ui.semantics.role
@@ -49,7 +51,7 @@ import com.shrobon.ui.theme.ShrobonSpacing
 import kotlin.math.abs
 import kotlin.math.roundToInt
 
-// Accessible clickable preference row with minimum 76dp height and 56dp touch targets
+// Preference row
 @Composable
 fun ShrobonPreferenceRow(
     title: String,
@@ -62,7 +64,7 @@ fun ShrobonPreferenceRow(
     enabled: Boolean = true,
     trailingContent: (@Composable () -> Unit)? = null,
 ) {
-    Row(
+    BoxWithConstraints(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = if (summary != null) ShrobonSpacing.twoLineRowHeight else ShrobonSpacing.singleLineRowHeight)
@@ -72,48 +74,58 @@ fun ShrobonPreferenceRow(
                 horizontal = ShrobonSpacing.medium,
                 vertical = ShrobonSpacing.small,
             ),
-        verticalAlignment = Alignment.CenterVertically,
+        contentAlignment = Alignment.CenterStart,
     ) {
-        if (icon != null) {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(28.dp),
-                tint = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline,
-            )
-            Spacer(modifier = Modifier.width(ShrobonSpacing.medium))
-        }
-        Column(modifier = Modifier.weight(1f)) {
-            Text(
-                text = title,
-                color = titleColor,
-                fontWeight = FontWeight.Bold,
-                style = MaterialTheme.typography.bodyLarge,
-            )
-            summary?.let {
-                Spacer(modifier = Modifier.height(ShrobonSpacing.extraSmall))
-                Text(
-                    text = it,
-                    color = summaryColor,
-                    style = MaterialTheme.typography.bodyMedium,
+        val compact = maxWidth / LocalDensity.current.fontScale < 280.dp
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            if (icon != null) {
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(28.dp),
+                    tint = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline,
                 )
+                Spacer(modifier = Modifier.width(ShrobonSpacing.medium))
             }
-        }
-        if (trailingContent != null) {
-            Spacer(modifier = Modifier.width(ShrobonSpacing.small))
-            trailingContent()
-        } else {
-            Spacer(modifier = Modifier.width(ShrobonSpacing.small))
-            Icon(
-                painter = painterResource(R.drawable.ic_chevron),
-                contentDescription = null,
-                tint = MaterialTheme.colorScheme.onSurfaceVariant,
-            )
+            Column(modifier = Modifier.weight(1f)) {
+                Text(
+                    text = title,
+                    color = titleColor,
+                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.bodyLarge,
+                )
+                summary?.let {
+                    Spacer(modifier = Modifier.height(ShrobonSpacing.extraSmall))
+                    Text(
+                        text = it,
+                        color = summaryColor,
+                        style = MaterialTheme.typography.bodyMedium,
+                    )
+                }
+                if (compact && trailingContent != null) {
+                    Spacer(modifier = Modifier.height(ShrobonSpacing.small))
+                    trailingContent()
+                }
+            }
+            if (trailingContent == null) {
+                Spacer(modifier = Modifier.width(ShrobonSpacing.small))
+                Icon(
+                    painter = painterResource(R.drawable.ic_chevron),
+                    contentDescription = null,
+                    tint = MaterialTheme.colorScheme.onSurfaceVariant,
+                )
+            } else if (!compact) {
+                Spacer(modifier = Modifier.width(ShrobonSpacing.small))
+                trailingContent()
+            }
         }
     }
 }
 
-// Accessible toggle setting row with full-row click area and switch
+// Toggle row
 @Composable
 fun ShrobonToggleRow(
     title: String,
@@ -126,7 +138,7 @@ fun ShrobonToggleRow(
     leadingContent: (@Composable () -> Unit)? = null,
 ) {
     val state = localizedStringResource(if (checked) R.string.enabled else R.string.disabled)
-    Row(
+    Box(
         modifier = modifier
             .fillMaxWidth()
             .heightIn(min = if (summary != null) ShrobonSpacing.twoLineRowHeight else ShrobonSpacing.singleLineRowHeight)
@@ -141,21 +153,49 @@ fun ShrobonToggleRow(
                 horizontal = ShrobonSpacing.medium,
                 vertical = ShrobonSpacing.small,
             ),
-        verticalAlignment = Alignment.CenterVertically,
+        contentAlignment = Alignment.CenterStart,
     ) {
+        Row(
+            modifier = Modifier.fillMaxWidth(),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
+            ShrobonToggleLabel(
+                title = title,
+                summary = summary,
+                icon = icon,
+                enabled = enabled,
+                leadingContent = leadingContent,
+                modifier = Modifier.weight(1f),
+            )
+            Spacer(modifier = Modifier.width(ShrobonSpacing.medium))
+            ShrobonSettingSwitch(checked, enabled)
+        }
+    }
+}
+
+@Composable
+private fun ShrobonToggleLabel(
+    title: String,
+    summary: String?,
+    icon: ImageVector?,
+    enabled: Boolean,
+    leadingContent: (@Composable () -> Unit)?,
+    modifier: Modifier = Modifier,
+) {
+    Row(modifier = modifier, verticalAlignment = Alignment.CenterVertically) {
         when {
             leadingContent != null -> {
                 leadingContent()
                 Spacer(modifier = Modifier.width(ShrobonSpacing.medium))
             }
             icon != null -> {
-            Icon(
-                imageVector = icon,
-                contentDescription = null,
-                modifier = Modifier.size(28.dp),
-                tint = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline,
-            )
-            Spacer(modifier = Modifier.width(ShrobonSpacing.medium))
+                Icon(
+                    imageVector = icon,
+                    contentDescription = null,
+                    modifier = Modifier.size(28.dp),
+                    tint = if (enabled) MaterialTheme.colorScheme.onSurfaceVariant else MaterialTheme.colorScheme.outline,
+                )
+                Spacer(modifier = Modifier.width(ShrobonSpacing.medium))
             }
         }
         Column(modifier = Modifier.weight(1f)) {
@@ -174,28 +214,35 @@ fun ShrobonToggleRow(
                 )
             }
         }
-        Spacer(modifier = Modifier.width(ShrobonSpacing.medium))
-        Switch(
-            checked = checked,
-            onCheckedChange = null,
-            enabled = enabled,
-            modifier = Modifier.size(width = 58.dp, height = 34.dp),
-            thumbContent = if (checked) {
-                { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
-            } else null,
-            colors = SwitchDefaults.colors(
-                checkedTrackColor = MaterialTheme.colorScheme.primary,
-                checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
-                checkedIconColor = MaterialTheme.colorScheme.primary,
-                uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
-                uncheckedThumbColor = MaterialTheme.colorScheme.outline,
-                uncheckedBorderColor = MaterialTheme.colorScheme.outline,
-            ),
-        )
     }
 }
 
-// Accessible slider row with large value read-out and optional discrete step buttons
+@Composable
+private fun ShrobonSettingSwitch(
+    checked: Boolean,
+    enabled: Boolean,
+    modifier: Modifier = Modifier,
+) {
+    Switch(
+        checked = checked,
+        onCheckedChange = null,
+        enabled = enabled,
+        modifier = modifier.size(width = 58.dp, height = 34.dp),
+        thumbContent = if (checked) {
+            { Icon(Icons.Default.Check, contentDescription = null, modifier = Modifier.size(16.dp)) }
+        } else null,
+        colors = SwitchDefaults.colors(
+            checkedTrackColor = MaterialTheme.colorScheme.primary,
+            checkedThumbColor = MaterialTheme.colorScheme.onPrimary,
+            checkedIconColor = MaterialTheme.colorScheme.primary,
+            uncheckedTrackColor = MaterialTheme.colorScheme.surfaceVariant,
+            uncheckedThumbColor = MaterialTheme.colorScheme.outline,
+            uncheckedBorderColor = MaterialTheme.colorScheme.outline,
+        ),
+    )
+}
+
+// Slider row
 @Composable
 fun ShrobonSliderRow(
     title: String,
@@ -222,25 +269,15 @@ fun ShrobonSliderRow(
             .fillMaxWidth()
             .padding(horizontal = ShrobonSpacing.medium, vertical = ShrobonSpacing.medium),
     ) {
-        Row(
+        ShrobonLabelValue(
+            title = title,
+            value = valueLabel,
+            titleStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+            valueStyle = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.SemiBold),
+            titleColor = MaterialTheme.colorScheme.onSurface,
+            valueColor = MaterialTheme.colorScheme.primary,
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = title,
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f),
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = valueLabel,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.SemiBold,
-                style = MaterialTheme.typography.titleLarge,
-            )
-        }
+        )
         Spacer(modifier = Modifier.height(ShrobonSpacing.small))
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -299,7 +336,7 @@ fun ShrobonSliderRow(
     }
 }
 
-// Accessible horizontal left / right balance slider with center notch and deadband snapping
+// Balance slider
 @Composable
 fun ShrobonBalanceSliderRow(
     balance: Int,
@@ -318,25 +355,15 @@ fun ShrobonBalanceSliderRow(
             .fillMaxWidth()
             .padding(horizontal = ShrobonSpacing.medium, vertical = ShrobonSpacing.medium),
     ) {
-        Row(
+        ShrobonLabelValue(
+            title = title,
+            value = balanceText,
+            titleStyle = MaterialTheme.typography.bodyLarge.copy(fontWeight = FontWeight.Bold),
+            valueStyle = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.SemiBold),
+            titleColor = MaterialTheme.colorScheme.onSurface,
+            valueColor = MaterialTheme.colorScheme.primary,
             modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically,
-        ) {
-            Text(
-                text = title,
-                color = MaterialTheme.colorScheme.onSurface,
-                style = MaterialTheme.typography.bodyLarge,
-                modifier = Modifier.weight(1f),
-                fontWeight = FontWeight.Bold,
-            )
-            Text(
-                text = balanceText,
-                color = MaterialTheme.colorScheme.primary,
-                fontWeight = FontWeight.SemiBold,
-                style = MaterialTheme.typography.titleMedium,
-            )
-        }
+        )
         Spacer(modifier = Modifier.height(ShrobonSpacing.small))
         Row(
             modifier = Modifier.fillMaxWidth(),
@@ -381,7 +408,7 @@ fun ShrobonBalanceSliderRow(
     }
 }
 
-// Accessible segmented choice row for booster levels with at least 56dp touch targets
+// Segmented choices
 @Composable
 fun ShrobonSegmentedChoiceRow(
     title: String,
@@ -454,7 +481,7 @@ fun ShrobonSegmentedChoiceRow(
     }
 }
 
-// Reusable stepper setting row for increment/decrement values
+// Stepper row
 @Composable
 fun ShrobonStepperRow(
     title: String,
@@ -526,7 +553,7 @@ fun ShrobonStepperRow(
     }
 }
 
-// Reusable standard divider aligned with outline variant color
+// Divider
 @Composable
 fun ShrobonDivider(
     modifier: Modifier = Modifier,

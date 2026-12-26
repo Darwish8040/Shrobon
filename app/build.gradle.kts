@@ -15,8 +15,8 @@ android {
         applicationId = "com.shrobon"
         minSdk = 24
         targetSdk = 36
-        versionCode = 18
-        versionName = "0.9.8"
+        versionCode = 27
+        versionName = "1.0.0"
 
         testInstrumentationRunner = "androidx.test.runner.AndroidJUnitRunner"
 
